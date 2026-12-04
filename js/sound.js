@@ -412,4 +412,206 @@ export function playMorseFallbackTone(durationSec = 0.07) {
   osc.stop(now + durationSec + 0.015);
 }
 
+export function playChurchBellSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Two solemn distant church bell tolls
+  [0, 0.72].forEach((offset, idx) => {
+    const base = idx === 0 ? 392.0 : 329.63;
+    [1, 2.02, 3.01].forEach((mult, h) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + offset;
+      osc.frequency.setValueAtTime(base * mult, t);
+      const amp = h === 0 ? 0.08 : h === 1 ? 0.032 : 0.015;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + (h === 0 ? 1.1 : 0.6));
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 1.15);
+    });
+  });
+}
+
+export function playPandaRoarSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Low comic bear growl + fierce kung-fu kiai punch
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(165, now);
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.12);
+  osc.frequency.exponentialRampToValueAtTime(92, now + 0.56);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(680, now);
+  filter.frequency.exponentialRampToValueAtTime(260, now + 0.56);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.15, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+  osc.connect(filter).connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.62);
+
+  // Subtle noise rasp layered on top
+  const bufLen = Math.floor(ctx.sampleRate * 0.35);
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) {
+    ch[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(520, now);
+  bp.Q.setValueAtTime(1.8, now);
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.08, now);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+  noise.connect(bp).connect(ng).connect(ctx.destination);
+  noise.start(now);
+}
+
+export function playPriestScreamSound(variant = 0) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Cartoon panic yelp with vibrato wobble
+  const osc = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  const g = ctx.createGain();
+
+  const startFreq = variant % 2 === 0 ? 540 : 620;
+  const peakFreq = variant % 2 === 0 ? 860 : 940;
+  const endFreq = variant % 2 === 0 ? 490 : 560;
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(peakFreq, now + 0.12);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.36);
+
+  lfo.type = 'sine';
+  lfo.frequency.setValueAtTime(22, now);
+  lfoGain.gain.setValueAtTime(28, now);
+  lfo.connect(lfoGain).connect(osc.frequency);
+
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.075, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  lfo.start(now);
+  osc.stop(now + 0.4);
+  lfo.stop(now + 0.4);
+}
+
+export function playKungFuKickSound(pitchOffset = 1) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1) Sharp comic slap/thwack impact
+  const bufLen = Math.floor(ctx.sampleRate * 0.14);
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+  }
+  const slap = ctx.createBufferSource();
+  slap.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1250 * pitchOffset, now);
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.24, now);
+  sg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+  slap.connect(bp).connect(sg).connect(ctx.destination);
+  slap.start(now);
+
+  // 2) Heavy bass punch thump
+  const thump = ctx.createOscillator();
+  const tg = ctx.createGain();
+  thump.type = 'sine';
+  thump.frequency.setValueAtTime(175, now);
+  thump.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+  tg.gain.setValueAtTime(0.22, now);
+  tg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  thump.connect(tg).connect(ctx.destination);
+  thump.start(now);
+  thump.stop(now + 0.2);
+
+  // 3) Cartoon launch/flying slide whistle zooming away!
+  const whistle = ctx.createOscillator();
+  const wg = ctx.createGain();
+  whistle.type = 'sine';
+  whistle.frequency.setValueAtTime(340 * pitchOffset, now + 0.08);
+  whistle.frequency.exponentialRampToValueAtTime(1320 * pitchOffset, now + 0.48);
+  whistle.frequency.exponentialRampToValueAtTime(760 * pitchOffset, now + 0.82);
+  wg.gain.setValueAtTime(0.001, now + 0.08);
+  wg.gain.linearRampToValueAtTime(0.085, now + 0.13);
+  wg.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+  whistle.connect(wg).connect(ctx.destination);
+  whistle.start(now + 0.08);
+  whistle.stop(now + 0.88);
+}
+
+export function playPandaVictorySound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Bright pentatonic Kung-Fu Panda celebration flourish
+  const notes = [
+    { f: 523.25, t: 0, d: 0.16 },
+    { f: 587.33, t: 0.1, d: 0.16 },
+    { f: 659.25, t: 0.2, d: 0.18 },
+    { f: 783.99, t: 0.3, d: 0.22 },
+    { f: 1046.5, t: 0.42, d: 0.65 },
+  ];
+  notes.forEach((n) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const t = now + n.t;
+    osc.frequency.setValueAtTime(n.f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.095, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + n.d + 0.04);
+  });
+}
+
+export function playPandaSleepSighSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Soft cozy flop + contented sleepy exhale
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(290, now);
+  osc.frequency.exponentialRampToValueAtTime(160, now + 0.52);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.07, now + 0.08);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.6);
+}
+
 
