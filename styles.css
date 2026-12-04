@@ -2156,90 +2156,6 @@ body {
   gap: 12px;
 }
 
-/* Top Progress HUD */
-.kitchen-hud {
-  width: 100%;
-  max-width: 780px;
-  background: rgba(34, 21, 14, 0.84);
-  border: 2px solid rgba(247, 220, 132, 0.42);
-  border-radius: 18px;
-  padding: 10px 14px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.kitchen-hud-title {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--gold-bright);
-  text-align: center;
-  letter-spacing: 0.02em;
-}
-
-.kitchen-steps-bar {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.kitchen-step-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 245, 225, 0.58);
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 700;
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
-}
-
-.kitchen-step-pill .step-num {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  display: grid;
-  place-items: center;
-  font-size: 0.74rem;
-  flex-shrink: 0;
-}
-
-.kitchen-step-pill.is-active {
-  background: rgba(243, 196, 77, 0.22);
-  border-color: var(--gold-bright);
-  color: #fffaf0;
-  transform: scale(1.03);
-}
-
-.kitchen-step-pill.is-active .step-num {
-  background: var(--gold-bright);
-  color: var(--ink);
-}
-
-.kitchen-step-pill.is-done {
-  background: rgba(65, 165, 108, 0.24);
-  border-color: rgba(132, 226, 169, 0.55);
-  color: #b7f5cf;
-}
-
-.kitchen-step-pill.is-done .step-num {
-  background: #4ab574;
-  color: #fff;
-}
-
 /* ==========================================================================
    Characters Row: Chef Franta & Sous-Chef Lucka
    ========================================================================== */
@@ -3367,19 +3283,6 @@ body {
    ========================================================================== */
 
 @media (max-width: 680px) {
-  .kitchen-steps-bar {
-    gap: 4px;
-  }
-
-  .kitchen-step-pill {
-    padding: 4px 4px;
-    font-size: 0.7rem;
-  }
-
-  .kitchen-step-pill .step-name {
-    display: none;
-  }
-
   .kitchen-characters {
     padding-top: 108px;
     gap: 6px;

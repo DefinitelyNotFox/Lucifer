@@ -267,20 +267,6 @@ export function renderStage2Goulash(container, stageConfig) {
       <h1 class="sr-only">${stageConfig.title}</h1>
 
       <div class="goulash-arena">
-        <!-- Mini-game Progress Strip -->
-        <header class="kitchen-hud" aria-label="Postup vaření">
-          <div class="kitchen-hud-title">🍲 Vaření guláše s Frantou</div>
-          <ol class="kitchen-steps-bar" id="kitchen-steps-bar">
-            ${COOK_STEPS.map(
-              (s, idx) => `
-              <li class="kitchen-step-pill ${idx === 0 ? 'is-active' : ''}" data-step-idx="${idx}">
-                <span class="step-num">${idx + 1}</span>
-                <span class="step-name">${s.label}</span>
-              </li>`
-            ).join('')}
-          </ol>
-        </header>
-
         <!-- Characters Row: Real Chef Franta (left) + Sous-chef Lucka (right) -->
         <div class="kitchen-characters">
           <!-- REAL CHEF FRANTA (with real chef hat, coat & wooden spoon!) -->
@@ -523,7 +509,6 @@ export function renderStage2Goulash(container, stageConfig) {
   `;
 
   const pageEl = container.querySelector('.goulash-page');
-  const stepsBar = container.querySelector('#kitchen-steps-bar');
   const frantaChar = container.querySelector('#franta-char');
   const frantaBubble = container.querySelector('#franta-bubble');
   const frantaBubbleText = container.querySelector('#franta-bubble-text');
@@ -606,12 +591,6 @@ export function renderStage2Goulash(container, stageConfig) {
   }
 
   function updateStepUI() {
-    const pills = stepsBar.querySelectorAll('.kitchen-step-pill');
-    pills.forEach((pill, i) => {
-      pill.classList.toggle('is-done', i < stepIndex);
-      pill.classList.toggle('is-active', i === stepIndex && phase === 'cooking');
-    });
-
     if (stepIndex >= COOK_STEPS.length) return;
     const step = COOK_STEPS[stepIndex];
     setFrantaSpeech(step.instruction);
