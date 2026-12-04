@@ -618,4 +618,215 @@ export function playPandaSleepSighSound() {
   osc.stop(now + 0.6);
 }
 
+/* ==========================================================================
+   Stage 4: Učebna angličtiny — Classroom Skit Comic Sound Effects
+   ========================================================================== */
 
+export function playAwkwardCricketSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Two soft awkward classroom cricket chirps
+  [0, 0.42].forEach((offset) => {
+    for (let p = 0; p < 3; p++) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + offset + p * 0.045;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(4200, t);
+      osc.frequency.exponentialRampToValueAtTime(4650, t + 0.03);
+      g.gain.setValueAtTime(0.0005, t);
+      g.gain.linearRampToValueAtTime(0.032, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.036);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.04);
+    }
+  });
+}
+
+export function playPaperRollPullSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Crisp heavy paper roll whip swoosh
+  const len = Math.floor(ctx.sampleRate * 0.24);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const env = Math.sin((i / len) * Math.PI);
+    ch[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(600, now);
+  bp.frequency.exponentialRampToValueAtTime(2100, now + 0.2);
+  bp.Q.setValueAtTime(1.5, now);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.16, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+  src.connect(bp).connect(g).connect(ctx.destination);
+  src.start(now);
+}
+
+export function playPaperBonkSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1) Hollow cardboard/paper-tube THWACK
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(340, now);
+  osc.frequency.exponentialRampToValueAtTime(98, now + 0.14);
+  g.gain.setValueAtTime(0.26, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.18);
+
+  // 2) Paper slap transient
+  const len = Math.floor(ctx.sampleRate * 0.09);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  }
+  const slap = ctx.createBufferSource();
+  slap.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1400, now);
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.22, now);
+  sg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+  slap.connect(bp).connect(sg).connect(ctx.destination);
+  slap.start(now);
+
+  // 3) Cartoon bump swelling "boing!"
+  const boing = ctx.createOscillator();
+  const bg = ctx.createGain();
+  boing.type = 'sine';
+  boing.frequency.setValueAtTime(220, now + 0.11);
+  boing.frequency.exponentialRampToValueAtTime(640, now + 0.28);
+  boing.frequency.exponentialRampToValueAtTime(480, now + 0.36);
+  bg.gain.setValueAtTime(0.001, now + 0.11);
+  bg.gain.linearRampToValueAtTime(0.11, now + 0.14);
+  bg.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+  boing.connect(bg).connect(ctx.destination);
+  boing.start(now + 0.11);
+  boing.stop(now + 0.42);
+}
+
+export function playCartoonCrySound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Cute cartoon "waah-waah" whimper
+  [0, 0.24].forEach((offset, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const t = now + offset;
+    osc.type = 'triangle';
+    const base = i === 0 ? 520 : 470;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.12, t + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.72, t + 0.21);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.065, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.24);
+  });
+}
+
+export function playTeacherSighSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const len = Math.floor(ctx.sampleRate * 0.65);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const p = i / len;
+    const env = Math.sin(p * Math.PI) * (1 - p * 0.35);
+    ch[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'bandpass';
+  lp.frequency.setValueAtTime(920, now);
+  lp.frequency.exponentialRampToValueAtTime(340, now + 0.62);
+  lp.Q.setValueAtTime(2.2, now);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.09, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+  src.connect(lp).connect(g).connect(ctx.destination);
+  src.start(now);
+}
+
+export function playRollAwaySound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Playful descending cartoon tumble notes
+  const freqs = [440, 392, 349, 311, 261, 220];
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const t = now + idx * 0.11;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.85, t + 0.09);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.075, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  });
+}
+
+export function playTeacherRageSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Dramatic low rumble + sharp comic impact sting
+  const bass = ctx.createOscillator();
+  const bg = ctx.createGain();
+  bass.type = 'sawtooth';
+  bass.frequency.setValueAtTime(130, now);
+  bass.frequency.exponentialRampToValueAtTime(42, now + 0.65);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(480, now);
+  lp.frequency.exponentialRampToValueAtTime(140, now + 0.65);
+  bg.gain.setValueAtTime(0.001, now);
+  bg.gain.linearRampToValueAtTime(0.2, now + 0.03);
+  bg.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+  bass.connect(lp).connect(bg).connect(ctx.destination);
+  bass.start(now);
+  bass.stop(now + 0.75);
+
+  // Brass-like comic sting chord
+  [220, 261.63, 311.13].forEach((f) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(f, now);
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(1100, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.055, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.connect(flt).connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.58);
+  });
+}

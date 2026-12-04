@@ -6288,3 +6288,972 @@ body {
     font-size: 1.2rem;
   }
 }
+
+/* ==========================================================================
+   STAGE 4: Učebna angličtiny (Teacher Marťa & 3 Students Classroom Skit)
+   No top bar, no extra buttons — only Start button at start & Replay icon at end
+   ========================================================================== */
+
+.cls-page {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 30%, #3b2a1e 0%, #1d140e 100%);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.cls-stage {
+  position: relative;
+  width: min(1120px, 100%);
+  aspect-ratio: 16 / 9;
+  min-height: 520px;
+  max-height: calc(100dvh - 24px);
+  border-radius: 22px;
+  border: 4px solid var(--ink);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  background: #f6e7c6;
+  user-select: none;
+}
+
+.cls-stage.is-shaking {
+  animation: clsStageShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.cls-stage.is-shaking-heavy {
+  animation: clsStageShakeHeavy 0.68s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes clsStageShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 5px) rotate(-0.6deg); }
+  35% { transform: translate(8px, -5px) rotate(0.6deg); }
+  55% { transform: translate(-6px, 4px) rotate(-0.4deg); }
+  75% { transform: translate(5px, -3px) rotate(0.3deg); }
+}
+
+@keyframes clsStageShakeHeavy {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  12% { transform: translate(-12px, 8px) rotate(-1.2deg) scale(1.015); }
+  26% { transform: translate(12px, -8px) rotate(1.1deg) scale(1.015); }
+  42% { transform: translate(-10px, 6px) rotate(-0.9deg) scale(1.01); }
+  58% { transform: translate(9px, -5px) rotate(0.8deg) scale(1.008); }
+  74% { transform: translate(-5px, 4px) rotate(-0.4deg); }
+}
+
+/* Illustrated Classroom SVG Backdrop */
+.cls-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Dramatic Rage Overlay (activated on "A dost!" & finale) */
+.cls-rage-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 26% 62%, rgba(255, 62, 54, 0.18) 0%, rgba(168, 12, 18, 0.44) 68%, rgba(72, 6, 12, 0.72) 100%);
+  transition: opacity 0.45s ease;
+  z-index: 6;
+}
+
+.cls-stage.is-rage-mode .cls-rage-overlay {
+  opacity: 1;
+}
+
+/* Awkward Silence Dots ("...") */
+.cls-silence-dots {
+  position: absolute;
+  top: 34%;
+  left: 69%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(255, 253, 247, 0.94);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 rgba(36, 25, 20, 0.22);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 0.7;
+  color: var(--ink);
+}
+
+.cls-silence-dots span {
+  display: inline-block;
+  animation: clsDotPulse 1.1s infinite ease-in-out;
+}
+.cls-silence-dots span:nth-child(2) { animation-delay: 0.22s; }
+.cls-silence-dots span:nth-child(3) { animation-delay: 0.44s; }
+
+@keyframes clsDotPulse {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ==========================================================================
+   Speech Bubbles
+   ========================================================================== */
+
+.cls-bubble {
+  position: absolute;
+  z-index: 30;
+  max-width: min(440px, 46%);
+  padding: 13px 20px;
+  background: #fffdf7;
+  color: var(--ink);
+  border: 3.4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 5px 6px 0 rgba(36, 25, 20, 0.24);
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 1.8vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: center;
+}
+
+.cls-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  width: 22px;
+  height: 18px;
+  background: inherit;
+  border-right: 3.4px solid var(--ink);
+  border-bottom: 3.4px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.cls-bubble--marta {
+  top: 7%;
+  left: 6%;
+}
+
+.cls-bubble--marta::after {
+  left: 24%;
+}
+
+.cls-bubble--student {
+  top: 9%;
+  right: 8%;
+  left: auto;
+}
+
+.cls-bubble--student::after {
+  left: 28%;
+}
+
+.cls-bubble.is-angry {
+  background: #fff1ef;
+  border-color: #a81515;
+  color: #8f0f0f;
+  font-weight: 800;
+  box-shadow: 5px 6px 0 rgba(143, 15, 15, 0.28);
+}
+
+.cls-bubble.is-angry::after {
+  border-right-color: #a81515;
+  border-bottom-color: #a81515;
+}
+
+.cls-bubble.is-calm {
+  background: #f5fbff;
+}
+
+.cls-bubble.is-crying {
+  background: #eef8ff;
+  border-color: #21577a;
+  color: #183d57;
+}
+
+.cls-bubble.is-crying::after {
+  border-right-color: #21577a;
+  border-bottom-color: #21577a;
+}
+
+.cls-bubble.is-cheeky {
+  background: #fffbe6;
+}
+
+.cls-bubble.is-pop {
+  animation: clsBubblePop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes clsBubblePop {
+  0% { opacity: 0; transform: scale(0.76) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ==========================================================================
+   Artwork Showcase Pop-up Card (Sculpture / Mulet / Photopea)
+   ========================================================================== */
+
+.cls-artwork-showcase {
+  position: absolute;
+  top: 23%;
+  left: 48%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+}
+
+.cls-artwork-showcase.is-pop {
+  animation: clsArtPop 0.38s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+}
+
+@keyframes clsArtPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.45) rotate(-8deg); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-2deg); }
+}
+
+.cls-art-card {
+  position: relative;
+  background: #fffdf7;
+  border: 3.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 6px 8px 0 rgba(36, 25, 20, 0.28);
+}
+
+.cls-art-card::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 58px;
+  height: 18px;
+  background: rgba(255, 232, 140, 0.88);
+  border: 2px solid rgba(36, 25, 20, 0.35);
+  border-radius: 3px;
+}
+
+.cls-art-card--sculpture {
+  width: 156px;
+  height: 170px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebda 100%);
+}
+
+.cls-showcase-sculpture-svg {
+  width: 126px;
+  height: 146px;
+  display: block;
+}
+
+.cls-art-card--photo {
+  width: 174px;
+  height: 174px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.cls-showcase-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2.2px solid var(--ink);
+  background: #fff;
+  display: block;
+}
+
+/* ==========================================================================
+   Comic BONK Impact FX ("PRÁSK! 💥")
+   ========================================================================== */
+
+.cls-bonk-fx {
+  position: absolute;
+  top: 38%;
+  left: 41%;
+  transform: translate(-50%, -50%);
+  z-index: 36;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.cls-bonk-word {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 800;
+  color: #ffe63b;
+  -webkit-text-stroke: 2.5px #241914;
+  text-shadow: 4px 4px 0 #c9182b;
+  letter-spacing: 0.04em;
+  transform: rotate(-11deg);
+  z-index: 2;
+}
+
+.cls-bonk-burst {
+  position: absolute;
+  font-size: clamp(3.6rem, 6.5vw, 5.2rem);
+  z-index: 1;
+  filter: drop-shadow(0 4px 0 rgba(36, 25, 20, 0.3));
+}
+
+.cls-bonk-fx.is-active {
+  animation: clsBonkPop 0.72s cubic-bezier(0.18, 1.35, 0.32, 1) both;
+}
+
+@keyframes clsBonkPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-18deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(6deg); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(-4deg); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(1.18) rotate(3deg); }
+}
+
+/* ==========================================================================
+   Permanent Bold Finale Shout Banner
+   ========================================================================== */
+
+.cls-finale-banner {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, 90%);
+  z-index: 42;
+  padding: 18px 26px;
+  background: linear-gradient(135deg, #c7141f 0%, #8f0a12 100%);
+  color: #fff7c2;
+  border: 4.5px solid #241914;
+  border-radius: 22px;
+  box-shadow: 0 10px 0 #241914, 0 18px 40px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.7vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 2.5px 3px 0 #241914;
+}
+
+.cls-finale-banner.is-visible {
+  animation: clsFinaleSlam 0.48s cubic-bezier(0.18, 1.32, 0.32, 1) both;
+}
+
+@keyframes clsFinaleSlam {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.45) rotate(-4deg); }
+  60% { opacity: 1; transform: translateX(-50%) scale(1.06) rotate(1deg); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0deg); }
+}
+
+/* ==========================================================================
+   Actors Layer: Teacher Marťa (Tall) + 3 Simple Students (Head Shorter)
+   ========================================================================== */
+
+.cls-actors {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+
+/* --- TEACHER MARŤA --- */
+.cls-marta {
+  position: absolute;
+  left: 11%;
+  bottom: 4.5%;
+  width: 240px;
+  height: 365px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: bottom center;
+  transition: transform 0.35s ease;
+  z-index: 18;
+}
+
+.cls-marta-head-wrap {
+  position: relative;
+  width: 102px;
+  margin-bottom: -30px;
+  margin-left: -20px;
+  z-index: 4;
+  transform-origin: bottom center;
+  transition: transform 0.28s ease;
+  filter: drop-shadow(0 3px 2px rgba(36, 25, 20, 0.28));
+}
+
+.cls-marta-head-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cls-marta-body-svg {
+  width: 236px;
+  height: 288px;
+  display: block;
+  overflow: visible;
+  z-index: 2;
+}
+
+/* Paper roll hidden until Marťa pulls it out */
+.cls-marta .marta-paper-roll {
+  opacity: 0;
+  transform: scale(0.25) rotate(25deg);
+  transform-origin: 174px 102px;
+  transition: opacity 0.25s ease, transform 0.34s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.cls-marta.has-roll .marta-paper-roll {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.cls-marta .marta-arm-right-pivot {
+  transform-origin: 148px 40px;
+  transition: transform 0.26s ease;
+}
+
+/* Talking bob */
+.cls-marta.is-talking .cls-marta-head-wrap {
+  animation: clsMartaTalk 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes clsMartaTalk {
+  0% { transform: rotate(-2.5deg) translateY(0); }
+  100% { transform: rotate(2.5deg) translateY(-3px); }
+}
+
+/* Threatening paper-roll wave */
+.cls-marta.is-threatening .marta-arm-right-pivot {
+  animation: clsRollThreat 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes clsRollThreat {
+  0% { transform: rotate(-18deg); }
+  100% { transform: rotate(10deg); }
+}
+
+/* Bonk swing down onto presenting student! */
+.cls-marta.is-bonk-swing .marta-arm-right-pivot {
+  animation: clsRollBonkSwing 0.78s cubic-bezier(0.32, 0.02, 0.22, 1.05) both;
+}
+
+@keyframes clsRollBonkSwing {
+  0% { transform: rotate(0deg); }
+  26% { transform: rotate(-72deg); }
+  48% { transform: rotate(42deg); }
+  72% { transform: rotate(18deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Angry vein & trembling */
+.cls-marta-rage-vein {
+  position: absolute;
+  top: 8px;
+  right: 54px;
+  font-size: 2rem;
+  opacity: 0;
+  transform: scale(0.4);
+  z-index: 8;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.cls-marta.is-angry .cls-marta-rage-vein {
+  opacity: 1;
+  transform: scale(1);
+  animation: clsVeinPulse 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes clsVeinPulse {
+  0% { transform: scale(0.92) rotate(-6deg); }
+  100% { transform: scale(1.16) rotate(6deg); }
+}
+
+.cls-marta.is-angry .cls-marta-head-wrap {
+  filter: drop-shadow(0 0 10px rgba(230, 35, 35, 0.55));
+}
+
+.cls-marta.is-furious {
+  animation: clsMartaFurious 0.14s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-furious .marta-arm-right-pivot {
+  transform: rotate(-52deg);
+}
+
+@keyframes clsMartaFurious {
+  0% { transform: translateX(-2.5px) rotate(-0.8deg); }
+  100% { transform: translateX(2.5px) rotate(0.8deg); }
+}
+
+/* Sigh animation */
+.cls-marta-sigh-puff {
+  position: absolute;
+  top: 56px;
+  right: 36px;
+  font-size: 1.6rem;
+  opacity: 0;
+  z-index: 8;
+}
+
+.cls-marta.is-sighing .cls-marta-head-wrap {
+  transform: translateY(5px) rotate(5deg);
+}
+
+.cls-marta.is-sighing .cls-marta-sigh-puff {
+  animation: clsSighPuff 1.05s ease-out both;
+}
+
+@keyframes clsSighPuff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  30% { opacity: 0.95; transform: translate(12px, 4px) scale(1); }
+  100% { opacity: 0; transform: translate(34px, 12px) scale(1.25); }
+}
+
+/* --- 3 SIMPLE STUDENTS (Clearly a full head shorter than Marťa!) --- */
+.cls-student {
+  position: absolute;
+  bottom: 4.5%;
+  width: 184px;
+  height: 272px;
+  transform-origin: center 70%;
+  transition:
+    left 1.75s cubic-bezier(0.32, 0.08, 0.24, 1),
+    bottom 0.7s ease,
+    transform 0.55s ease;
+  z-index: 16;
+}
+
+/* Default seated/lined-up spots on right side */
+.cls-student--1[data-pos='seat'] { left: 57.5%; }
+.cls-student--2[data-pos='seat'] { left: 70.5%; }
+.cls-student--3[data-pos='seat'] { left: 83%; }
+
+/* Presenting spot right in front of Marťa */
+.cls-student[data-pos='present'] {
+  left: 34%;
+  bottom: 4.5%;
+  z-index: 20;
+}
+
+/* Student 1 slumps back crying after his turn */
+.cls-student--1[data-pos='cry-back'] {
+  left: 56%;
+  bottom: 4.2%;
+  transform: scaleY(0.95);
+  z-index: 15;
+}
+
+/* Student 2 (Jarmil) rolls away off to the far right corner! */
+.cls-student--2[data-pos='roll-away'] {
+  left: 93%;
+  bottom: 3%;
+  z-index: 15;
+  transition: left 2.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), bottom 0.6s ease;
+}
+
+.cls-student.is-rolling-away .cls-student-svg {
+  animation: clsJarmilRoll 0.52s linear infinite;
+}
+
+@keyframes clsJarmilRoll {
+  0% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(180deg) translateY(-10px); }
+  100% { transform: rotate(360deg) translateY(0); }
+}
+
+/* Finale: All 3 students crying quietly on the floor */
+.cls-student--1[data-pos='floor-cry'] { left: 51%; bottom: 1.5%; z-index: 16; }
+.cls-student--2[data-pos='floor-cry'] { left: 66%; bottom: 1.5%; z-index: 16; }
+.cls-student--3[data-pos='floor-cry'] { left: 81%; bottom: 1.5%; z-index: 16; }
+
+.cls-student.is-floor-crying {
+  transition: left 0.85s ease, bottom 0.65s ease, transform 0.65s ease;
+  transform: translateY(28px) scaleY(0.82);
+}
+
+.cls-student.is-floor-crying .cls-student-svg {
+  animation: clsQuietSob 0.42s ease-in-out infinite alternate;
+}
+
+.cls-student--2.is-floor-crying .cls-student-svg { animation-delay: 0.14s; }
+.cls-student--3.is-floor-crying .cls-student-svg { animation-delay: 0.27s; }
+
+@keyframes clsQuietSob {
+  0% { transform: translateY(0) rotate(-2deg); }
+  100% { transform: translateY(3px) rotate(2deg); }
+}
+
+.cls-student-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Student walking waddle */
+.cls-student.is-walking .cls-student-svg {
+  animation: clsStudentWalk 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes clsStudentWalk {
+  0% { transform: translateY(0) rotate(-3deg); }
+  100% { transform: translateY(-7px) rotate(3deg); }
+}
+
+/* Student 3 pushing Student 2 forward */
+.cls-student.is-pushing {
+  animation: clsPushLunge 0.85s cubic-bezier(0.24, 1.2, 0.36, 1) both;
+}
+
+@keyframes clsPushLunge {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  45% { transform: translateX(-34px) rotate(-10deg); }
+}
+
+.cls-student.is-pushed {
+  animation: clsPushedStumble 0.85s ease both;
+}
+
+@keyframes clsPushedStumble {
+  0%, 35% { transform: translateX(0) rotate(0deg); }
+  65% { transform: translateX(-24px) rotate(-12deg); }
+  100% { transform: translateX(-16px) rotate(-4deg); }
+}
+
+/* Student bonked squash */
+.cls-student.is-bonked .cls-student-svg {
+  animation: clsStudentBonkSquash 0.55s cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+
+@keyframes clsStudentBonkSquash {
+  0% { transform: scale(1, 1); }
+  25% { transform: scale(1.2, 0.72) translateY(20px); }
+  60% { transform: scale(0.94, 1.06) translateY(-4px); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Student SVG Face Expressions & Bump Visibility */
+.cls-student .st-face-nervous,
+.cls-student .st-face-smug,
+.cls-student .st-face-crying,
+.cls-student .st-bump {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cls-student.is-nervous .st-face-normal,
+.cls-student.is-smug .st-face-normal,
+.cls-student.is-crying .st-face-normal {
+  opacity: 0;
+}
+
+.cls-student.is-nervous .st-face-nervous { opacity: 1; }
+.cls-student.is-smug .st-face-smug { opacity: 1; }
+.cls-student.is-crying .st-face-crying { opacity: 1; }
+
+.cls-student.has-bump .st-bump {
+  opacity: 1;
+  transform-origin: 80px 27px;
+  animation: clsBumpThrob 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes clsBumpThrob {
+  0% { transform: scale(0.92); }
+  100% { transform: scale(1.12); }
+}
+
+.cls-student.is-crying .st-tear-stream {
+  stroke-dasharray: 12 8;
+  animation: clsTearFlow 0.55s linear infinite;
+}
+
+@keyframes clsTearFlow {
+  0% { stroke-dashoffset: 20; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.cls-student.is-crying .st-tear-drop {
+  animation: clsTearDrop 0.65s ease-in infinite;
+}
+
+@keyframes clsTearDrop {
+  0% { opacity: 1; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(18px); }
+}
+
+/* Mini prop held in student's hand */
+.cls-st-prop {
+  position: absolute;
+  left: -14px;
+  top: 76px;
+  z-index: 6;
+  transform-origin: bottom right;
+  animation: clsHandPropBob 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes clsHandPropBob {
+  0% { transform: rotate(-6deg) translateY(0); }
+  100% { transform: rotate(4deg) translateY(-4px); }
+}
+
+.cls-hand-sculpture-svg {
+  width: 58px;
+  height: 66px;
+  display: block;
+  filter: drop-shadow(0 3px 0 rgba(36, 25, 20, 0.2));
+}
+
+.cls-hand-photo {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2.8px solid var(--ink);
+  background: #fff;
+  box-shadow: 3px 3px 0 rgba(36, 25, 20, 0.25);
+  display: block;
+}
+
+/* ==========================================================================
+   Start Button ("Začít výuku") & End Replay Icon Button ONLY
+   ========================================================================== */
+
+.cls-start-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12% 32px 0;
+  background: linear-gradient(180deg, rgba(24, 16, 11, 0.04) 40%, rgba(24, 16, 11, 0.34) 100%);
+}
+
+.cls-start-btn {
+  appearance: none;
+  border: 3.6px solid var(--ink);
+  border-radius: 999px;
+  padding: 15px 38px;
+  background: linear-gradient(180deg, #ffe259 0%, #ffa826 100%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--ink), 0 14px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.cls-start-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 9px 0 var(--ink), 0 18px 34px rgba(0, 0, 0, 0.4);
+  filter: brightness(1.04);
+}
+
+.cls-start-btn:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Replay Icon-Only Button at End */
+.cls-replay-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 50;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3.4px solid var(--ink);
+  background: linear-gradient(180deg, #fffdf7 0%, #ffe680 100%);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink), 0 10px 22px rgba(0, 0, 0, 0.38);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  animation: clsReplayPop 0.36s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes clsReplayPop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-90deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.cls-replay-btn:hover {
+  transform: scale(1.1) rotate(-18deg);
+  box-shadow: 0 7px 0 var(--ink), 0 14px 26px rgba(0, 0, 0, 0.42);
+}
+
+.cls-replay-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.cls-replay-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+/* ==========================================================================
+   Responsive Adjustments for Smaller / Mobile Viewports
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .cls-page {
+    padding: 6px;
+  }
+
+  .cls-stage {
+    min-height: 430px;
+    border-radius: 16px;
+  }
+
+  .cls-marta {
+    left: 6%;
+    width: 185px;
+    height: 282px;
+  }
+
+  .cls-marta-head-wrap {
+    width: 78px;
+    margin-bottom: -23px;
+    margin-left: -15px;
+  }
+
+  .cls-marta-body-svg {
+    width: 182px;
+    height: 222px;
+  }
+
+  .cls-student {
+    width: 142px;
+    height: 210px;
+  }
+
+  .cls-student[data-pos='present'] {
+    left: 33%;
+  }
+
+  .cls-art-card--sculpture {
+    width: 122px;
+    height: 134px;
+  }
+
+  .cls-showcase-sculpture-svg {
+    width: 98px;
+    height: 112px;
+  }
+
+  .cls-art-card--photo {
+    width: 132px;
+    height: 132px;
+  }
+
+  .cls-bubble {
+    max-width: 56%;
+    padding: 10px 14px;
+    font-size: 0.96rem;
+  }
+
+  .cls-finale-banner {
+    padding: 12px 16px;
+    font-size: 1.15rem;
+  }
+
+  .cls-replay-btn {
+    width: 50px;
+    height: 50px;
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cls-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 380px;
+  }
+
+  .cls-marta {
+    left: 2%;
+    width: 145px;
+    height: 224px;
+  }
+
+  .cls-marta-head-wrap {
+    width: 66px;
+    margin-bottom: -15px;
+    margin-left: -6px;
+  }
+
+  .cls-marta-body-svg {
+    width: 142px;
+    height: 174px;
+  }
+
+  .cls-student {
+    width: 96px;
+    height: 138px;
+  }
+
+  .cls-student--1[data-pos='seat'] { left: 53%; }
+  .cls-student--2[data-pos='seat'] { left: 67%; }
+  .cls-student--3[data-pos='seat'] { left: 80%; }
+  .cls-student[data-pos='present'] { left: 32%; }
+
+  .cls-student--1[data-pos='floor-cry'] { left: 48%; }
+  .cls-student--2[data-pos='floor-cry'] { left: 63%; }
+  .cls-student--3[data-pos='floor-cry'] { left: 78%; }
+
+  .cls-artwork-showcase {
+    top: 26%;
+    left: 52%;
+  }
+
+  .cls-art-card--sculpture {
+    width: 100px;
+    height: 112px;
+    padding: 6px;
+  }
+
+  .cls-showcase-sculpture-svg {
+    width: 82px;
+    height: 94px;
+  }
+
+  .cls-art-card--photo {
+    width: 106px;
+    height: 106px;
+    padding: 6px;
+  }
+
+  .cls-bubble {
+    max-width: 72%;
+    font-size: 0.88rem;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  .cls-finale-banner {
+    top: 5%;
+    font-size: 0.96rem;
+    padding: 10px 12px;
+    border-width: 3px;
+  }
+}
+

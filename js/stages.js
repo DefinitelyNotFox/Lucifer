@@ -1,6 +1,7 @@
 import { renderStage1Panda } from './stage1-panda.js';
 import { renderStage2Goulash } from './stage2-goulash.js';
 import { renderStage3Ifet } from './stage3-ifet.js';
+import { renderStage4Classroom } from './stage4-classroom.js';
 
 /**
  * Central registry of all Treasure Hunt subpages.
@@ -44,6 +45,16 @@ export const STAGES = [
     ifetPhoto: 'assets/ifet-head.png',
     morseAudio: 'assets/morse-ifet.mp3',
     render: renderStage3Ifet,
+  },
+  {
+    slug: 'ucebna-anglictiny',
+    title: 'Učebna angličtiny',
+    shortLabel: '4. Učebna angličtiny',
+    status: 'Aktivní',
+    martaPhoto: 'assets/marta-head.png',
+    muletPhoto: 'assets/mulet.jpg',
+    photopeaPhoto: 'assets/photopea.jpg',
+    render: renderStage4Classroom,
   },
 ];
 
