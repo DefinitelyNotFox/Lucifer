@@ -4334,7 +4334,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 18px 14px 28px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   color: var(--ink);
 }
 
@@ -4369,7 +4370,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  padding-bottom: 122px;
 }
 
 /* Main Living Room Stage */
@@ -5218,10 +5219,15 @@ body {
    ========================================================================== */
 
 .ifet-controls {
-  width: 100%;
+  position: absolute;
+  top: calc(100% - 108px);
+  left: 0;
+  right: 0;
+  min-height: 108px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
 }
 
