@@ -6,6 +6,8 @@
   --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
   --font-serif: 'Lora', Georgia, serif;
+  --font-royal-display: 'Cinzel', 'Playfair Display', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-royal-serif: 'Playfair Display', 'Lora', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
 
   /* Curated Warm Temple & Parchment Palette */
   --ink: #241914;
@@ -2145,6 +2147,232 @@ body {
     linear-gradient(180deg, rgba(20, 12, 8, 0.45) 0%, rgba(20, 12, 8, 0.12) 45%, rgba(16, 10, 6, 0.68) 100%);
 }
 
+/* ==========================================================================
+   Stage 2 Royal Password Gate (Shown before the cooking scene)
+   ========================================================================== */
+
+.goulash-gate {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 670px;
+  margin: 0 auto;
+  animation: royalGateAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.34s ease, transform 0.34s ease;
+}
+
+.goulash-gate.is-unlocking {
+  opacity: 0;
+  transform: scale(0.95) translateY(-10px);
+  pointer-events: none;
+}
+
+@keyframes royalGateAppear {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.royal-scroll-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(247, 220, 132, 0.14) 0%, transparent 62%),
+    linear-gradient(165deg, rgba(50, 16, 22, 0.93) 0%, rgba(28, 11, 14, 0.96) 100%);
+  border: 2.5px solid rgba(232, 184, 78, 0.78);
+  border-radius: 26px;
+  padding: clamp(24px, 4vw, 38px) clamp(20px, 4.5vw, 42px) clamp(22px, 3.6vw, 32px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 232, 168, 0.22),
+    0 24px 56px rgba(8, 3, 4, 0.68),
+    0 0 40px rgba(229, 170, 56, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.royal-crest {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.royal-crown-svg {
+  width: 68px;
+  height: auto;
+  filter: drop-shadow(0 4px 10px rgba(247, 210, 110, 0.4));
+}
+
+.royal-gate-title {
+  margin: 0;
+  font-family: var(--font-royal-display);
+  font-size: clamp(1.38rem, 3.4vw, 2.02rem);
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  line-height: 1.24;
+  color: #fce292;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.royal-ornament-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px auto 18px;
+  max-width: 280px;
+}
+
+.royal-ornament-rule span:first-child,
+.royal-ornament-rule span:last-child {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(242, 198, 92, 0.75), transparent);
+}
+
+.royal-ornament-diamond {
+  color: #f4cb66;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.royal-gate-question {
+  margin: 0 auto 22px;
+  font-family: var(--font-royal-serif);
+  font-size: clamp(1.04rem, 2.2vw, 1.24rem);
+  font-weight: 600;
+  line-height: 1.64;
+  color: #fdf5e2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.royal-gate-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.royal-gate-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid rgba(232, 184, 78, 0.78);
+  background: rgba(255, 248, 232, 0.95);
+  color: #241914;
+  font-family: var(--font-royal-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgba(45, 22, 10, 0.14);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.royal-gate-input::placeholder {
+  color: rgba(77, 59, 49, 0.6);
+  letter-spacing: 0.14em;
+}
+
+.royal-gate-input:focus {
+  border-color: #ffe28a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(247, 220, 132, 0.32), inset 0 2px 6px rgba(45, 22, 10, 0.1);
+}
+
+.royal-gate-form.is-shaking .royal-gate-input {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+}
+
+.royal-gate-submit {
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 2px solid #593409;
+  background: linear-gradient(180deg, #fce38f 0%, #d49428 100%);
+  color: #2c1507;
+  font-family: var(--font-royal-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.royal-gate-submit:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.royal-gate-submit:active {
+  transform: translateY(1px);
+}
+
+.royal-hint-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.royal-hint-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(232, 184, 78, 0.72);
+  background: rgba(255, 245, 214, 0.1);
+  color: #fce292;
+  font-family: var(--font-royal-display);
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.royal-hint-btn:hover {
+  background: rgba(247, 220, 132, 0.22);
+  border-color: #ffe79e;
+  transform: scale(1.06);
+}
+
+.royal-hint-btn.is-open {
+  background: rgba(247, 220, 132, 0.28);
+  border-color: #ffe79e;
+  box-shadow: 0 0 14px rgba(247, 220, 132, 0.35);
+}
+
+.royal-hint-riddle {
+  margin: 16px auto 0;
+  max-width: 500px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(232, 184, 78, 0.42);
+  background: rgba(18, 7, 10, 0.56);
+  animation: royalGateAppear 0.28s ease-out;
+}
+
+.royal-riddle-lines {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-royal-serif);
+  font-style: italic;
+  font-size: clamp(0.96rem, 2vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: #fae8b8;
+}
+
 .goulash-arena {
   position: relative;
   z-index: 2;
@@ -3283,6 +3511,29 @@ body {
    ========================================================================== */
 
 @media (max-width: 680px) {
+  .royal-scroll-card {
+    border-radius: 20px;
+    padding: 22px 16px 20px;
+  }
+
+  .royal-crown-svg {
+    width: 56px;
+  }
+
+  .royal-gate-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .royal-gate-input {
+    text-align: center;
+  }
+
+  .royal-hint-riddle {
+    padding: 14px 12px;
+  }
+
   .kitchen-characters {
     padding-top: 108px;
     gap: 6px;

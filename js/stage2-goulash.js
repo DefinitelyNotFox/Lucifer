@@ -1,5 +1,7 @@
 import {
   getAudioContext,
+  playLockOpenSound,
+  playWrongSound,
   playChopSound,
   playSplashSound,
   playStirSound,
@@ -9,6 +11,13 @@ import {
   startGoulashMusic,
   stopGoulashMusic,
 } from './sound.js';
+
+function normalizePassword(input) {
+  return String(input || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
 
 const COOK_STEPS = [
   {
@@ -231,6 +240,7 @@ const SECRET_CHOICES = [
 
 export function renderStage2Goulash(container, stageConfig) {
   const {
+    password = 'cokoliv',
     frantaPhoto = 'assets/franta.png',
     clueTitle = 'Další nápověda',
     clueBody = [
@@ -240,9 +250,10 @@ export function renderStage2Goulash(container, stageConfig) {
     clueHint = '📍 (Místo pro konkrétní nápovědu na další stanoviště — doplníš v js/stages.js)',
   } = stageConfig;
 
+  let gateUnlocked = false;
   let stepIndex = 0;
   let stepClicks = 0;
-  let phase = 'cooking';
+  let phase = 'gate';
   let michelinOpened = false;
   const timers = [];
 
@@ -257,7 +268,7 @@ export function renderStage2Goulash(container, stageConfig) {
   }
 
   container.innerHTML = `
-    <section class="goulash-page" data-phase="cooking" data-pot-level="0">
+    <section class="goulash-page" data-phase="gate" data-pot-level="0">
       <!-- Cozy Rustic Kitchen Background -->
       <div class="goulash-backdrop" aria-hidden="true">
         <div class="goulash-bg-image"></div>
@@ -266,7 +277,80 @@ export function renderStage2Goulash(container, stageConfig) {
 
       <h1 class="sr-only">${stageConfig.title}</h1>
 
-      <div class="goulash-arena">
+      <!-- ROYAL PASSWORD GATE (only kitchen backdrop is visible behind it) -->
+      <div id="goulash-gate" class="goulash-gate">
+        <div class="royal-scroll-card" role="region" aria-labelledby="royal-gate-title">
+          <div class="royal-crest" aria-hidden="true">
+            <svg viewBox="0 0 80 42" class="royal-crown-svg" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="royalCrownGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff0ad"/>
+                  <stop offset="55%" stop-color="#e5aa38"/>
+                  <stop offset="100%" stop-color="#9e6612"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 32 L6 12 L24 22 L40 6 L56 22 L74 12 L70 32 Z" fill="url(#royalCrownGrad)" stroke="#4f2d08" stroke-width="2.4" stroke-linejoin="round"/>
+              <rect x="10" y="32" width="60" height="6" rx="2.5" fill="url(#royalCrownGrad)" stroke="#4f2d08" stroke-width="2.2"/>
+              <circle cx="6" cy="10" r="3.2" fill="#f7dc84" stroke="#4f2d08" stroke-width="1.6"/>
+              <circle cx="40" cy="5" r="3.6" fill="#f7dc84" stroke="#4f2d08" stroke-width="1.6"/>
+              <circle cx="74" cy="10" r="3.2" fill="#f7dc84" stroke="#4f2d08" stroke-width="1.6"/>
+              <circle cx="40" cy="23" r="3.5" fill="#b82920" stroke="#4f2d08" stroke-width="1.4"/>
+              <circle cx="24" cy="26" r="2.6" fill="#2c6f4e" stroke="#4f2d08" stroke-width="1.2"/>
+              <circle cx="56" cy="26" r="2.6" fill="#2c6f4e" stroke="#4f2d08" stroke-width="1.2"/>
+            </svg>
+          </div>
+
+          <h2 id="royal-gate-title" class="royal-gate-title">Otázka za zlatého bludišťáka</h2>
+
+          <div class="royal-ornament-rule" aria-hidden="true">
+            <span></span><span class="royal-ornament-diamond">✦</span><span></span>
+          </div>
+
+          <p class="royal-gate-question">
+            Co je dle jejího veličenstva, velkovezírky Lučiány von den aus auch rauch Forman-Hoffové, prvního svého jména, královny kombinatoriky a hlavologie, ideální z hlediska gastronomie, gastrologie a gastroastrologie kombinovat dohromady do tak zvaného „mouse-mashe“?
+          </p>
+
+          <form id="goulash-gate-form" class="royal-gate-form" autocomplete="off">
+            <label for="goulash-gate-input" class="sr-only">Odpověď</label>
+            <input
+              id="goulash-gate-input"
+              class="royal-gate-input"
+              type="text"
+              placeholder="..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button id="goulash-gate-submit" class="royal-gate-submit" type="submit" aria-label="Odemknout">
+              Odemknout
+            </button>
+          </form>
+
+          <div class="royal-hint-wrap">
+            <button
+              id="goulash-hint-btn"
+              class="royal-hint-btn"
+              type="button"
+              aria-label="Nápověda"
+              aria-expanded="false"
+              aria-controls="goulash-hint-riddle"
+            >?</button>
+          </div>
+
+          <div id="goulash-hint-riddle" class="royal-hint-riddle" hidden>
+            <p class="royal-riddle-lines">
+              <span>Hledej stránky o tom, jak se správně žije,</span>
+              <span>když se každý řídí podle sebe jen.</span>
+              <span>Tvoje datum v listech tajný vzkaz ti skryje –</span>
+              <span>strana jako měsíc, řádek jako den.</span>
+              <span>Hned to první slovo, co se na tě dívá,</span>
+              <span>je ten tajný klíč, co další krok ti skrývá.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="goulash-arena" class="goulash-arena" hidden>
         <!-- Characters Row: Real Chef Franta (left) + Sous-chef Lucka (right) -->
         <div class="kitchen-characters">
           <!-- REAL CHEF FRANTA (with real chef hat, coat & wooden spoon!) -->
@@ -509,6 +593,12 @@ export function renderStage2Goulash(container, stageConfig) {
   `;
 
   const pageEl = container.querySelector('.goulash-page');
+  const goulashGate = container.querySelector('#goulash-gate');
+  const goulashArena = container.querySelector('#goulash-arena');
+  const gateForm = container.querySelector('#goulash-gate-form');
+  const gateInput = container.querySelector('#goulash-gate-input');
+  const hintBtn = container.querySelector('#goulash-hint-btn');
+  const hintRiddle = container.querySelector('#goulash-hint-riddle');
   const frantaChar = container.querySelector('#franta-char');
   const frantaBubble = container.querySelector('#franta-bubble');
   const frantaBubbleText = container.querySelector('#franta-bubble-text');
@@ -883,8 +973,36 @@ export function renderStage2Goulash(container, stageConfig) {
     }, 13450);
   }
 
+  function triggerGateWrong() {
+    playWrongSound();
+    gateForm.classList.remove('is-shaking');
+    void gateForm.offsetWidth;
+    gateForm.classList.add('is-shaking');
+    gateInput.select();
+    gateInput.focus();
+  }
+
+  function unlockCookingStage() {
+    if (gateUnlocked) return;
+    gateUnlocked = true;
+    gateInput.blur();
+    playLockOpenSound();
+    goulashGate.classList.add('is-unlocking');
+    schedule(() => {
+      goulashGate.hidden = true;
+      goulashGate.classList.remove('is-unlocking');
+      goulashArena.hidden = false;
+      phase = 'cooking';
+      pageEl.setAttribute('data-phase', 'cooking');
+      updateStepUI();
+    }, 360);
+  }
+
   function resetGame() {
     clearTimers();
+    gateUnlocked = true;
+    goulashGate.hidden = true;
+    goulashArena.hidden = false;
     stepIndex = 0;
     stepClicks = 0;
     phase = 'cooking';
@@ -914,6 +1032,28 @@ export function renderStage2Goulash(container, stageConfig) {
     updateStepUI();
   }
 
+  gateForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (gateUnlocked) return;
+    const entered = normalizePassword(gateInput.value);
+    if (!entered) {
+      gateInput.focus();
+      return;
+    }
+    if (entered === normalizePassword(password)) {
+      unlockCookingStage();
+    } else {
+      triggerGateWrong();
+    }
+  });
+
+  hintBtn.addEventListener('click', () => {
+    const willOpen = hintRiddle.hidden;
+    hintRiddle.hidden = !willOpen;
+    hintBtn.setAttribute('aria-expanded', String(willOpen));
+    hintBtn.classList.toggle('is-open', willOpen);
+  });
+
   boardBtn.addEventListener('click', handleBoardClick);
   potBtn.addEventListener('click', handlePotClick);
   secretGrid.addEventListener('click', (e) => {
@@ -924,8 +1064,6 @@ export function renderStage2Goulash(container, stageConfig) {
   });
   openMichelinBtn.addEventListener('click', openMichelinOverlay);
   retryBtn.addEventListener('click', resetGame);
-
-  updateStepUI();
 
   // Quiet cozy kitchen waltz background music (starts immediately if unlocked, or on first tap/key)
   startGoulashMusic();

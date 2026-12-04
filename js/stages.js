@@ -28,6 +28,7 @@ export const STAGES = [
     title: 'Vaření guláše s Frantou',
     shortLabel: '2. Vaření guláše s Frantou',
     status: 'Aktivní',
+    password: 'cokoliv',
     frantaPhoto: 'assets/franta.png',
     clueTitle: 'Další nápověda',
     clueBody: [
