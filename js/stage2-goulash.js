@@ -1,10 +1,13 @@
 import {
+  getAudioContext,
   playChopSound,
   playSplashSound,
   playStirSound,
   playBackCrackSound,
   playFailTromboneSound,
   playMichelinFanfare,
+  startGoulashMusic,
+  stopGoulashMusic,
 } from './sound.js';
 
 const COOK_STEPS = [
@@ -945,7 +948,26 @@ export function renderStage2Goulash(container, stageConfig) {
 
   updateStepUI();
 
+  // Quiet cozy kitchen waltz background music (starts immediately if unlocked, or on first tap/key)
+  startGoulashMusic();
+  const unlockAudio = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'running') {
+      detachAudioUnlock();
+    }
+  };
+  function detachAudioUnlock() {
+    document.removeEventListener('pointerdown', unlockAudio, true);
+    document.removeEventListener('touchstart', unlockAudio, true);
+    document.removeEventListener('keydown', unlockAudio, true);
+  }
+  document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+
   return () => {
+    detachAudioUnlock();
+    stopGoulashMusic();
     clearTimers();
   };
 }

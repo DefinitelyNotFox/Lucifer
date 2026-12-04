@@ -8235,6 +8235,288 @@ function startClassroomMusic() {
   clsMusicTimer = setInterval(playTick, 210);
 }
 
+/* ==========================================================================
+   Stage 1: Brána 1 — Quiet Zen Kung-Fu Temple Background Music
+   ========================================================================== */
+
+let pandaMusicTimer = null;
+let pandaMusicStep = 0;
+let pandaMusicBus = null;
+function stopPandaZenMusic() {
+  if (pandaMusicTimer) {
+    clearInterval(pandaMusicTimer);
+    pandaMusicTimer = null;
+  }
+  if (pandaMusicBus && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      const oldBus = pandaMusicBus;
+      pandaMusicBus = null;
+      oldBus.gain.cancelScheduledValues(now);
+      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+      oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      setTimeout(() => {
+        try { oldBus.disconnect(); } catch {}
+      }, 180);
+    } catch {
+      pandaMusicBus = null;
+    }
+  } else {
+    pandaMusicBus = null;
+  }
+}
+function startPandaZenMusic() {
+  stopPandaZenMusic();
+
+  // D major pentatonic guzheng/bamboo melody (32-step meditative phrase with space)
+  const melody = [
+    587.33, 0, 659.25, 739.99, 440.0, 0, 493.88, 0,
+    587.33, 0, 493.88, 440.0, 369.99, 0, 0, 0,
+    329.63, 369.99, 440.0, 0, 493.88, 587.33, 659.25, 0,
+    739.99, 659.25, 587.33, 0, 440.0, 0, 0, 0,
+  ];
+
+  // Warm temple drone roots changing once per 8-step bar (D3 -> B2 -> G2 -> A2)
+  const drones = [
+    { root: 146.83, fifth: 220.0 },
+    { root: 123.47, fifth: 185.0 },
+    { root: 98.0, fifth: 146.83 },
+    { root: 110.0, fifth: 164.81 },
+  ];
+
+  pandaMusicStep = 0;
+
+  const ensureBus = (c) => {
+    if (!pandaMusicBus) {
+      pandaMusicBus = c.createGain();
+      const now = c.currentTime;
+      pandaMusicBus.gain.setValueAtTime(0.0001, now);
+      pandaMusicBus.gain.linearRampToValueAtTime(1.0, now + 0.7);
+      pandaMusicBus.connect(c.destination);
+    }
+    return pandaMusicBus;
+  };
+
+  const playTick = () => {
+    const c = getCtx();
+    if (!c || c.state !== 'running') return;
+    const bus = ensureBus(c);
+    const now = c.currentTime;
+    const idx = pandaMusicStep % melody.length;
+    pandaMusicStep += 1;
+
+    // 1. Soft breathing temple pad on each bar downbeat
+    if (idx % 8 === 0) {
+      const bar = drones[Math.floor(idx / 8) % drones.length];
+      [bar.root, bar.fifth].forEach((freq, h) => {
+        const osc = c.createOscillator();
+        const lp = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(420, now);
+        const peak = h === 0 ? 0.015 : 0.008;
+        g.gain.setValueAtTime(0.0004, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 2.65);
+        osc.connect(lp).connect(g).connect(bus);
+        osc.start(now);
+        osc.stop(now + 2.7);
+      });
+    }
+
+    // 2. Distant singing bowl / bamboo chime shimmer twice per cycle
+    if (idx === 0 || idx === 16) {
+      const chime = c.createOscillator();
+      const cg = c.createGain();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(idx === 0 ? 1174.66 : 880.0, now);
+      cg.gain.setValueAtTime(0.0003, now);
+      cg.gain.linearRampToValueAtTime(0.0065, now + 0.04);
+      cg.gain.exponentialRampToValueAtTime(0.0003, now + 1.55);
+      chime.connect(cg).connect(bus);
+      chime.start(now);
+      chime.stop(now + 1.6);
+    }
+
+    // 3. Soft Guzheng / Koto plucked pentatonic note
+    const mFreq = melody[idx];
+    if (mFreq > 0) {
+      const osc = c.createOscillator();
+      const sub = c.createOscillator();
+      const filter = c.createBiquadFilter();
+      const g = c.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(mFreq, now);
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(mFreq * 0.5, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1450, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.75);
+
+      g.gain.setValueAtTime(0.0005, now);
+      g.gain.linearRampToValueAtTime(0.017, now + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.92);
+
+      const subGain = c.createGain();
+      subGain.gain.setValueAtTime(0.45, now);
+
+      osc.connect(filter);
+      sub.connect(subGain).connect(filter);
+      filter.connect(g).connect(bus);
+
+      osc.start(now);
+      sub.start(now);
+      osc.stop(now + 0.96);
+      sub.stop(now + 0.96);
+    }
+  };
+
+  playTick();
+  pandaMusicTimer = setInterval(playTick, 340);
+}
+
+/* ==========================================================================
+   Stage 2: Vaření guláše s Frantou — Cozy Rustic Kitchen Waltz Loop
+   ========================================================================== */
+
+let goulashMusicTimer = null;
+let goulashMusicStep = 0;
+let goulashMusicBus = null;
+function stopGoulashMusic() {
+  if (goulashMusicTimer) {
+    clearInterval(goulashMusicTimer);
+    goulashMusicTimer = null;
+  }
+  if (goulashMusicBus && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      const oldBus = goulashMusicBus;
+      goulashMusicBus = null;
+      oldBus.gain.cancelScheduledValues(now);
+      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+      oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      setTimeout(() => {
+        try { oldBus.disconnect(); } catch {}
+      }, 180);
+    } catch {
+      goulashMusicBus = null;
+    }
+  } else {
+    goulashMusicBus = null;
+  }
+}
+function startGoulashMusic() {
+  stopGoulashMusic();
+
+  // Cheerful, cozy 3/4 Czech kitchen folk waltz in G major (6 eighth-note steps per bar, 8 bars = 48 steps)
+  const melody = [
+    587.33, 0, 493.88, 392.0, 440.0, 493.88,   // Bar 1 (G)
+    587.33, 0, 493.88, 392.0, 0, 0,            // Bar 2 (G)
+    659.25, 0, 523.25, 392.0, 440.0, 493.88,   // Bar 3 (C)
+    440.0, 0, 369.99, 293.66, 0, 0,            // Bar 4 (D7)
+    392.0, 440.0, 493.88, 587.33, 0, 493.88,   // Bar 5 (G)
+    659.25, 0, 493.88, 392.0, 0, 0,            // Bar 6 (Em)
+    523.25, 493.88, 440.0, 369.99, 392.0, 440.0, // Bar 7 (C -> D)
+    392.0, 0, 0, 0, 0, 0,                      // Bar 8 (G)
+  ];
+
+  // Bar harmony: beat 1 = warm bass, beats 2 & 3 = light guitar/accordion chord plucks
+  const bars = [
+    { bass: 98.0, chord: [246.94, 293.66] },   // G
+    { bass: 146.83, chord: [246.94, 293.66] }, // G/D
+    { bass: 130.81, chord: [261.63, 329.63] }, // C
+    { bass: 146.83, chord: [261.63, 369.99] }, // D7
+    { bass: 98.0, chord: [246.94, 293.66] },   // G
+    { bass: 164.81, chord: [246.94, 329.63] }, // Em
+    { bass: 130.81, chord: [261.63, 329.63] }, // C (half) / D feel
+    { bass: 98.0, chord: [246.94, 293.66] },   // G
+  ];
+
+  goulashMusicStep = 0;
+
+  const ensureBus = (c) => {
+    if (!goulashMusicBus) {
+      goulashMusicBus = c.createGain();
+      const now = c.currentTime;
+      goulashMusicBus.gain.setValueAtTime(0.0001, now);
+      goulashMusicBus.gain.linearRampToValueAtTime(1.0, now + 0.6);
+      goulashMusicBus.connect(c.destination);
+    }
+    return goulashMusicBus;
+  };
+
+  const playTick = () => {
+    const c = getCtx();
+    if (!c || c.state !== 'running') return;
+    const bus = ensureBus(c);
+    const now = c.currentTime;
+    const idx = goulashMusicStep % melody.length;
+    goulashMusicStep += 1;
+
+    const barIdx = Math.floor(idx / 6);
+    const beatStep = idx % 6;
+    const bar = bars[barIdx];
+
+    // 1. Oom (beat 1): Warm acoustic bass
+    if (beatStep === 0) {
+      const bassOsc = c.createOscillator();
+      const bg = c.createGain();
+      bassOsc.type = 'sine';
+      bassOsc.frequency.setValueAtTime(bar.bass, now);
+      bg.gain.setValueAtTime(0.0005, now);
+      bg.gain.linearRampToValueAtTime(0.018, now + 0.02);
+      bg.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
+      bassOsc.connect(bg).connect(bus);
+      bassOsc.start(now);
+      bassOsc.stop(now + 0.38);
+    }
+
+    // 2. Pah-pah (beats 2 & 3): Soft chord accompaniment
+    if (beatStep === 2 || beatStep === 4) {
+      const chordNotes = (barIdx === 6 && beatStep === 4) ? [293.66, 369.99] : bar.chord;
+      chordNotes.forEach((f) => {
+        const osc = c.createOscillator();
+        const lp = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(860, now);
+        g.gain.setValueAtTime(0.0004, now);
+        g.gain.linearRampToValueAtTime(0.0075, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 0.14);
+        osc.connect(lp).connect(g).connect(bus);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      });
+    }
+
+    // 3. Cheerful warm woodwind/accordion melody
+    const mFreq = melody[idx];
+    if (mFreq > 0) {
+      const osc = c.createOscillator();
+      const lp = c.createBiquadFilter();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(mFreq, now);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1150, now);
+      g.gain.setValueAtTime(0.0005, now);
+      g.gain.linearRampToValueAtTime(0.016, now + 0.022);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.24);
+      osc.connect(lp).connect(g).connect(bus);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+  };
+
+  playTick();
+  goulashMusicTimer = setInterval(playTick, 240);
+}
 
 
 // --- js/stage1-panda.js ---
@@ -9872,7 +10154,7 @@ function renderStage1Panda(container, stageConfig, options = {}) {
     // Act 3 (1650ms): Kung-Fu Panda steps out into the open doorway and offers the envelope
     schedule(() => {
       pageEl.setAttribute('data-phase', 'panda-out');
-      setPandaSpeech('Skvělá práce, Lucko! Tady máš první zprávu.', 'success');
+      setPandaSpeech('Správně! Tady si vem tohle a zapiš si to třeba za uši.', 'success');
     }, 1650);
 
     // Act 4 (4850ms): +2s extra reading time before wax-sealed envelope floats to center stage
@@ -9882,9 +10164,27 @@ function renderStage1Panda(container, stageConfig, options = {}) {
     }, 4850);
   }
 
+  // Quiet Zen Kung-Fu background music (starts immediately if unlocked, or on first tap/key)
+  startPandaZenMusic();
+  const unlockAudio = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'running') {
+      detachAudioUnlock();
+    }
+  };
+  function detachAudioUnlock() {
+    document.removeEventListener('pointerdown', unlockAudio, true);
+    document.removeEventListener('touchstart', unlockAudio, true);
+    document.removeEventListener('keydown', unlockAudio, true);
+  }
+  document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (unlocked) return;
+    unlockAudio();
     const entered = normalizePassword(input.value);
     if (!entered) {
       input.focus();
@@ -9918,6 +10218,8 @@ function renderStage1Panda(container, stageConfig, options = {}) {
   // Cleanup function if router switches pages
   return () => {
     disposed = true;
+    detachAudioUnlock();
+    stopPandaZenMusic();
     timers.forEach((id) => clearTimeout(id));
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
@@ -10870,7 +11172,26 @@ function renderStage2Goulash(container, stageConfig) {
 
   updateStepUI();
 
+  // Quiet cozy kitchen waltz background music (starts immediately if unlocked, or on first tap/key)
+  startGoulashMusic();
+  const unlockAudio = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'running') {
+      detachAudioUnlock();
+    }
+  };
+  function detachAudioUnlock() {
+    document.removeEventListener('pointerdown', unlockAudio, true);
+    document.removeEventListener('touchstart', unlockAudio, true);
+    document.removeEventListener('keydown', unlockAudio, true);
+  }
+  document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+
   return () => {
+    detachAudioUnlock();
+    stopGoulashMusic();
     clearTimers();
   };
 }

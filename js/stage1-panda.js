@@ -1,4 +1,5 @@
 import {
+  getAudioContext,
   playWrongSound,
   playLockOpenSound,
   playGateCreakSound,
@@ -10,6 +11,8 @@ import {
   playKungFuKickSound,
   playPandaVictorySound,
   playPandaSleepSighSound,
+  startPandaZenMusic,
+  stopPandaZenMusic,
 } from './sound.js';
 
 const WRONG_QUIPS = ['Tůdle nůdle!'];
@@ -1646,7 +1649,7 @@ export function renderStage1Panda(container, stageConfig, options = {}) {
     // Act 3 (1650ms): Kung-Fu Panda steps out into the open doorway and offers the envelope
     schedule(() => {
       pageEl.setAttribute('data-phase', 'panda-out');
-      setPandaSpeech('Skvělá práce, Lucko! Tady máš první zprávu.', 'success');
+      setPandaSpeech('Správně! Tady si vem tohle a zapiš si to třeba za uši.', 'success');
     }, 1650);
 
     // Act 4 (4850ms): +2s extra reading time before wax-sealed envelope floats to center stage
@@ -1656,9 +1659,27 @@ export function renderStage1Panda(container, stageConfig, options = {}) {
     }, 4850);
   }
 
+  // Quiet Zen Kung-Fu background music (starts immediately if unlocked, or on first tap/key)
+  startPandaZenMusic();
+  const unlockAudio = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'running') {
+      detachAudioUnlock();
+    }
+  };
+  function detachAudioUnlock() {
+    document.removeEventListener('pointerdown', unlockAudio, true);
+    document.removeEventListener('touchstart', unlockAudio, true);
+    document.removeEventListener('keydown', unlockAudio, true);
+  }
+  document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (unlocked) return;
+    unlockAudio();
     const entered = normalizePassword(input.value);
     if (!entered) {
       input.focus();
@@ -1692,6 +1713,8 @@ export function renderStage1Panda(container, stageConfig, options = {}) {
   // Cleanup function if router switches pages
   return () => {
     disposed = true;
+    detachAudioUnlock();
+    stopPandaZenMusic();
     timers.forEach((id) => clearTimeout(id));
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
