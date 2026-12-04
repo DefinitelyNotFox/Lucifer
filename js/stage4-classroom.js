@@ -161,7 +161,7 @@ function createStudentSvg({ id, shirt, shirtAccent, pants, hairColor, hairStyle,
           <circle cx="69.5" cy="57.5" r="1.4" fill="#fff"/>
           <circle cx="92" cy="59" r="4" fill="#241914"/>
           <circle cx="93.5" cy="57.5" r="1.4" fill="#fff"/>
-          <path d="M72 73 Q80 77 88 73" fill="none" stroke="#241914" stroke-width="2.6" stroke-linecap="round"/>
+          <path class="st-mouth-static" d="M72 73 Q80 77 88 73" fill="none" stroke="#241914" stroke-width="2.6" stroke-linecap="round"/>
         </g>
 
         <!-- FACE: Nervous / Scared -->
@@ -170,7 +170,7 @@ function createStudentSvg({ id, shirt, shirtAccent, pants, hairColor, hairStyle,
           <circle cx="67" cy="59" r="2.2" fill="#241914"/>
           <circle cx="92" cy="59" r="5.5" fill="#fff" stroke="#241914" stroke-width="2.2"/>
           <circle cx="91" cy="59" r="2.2" fill="#241914"/>
-          <path d="M72 75 Q76 72 80 75 Q84 78 88 75" fill="none" stroke="#241914" stroke-width="2.5" stroke-linecap="round"/>
+          <path class="st-mouth-static" d="M72 75 Q76 72 80 75 Q84 78 88 75" fill="none" stroke="#241914" stroke-width="2.5" stroke-linecap="round"/>
           <!-- Sweatdrop -->
           <path d="M107 43 C107 43 113 51 113 55 C113 58 110.3 60 107 60 C103.7 60 101 58 101 55 C101 51 107 43 107 43 Z"
             fill="#66d4ff" stroke="#241914" stroke-width="2"/>
@@ -182,20 +182,29 @@ function createStudentSvg({ id, shirt, shirtAccent, pants, hairColor, hairStyle,
           <path d="M86 58 L98 56" stroke="#241914" stroke-width="2.5" stroke-linecap="round"/>
           <circle cx="68" cy="61" r="3.6" fill="#241914"/>
           <circle cx="92" cy="61" r="3.6" fill="#241914"/>
-          <path d="M68 72 Q80 83 92 71" fill="#fff" stroke="#241914" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="st-mouth-static" d="M68 72 Q80 83 92 71" fill="#fff" stroke="#241914" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
 
         <!-- FACE: Crying (> < eyes + open wailing mouth + streaming cartoon tears!) -->
         <g class="st-face-crying">
           <path d="M62 54 L72 60 L62 65" fill="none" stroke="#241914" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M98 54 L88 60 L98 65" fill="none" stroke="#241914" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <ellipse cx="80" cy="76" rx="7.5" ry="5.5" fill="#9c2939" stroke="#241914" stroke-width="2.5"/>
-          <path d="M75 78 Q80 75 85 78" fill="#ff8f9c"/>
+          <g class="st-mouth-cry-group">
+            <ellipse cx="80" cy="76" rx="7.5" ry="5.5" fill="#9c2939" stroke="#241914" stroke-width="2.5"/>
+            <path d="M75 78 Q80 75 85 78" fill="#ff8f9c"/>
+          </g>
           <!-- Streaming cartoon tears -->
           <path class="st-tear-stream st-tear-left" d="M64 64 C56 72 52 84 54 96" fill="none" stroke="#53c7ff" stroke-width="5" stroke-linecap="round"/>
           <path class="st-tear-stream st-tear-right" d="M96 64 C104 72 108 84 106 96" fill="none" stroke="#53c7ff" stroke-width="5" stroke-linecap="round"/>
           <circle class="st-tear-drop d1" cx="54" cy="100" r="3.5" fill="#53c7ff" stroke="#1d6fa3" stroke-width="1.2"/>
           <circle class="st-tear-drop d2" cx="106" cy="100" r="3.5" fill="#53c7ff" stroke="#1d6fa3" stroke-width="1.2"/>
+        </g>
+
+        <!-- Animated talking mouth (shown when .is-talking and not crying) -->
+        <g class="st-mouth-talking">
+          <ellipse cx="80" cy="75" rx="7.2" ry="5.2" fill="#6b1420" stroke="#241914" stroke-width="2.5"/>
+          <path d="M74.5 72.2 Q80 73.5 85.5 72.2" fill="none" stroke="#fffdf7" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="80" cy="78.2" rx="4.2" ry="2.1" fill="#ff8f9c"/>
         </g>
 
         ${glassesMarkup}
@@ -592,6 +601,17 @@ export function renderStage4Classroom(container, stageConfig) {
                 class="cls-marta-head-img"
                 draggable="false"
               />
+              <div class="cls-marta-mouth-cavity" aria-hidden="true">
+                <div class="cls-marta-teeth"></div>
+                <div class="cls-marta-tongue"></div>
+              </div>
+              <img
+                src="${martaPhoto}"
+                alt=""
+                aria-hidden="true"
+                class="cls-marta-jaw-img"
+                draggable="false"
+              />
             </div>
             ${createMartaBodySvg()}
             ${createMartaRollOverlaySvg()}
@@ -694,8 +714,17 @@ export function renderStage4Classroom(container, stageConfig) {
   const startBtn = container.querySelector('#cls-start-btn');
   const replayBtn = container.querySelector('#cls-replay-btn');
 
+  const allStudents = [st1El, st2El, st3El];
+
+  function stopAllTalking() {
+    martaEl.classList.remove('is-talking');
+    allStudents.forEach((el) => el.classList.remove('is-talking'));
+  }
+
   function showMartaSpeech(text, tone = 'normal') {
     studentBubble.hidden = true;
+    stopAllTalking();
+    martaEl.classList.add('is-talking');
     martaBubble.classList.remove('is-angry', 'is-calm', 'is-pop');
     if (tone === 'angry') martaBubble.classList.add('is-angry');
     if (tone === 'calm') martaBubble.classList.add('is-calm');
@@ -707,10 +736,13 @@ export function renderStage4Classroom(container, stageConfig) {
 
   function hideMartaSpeech() {
     martaBubble.hidden = true;
+    martaEl.classList.remove('is-talking');
   }
 
-  function showStudentSpeech(text, tone = 'normal') {
+  function showStudentSpeech(studentEl, text, tone = 'normal') {
     martaBubble.hidden = true;
+    stopAllTalking();
+    if (studentEl) studentEl.classList.add('is-talking');
     studentBubble.classList.remove('is-crying', 'is-cheeky', 'is-pop');
     if (tone === 'crying') studentBubble.classList.add('is-crying');
     if (tone === 'cheeky') studentBubble.classList.add('is-cheeky');
@@ -722,6 +754,7 @@ export function renderStage4Classroom(container, stageConfig) {
 
   function hideStudentSpeech() {
     studentBubble.hidden = true;
+    allStudents.forEach((el) => el.classList.remove('is-talking'));
   }
 
   function showArtwork(type) {
@@ -840,7 +873,7 @@ export function renderStage4Classroom(container, stageConfig) {
     getAudioContext();
     startClassroomMusic();
 
-    // Timeline cursor `t` (ms) — generous, comfortable reading time for every single line!
+    // Timeline cursor `t` (ms) — speech durations sped up by 15% (0.85x) for brisk pacing
     let t = 250;
     const at = (fn, delayAfter = 0) => {
       schedule(fn, t);
@@ -849,13 +882,11 @@ export function renderStage4Classroom(container, stageConfig) {
 
     // 1. Marťa opens the class
     at(() => {
-      martaEl.classList.add('is-talking');
       showMartaSpeech('„Tak děti, doneste mi ukázat vaše umělecká díla.“');
-    }, 4500);
+    }, 3825);
 
     // 2. Awkward silence in classroom
     at(() => {
-      martaEl.classList.remove('is-talking');
       hideMartaSpeech();
       silenceDots.hidden = false;
       st1El.classList.add('is-nervous');
@@ -870,7 +901,7 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.add('has-roll', 'is-threatening', 'is-angry');
       playPaperRollPullSound();
       showMartaSpeech('„Kamán čildren! Nebo vás mám zase zmlátit?“', 'angry');
-    }, 4800);
+    }, 4080);
 
     // 4. Short beat, then Student 1 gets up and walks slowly forward with sculpture
     at(() => {
@@ -894,24 +925,24 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.add('is-angry');
       showMartaSpeech('„Co to jako je?!“', 'angry');
       triggerBonkOnStudent(st1El);
-    }, 2800);
+    }, 2380);
 
     // 6. Student 1 cries with a bump: "T-to je roh jednorožce…"
     at(() => {
       martaEl.classList.remove('is-angry');
-      showStudentSpeech('„T-to je roh jednorožce…“', 'crying');
-    }, 4400);
+      showStudentSpeech(st1El, '„T-to je roh jednorožce…“', 'crying');
+    }, 3740);
 
     // 7. Marťa: "Kdes prosimtě viděl takovej roh?"
     at(() => {
       showMartaSpeech('„Kdes prosimtě viděl takovej roh?“');
-    }, 4300);
+    }, 3655);
 
     // 8. Student 1: "U maminky v ložnici."
     at(() => {
       playCartoonCrySound();
-      showStudentSpeech('„U maminky v ložnici.“', 'crying');
-    }, 4400);
+      showStudentSpeech(st1El, '„U maminky v ložnici.“', 'crying');
+    }, 3740);
 
     // 9. Marťa sighs and calms down: "No nic, pojďte další."
     at(() => {
@@ -927,7 +958,7 @@ export function renderStage4Classroom(container, stageConfig) {
     at(() => {
       martaEl.classList.remove('is-sighing');
       showMartaSpeech('„No nic, pojďte další.“', 'calm');
-    }, 4000);
+    }, 3400);
 
     // 10. Student 3 pushes Student 2 (Jarmil) forward
     at(() => {
@@ -955,9 +986,10 @@ export function renderStage4Classroom(container, stageConfig) {
     at(() => {
       martaEl.classList.add('is-angry');
       showMartaSpeech('„Jarmile! To snad nemyslíš vážně?!“', 'angry');
-    }, 2600);
+    }, 2210);
 
     at(() => {
+      martaEl.classList.remove('is-talking');
       triggerBonkOnStudent(st2El);
     }, 1500);
 
@@ -974,7 +1006,7 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.remove('is-angry');
       st2El.classList.remove('is-rolling-away');
       showMartaSpeech('„Tak ukaž Kréťo, co sis připravil.“', 'calm');
-    }, 4200);
+    }, 3570);
 
     // 13. Kréťa quietly walks forward and shows the pea photo
     at(() => {
@@ -990,47 +1022,47 @@ export function renderStage4Classroom(container, stageConfig) {
       showArtwork('photopea');
     }, 2500);
 
-    // 14. Full Marťa & Kréťa dialogue with generous reading time on every turn
+    // 14. Full Marťa & Kréťa dialogue with 15% faster text transitions
     at(() => {
       showMartaSpeech('„Kréťo, ale vždyť to není žádný umělecký dílo.“');
-    }, 4700);
+    }, 3995);
 
     at(() => {
       showMartaSpeech('„Vždyť to je fotka hrášku!“', 'angry');
-    }, 4100);
+    }, 3485);
 
     at(() => {
       st3El.classList.add('is-smug');
-      showStudentSpeech('„No jo, ale upravil jsem ji na počítači. Takže je to umění!“', 'cheeky');
-    }, 5300);
+      showStudentSpeech(st3El, '„No jo, ale upravil jsem ji na počítači. Takže je to umění!“', 'cheeky');
+    }, 4505);
 
     at(() => {
       martaEl.classList.add('is-sighing');
       playTeacherSighSound();
       showMartaSpeech('„Achjo děcka, co mám s váma sakra dělat?“', 'calm');
-    }, 4700);
+    }, 3995);
 
     at(() => {
       martaEl.classList.remove('is-sighing');
-      showStudentSpeech('„Pančelko a nechcete nám aspoň říct jak se to řekne anglicky?“');
-    }, 5300);
+      showStudentSpeech(st3El, '„Pančelko a nechcete nám aspoň říct jak se to řekne anglicky?“');
+    }, 4505);
 
     at(() => {
       showMartaSpeech('„Co? Fotka hrášku? Tak si to vygoogli, ne?“');
-    }, 4700);
+    }, 3995);
 
     at(() => {
-      showStudentSpeech('„Však nemám používat mobil, ne?“', 'cheeky');
-    }, 4300);
+      showStudentSpeech(st3El, '„Však nemám používat mobil, ne?“', 'cheeky');
+    }, 3655);
 
     at(() => {
       showMartaSpeech('„Okej, tak koukej... Řekne se to PHOTO PEA.“', 'calm');
-    }, 5100);
+    }, 4335);
 
     at(() => {
       st3El.classList.add('is-smug');
-      showStudentSpeech('„Photo PEE? Haha, to jakože ta fotka čůrá?“', 'cheeky');
-    }, 5200);
+      showStudentSpeech(st3El, '„Photo PEE? Haha, to jakože ta fotka čůrá?“', 'cheeky');
+    }, 4420);
 
     // 15. Marťa snaps: "A dost!"
     at(() => {
@@ -1045,13 +1077,23 @@ export function renderStage4Classroom(container, stageConfig) {
       playTeacherRageSound();
       triggerStageShake(false);
       showMartaSpeech('„A dost!“', 'angry');
-    }, 2800);
+    }, 2380);
+
+    // 15b. Marťa bonks the last student (Kréťa) with the paper roll!
+    at(() => {
+      hideMartaSpeech();
+      triggerBonkOnStudent(st3El);
+    }, 1250);
 
     // 16. FINALE — Permanent bold shout + all 3 students quietly crying on the floor + replay icon!
     at(() => {
-      hideMartaSpeech();
       playTeacherRageSound();
       triggerStageShake(true);
+
+      martaEl.classList.add('is-talking');
+      schedule(() => {
+        martaEl.classList.remove('is-talking');
+      }, 3200);
 
       finaleBanner.hidden = false;
       void finaleBanner.offsetWidth;
@@ -1059,7 +1101,7 @@ export function renderStage4Classroom(container, stageConfig) {
 
       // All 3 students drop to the floor crying quietly
       [st1El, st2El, st3El].forEach((el) => {
-        el.classList.remove('is-nervous', 'is-smug', 'is-walking', 'is-rolling-away');
+        el.classList.remove('is-nervous', 'is-smug', 'is-walking', 'is-rolling-away', 'is-bonked');
         el.classList.add('is-crying', 'is-floor-crying', 'has-bump');
         el.dataset.pos = 'floor-cry';
       });

@@ -6769,9 +6769,60 @@ body {
 }
 
 .cls-marta-head-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: auto;
   display: block;
+}
+
+.cls-marta-mouth-cavity {
+  position: absolute;
+  left: 25.2%;
+  top: 59.2%;
+  width: 29.6%;
+  height: 6.8%;
+  z-index: 2;
+  border-radius: 38% 38% 52% 52%;
+  background: #3d0912;
+  border: 1.5px solid #241914;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(2deg);
+  transform-origin: center top;
+}
+
+.cls-marta-teeth {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 32%;
+  background: #fffdf7;
+  border-radius: 0 0 3px 3px;
+}
+
+.cls-marta-tongue {
+  position: absolute;
+  bottom: -2px;
+  left: 22%;
+  right: 22%;
+  height: 46%;
+  background: #ea6c7d;
+  border-radius: 50% 50% 0 0;
+}
+
+.cls-marta-jaw-img {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  clip-path: polygon(22% 59.5%, 58% 60.8%, 55% 75.5%, 40% 78.5%, 25% 75.5%);
+  transform-origin: 40% 60%;
 }
 
 .cls-marta-body-svg {
@@ -6813,14 +6864,87 @@ body {
   transition: transform 0.26s ease;
 }
 
-/* Talking bob */
+.cls-marta .marta-arm-left {
+  transform-origin: 84px 40px;
+}
+
+.cls-marta .marta-overall-torso {
+  transform-origin: 118px 156px;
+}
+
+/* Dynamic talking animations for Marťa (head, jaw/mouth, torso & arms) */
 .cls-marta.is-talking .cls-marta-head-wrap {
-  animation: clsMartaTalk 0.6s ease-in-out infinite alternate;
+  animation: clsMartaTalk 0.34s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-talking .cls-marta-mouth-cavity {
+  opacity: 1;
+  animation: clsMartaMouthOpen 0.22s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-talking .cls-marta-jaw-img {
+  animation: clsMartaJawTalk 0.22s ease-in-out infinite alternate;
+  filter: drop-shadow(0 2px 1px rgba(36, 25, 20, 0.22));
+}
+
+.cls-marta.is-talking .marta-overall-torso {
+  animation: clsMartaBodyTalk 0.34s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-talking .marta-arm-left {
+  animation: clsMartaArmLeftTalk 0.42s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-talking:not(.is-threatening):not(.is-bonk-swing):not(.is-furious) .marta-arm-right-pivot {
+  animation: clsMartaArmRightTalk 0.42s ease-in-out infinite alternate;
+}
+
+.cls-marta.is-angry.is-talking .cls-marta-head-wrap {
+  animation-duration: 0.24s;
+}
+
+.cls-marta.is-angry.is-talking .cls-marta-mouth-cavity,
+.cls-marta.is-angry.is-talking .cls-marta-jaw-img {
+  animation-duration: 0.16s;
+}
+
+.cls-marta.is-angry.is-talking .cls-marta-jaw-img {
+  animation-name: clsMartaJawShout;
 }
 
 @keyframes clsMartaTalk {
-  0% { transform: rotate(-2.5deg) translateY(0); }
-  100% { transform: rotate(2.5deg) translateY(-3px); }
+  0% { transform: rotate(-3.2deg) translateY(0); }
+  100% { transform: rotate(3.2deg) translateY(-3.5px); }
+}
+
+@keyframes clsMartaMouthOpen {
+  0% { transform: rotate(2deg) scaleY(0.55); }
+  100% { transform: rotate(2deg) scaleY(1.06); }
+}
+
+@keyframes clsMartaJawTalk {
+  0% { transform: translateY(0.6%) rotate(0deg); }
+  100% { transform: translateY(4.8%) rotate(1deg); }
+}
+
+@keyframes clsMartaJawShout {
+  0% { transform: translateY(1.2%) rotate(-0.5deg); }
+  100% { transform: translateY(5.8%) rotate(1.4deg); }
+}
+
+@keyframes clsMartaBodyTalk {
+  0% { transform: scale(1.018, 0.985) translateY(1px); }
+  100% { transform: scale(0.985, 1.024) translateY(-2.5px); }
+}
+
+@keyframes clsMartaArmLeftTalk {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(14deg); }
+}
+
+@keyframes clsMartaArmRightTalk {
+  0% { transform: rotate(6deg); }
+  100% { transform: rotate(-13deg); }
 }
 
 /* Threatening paper-roll wave */
@@ -6877,7 +7001,7 @@ body {
   animation: clsMartaFurious 0.14s ease-in-out infinite alternate;
 }
 
-.cls-marta.is-furious .marta-arm-right-pivot {
+.cls-marta.is-furious:not(.is-bonk-swing) .marta-arm-right-pivot {
   transform: rotate(-52deg);
 }
 
@@ -7080,6 +7204,77 @@ body {
 @keyframes clsTearDrop {
   0% { opacity: 1; transform: translateY(-6px); }
   100% { opacity: 0; transform: translateY(18px); }
+}
+
+/* Dynamic talking animation for students (animated mouth + head + body + arms) */
+.cls-student .st-mouth-talking {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cls-student.is-talking:not(.is-crying) .st-mouth-static {
+  opacity: 0;
+}
+
+.cls-student.is-talking:not(.is-crying) .st-mouth-talking {
+  opacity: 1;
+  transform-origin: 80px 75px;
+  animation: clsStudentMouthTalk 0.21s ease-in-out infinite alternate;
+}
+
+.cls-student.is-talking.is-crying .st-mouth-cry-group {
+  transform-origin: 80px 76px;
+  animation: clsStudentCryMouthTalk 0.23s ease-in-out infinite alternate;
+}
+
+.cls-student.is-talking .st-head {
+  transform-origin: 80px 85px;
+  animation: clsStudentHeadTalk 0.34s ease-in-out infinite alternate;
+}
+
+.cls-student.is-talking .st-torso {
+  transform-origin: 80px 146px;
+  animation: clsStudentTorsoTalk 0.34s ease-in-out infinite alternate;
+}
+
+.cls-student.is-talking .st-arm-left {
+  transform-origin: 57px 100px;
+  animation: clsStudentArmLeftTalk 0.4s ease-in-out infinite alternate;
+}
+
+.cls-student.is-talking .st-arm-right {
+  transform-origin: 103px 100px;
+  animation: clsStudentArmRightTalk 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes clsStudentMouthTalk {
+  0% { transform: scale(1.06, 0.28); }
+  100% { transform: scale(0.96, 1.12); }
+}
+
+@keyframes clsStudentCryMouthTalk {
+  0% { transform: scale(0.88, 0.65); }
+  100% { transform: scale(1.12, 1.2); }
+}
+
+@keyframes clsStudentHeadTalk {
+  0% { transform: rotate(-3.5deg) translateY(0); }
+  100% { transform: rotate(3.5deg) translateY(-2.5px); }
+}
+
+@keyframes clsStudentTorsoTalk {
+  0% { transform: scale(1.02, 0.98) translateY(1px); }
+  100% { transform: scale(0.98, 1.03) translateY(-2px); }
+}
+
+@keyframes clsStudentArmLeftTalk {
+  0% { transform: rotate(6deg); }
+  100% { transform: rotate(-14deg); }
+}
+
+@keyframes clsStudentArmRightTalk {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(16deg); }
 }
 
 /* Mini prop held in student's hand */
