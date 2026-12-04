@@ -1628,7 +1628,7 @@ export function renderStage1Panda(container, stageConfig, options = {}) {
           panda.pose = 'kungfu';
           pandaRoamerEl.classList.remove('is-kicking');
           pandaRoamerEl.classList.add('is-celebrating');
-          setActorBubble(roamerBubble, 'Jóóó! Máme klid! 🐾', 'joy');
+          setActorBubble(roamerBubble, 'Tak a je to. Božskej klid.', 'joy');
           playPandaVictorySound();
           renderPanda();
         }
