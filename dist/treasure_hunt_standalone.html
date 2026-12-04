@@ -1046,6 +1046,7 @@ body {
 
 .panda-held-envelope {
   opacity: 0;
+  pointer-events: none;
   transform-origin: 223px 114px;
   transform: scale(0.5);
   transition: opacity 0.45s ease 0.25s, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
@@ -1064,11 +1065,30 @@ body {
   transform: rotate(-30deg) translate(10px, -14px);
 }
 
-.stage1-page[data-phase='panda-out'] .panda-held-envelope,
-.stage1-page[data-phase='envelope-present'] .panda-held-envelope,
-.stage1-page[data-phase='clue-revealed'] .panda-held-envelope {
+.stage1-page[data-phase='panda-out'] .panda-held-envelope {
   opacity: 1;
-  transform: scale(1.14);
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  animation: pandaHeldEnvelopePulse 1.75s ease-in-out infinite;
+}
+
+.stage1-page[data-phase='panda-out'] .panda-held-envelope:hover,
+.stage1-page[data-phase='panda-out'] .panda-held-envelope:focus-visible {
+  animation-play-state: paused;
+  transform: scale(1.26);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 120, 0.96));
+}
+
+@keyframes pandaHeldEnvelopePulse {
+  0%, 100% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 5px rgba(255, 224, 120, 0.58));
+  }
+  50% {
+    transform: scale(1.24);
+    filter: drop-shadow(0 0 12px rgba(255, 230, 130, 0.95));
+  }
 }
 
 /* Relaxed munching arm poses + bamboo snack */
@@ -1321,6 +1341,54 @@ body {
   user-select: none;
 }
 
+.lucka-held-envelope {
+  position: absolute;
+  top: 41%;
+  left: 86%;
+  z-index: 4;
+  width: clamp(46px, 30%, 64px);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(11deg) scale(0.45);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 4px 8px rgba(24, 14, 6, 0.45));
+}
+
+.lucka-held-envelope.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  animation: luckaEnvelopePulse 2.3s ease-in-out infinite;
+}
+
+.lucka-held-envelope:hover,
+.lucka-held-envelope:focus-visible {
+  animation-play-state: paused;
+  outline: none;
+  transform: translate(-50%, -50%) rotate(8deg) scale(1.18);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 120, 0.96));
+}
+
+.lucka-envelope-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes luckaEnvelopePulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(11deg) scale(1);
+    filter: drop-shadow(0 4px 8px rgba(24, 14, 6, 0.42));
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(11deg) scale(1.09);
+    filter: drop-shadow(0 0 11px rgba(255, 225, 125, 0.85));
+  }
+}
+
 .stage1-page[data-phase='unlocking'] .lucka-avatar-wrap,
 .stage1-page[data-phase='doors-open'] .lucka-avatar-wrap,
 .stage1-page[data-phase='panda-out'] .lucka-avatar-wrap {
@@ -1476,8 +1544,7 @@ body {
   transition: opacity 0.6s ease;
 }
 
-.stage1-page[data-phase='envelope-present'] .envelope-stage,
-.stage1-page[data-phase='clue-revealed'] .envelope-stage {
+.envelope-stage.is-active {
   opacity: 1;
   pointer-events: auto;
 }
@@ -1501,8 +1568,7 @@ body {
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.stage1-page[data-phase='envelope-present'] .envelope-wrapper,
-.stage1-page[data-phase='clue-revealed'] .envelope-wrapper {
+.envelope-stage.is-active .envelope-wrapper {
   transform: translateY(0) scale(1);
 }
 
@@ -8938,8 +9004,10 @@ function renderStage1Panda(container, stageConfig, options = {}) {
 
   let wrongIndex = 0;
   let unlocked = false;
+  let envelopePresented = false;
   let envelopeOpened = false;
-  let envelopeClosed = false;
+  let firstCloseDone = false;
+  let isOverlayOpen = false;
   let disposed = false;
   let rafId = null;
   let resizeHandler = null;
@@ -9133,8 +9201,15 @@ function renderStage1Panda(container, stageConfig, options = {}) {
                   <ellipse cx="218" cy="126" rx="15" ry="13" fill="#232225" stroke="#111" stroke-width="2.5"/>
                   <ellipse cx="218" cy="128" rx="7" ry="5.5" fill="#4f484b"/>
 
-                  <!-- Mini Envelope held in Panda's paw (visible as he steps out) -->
-                  <g class="panda-held-envelope">
+                  <!-- Mini Envelope held in Panda's paw (clickable when he steps out!) -->
+                  <g
+                    id="panda-held-envelope"
+                    class="panda-held-envelope"
+                    role="button"
+                    tabindex="-1"
+                    aria-label="Vzít a otevřít obálku od Pandy"
+                  >
+                    <rect x="184" y="84" width="76" height="58" rx="10" fill="transparent"/>
                     <rect x="196" y="96" width="54" height="36" rx="4" fill="#fbf0d5" stroke="#8c6438" stroke-width="2.5" transform="rotate(-12 223 114)"/>
                     <path d="M197 101 L224 118 L249 95" stroke="#b88d57" stroke-width="2" fill="none"/>
                     <circle cx="224" cy="115" r="6" fill="#bf2721" stroke="#78130f" stroke-width="1.5"/>
@@ -9242,6 +9317,19 @@ function renderStage1Panda(container, stageConfig, options = {}) {
               class="lucka-img"
               draggable="false"
             />
+            <button
+              type="button"
+              id="lucka-held-envelope"
+              class="lucka-held-envelope"
+              aria-label="Znovu otevřít obálku s nápovědou"
+              hidden
+            >
+              <svg viewBox="0 0 64 46" class="lucka-envelope-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="3" y="4" width="58" height="38" rx="5" fill="#fbf0d5" stroke="#8c6438" stroke-width="3"/>
+                <path d="M5 7 L32 27 L59 7" stroke="#b88d57" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+                <circle cx="32" cy="24" r="6.5" fill="#bf2721" stroke="#78130f" stroke-width="1.8"/>
+              </svg>
+            </button>
           </div>
 
           <div id="lucka-bubble" class="comic-bubble comic-bubble--lucka">
@@ -9385,7 +9473,10 @@ function renderStage1Panda(container, stageConfig, options = {}) {
   const padlockEl = container.querySelector('#gate-padlock');
   const gateFrameEl = container.querySelector('.gate-frame');
   const pandaCharEl = container.querySelector('#panda-character');
+  const pandaHeldEnvelope = container.querySelector('#panda-held-envelope');
+  const luckaHeldEnvelope = container.querySelector('#lucka-held-envelope');
   const envelopeStage = container.querySelector('#envelope-stage');
+  const envelopeBackdrop = container.querySelector('.envelope-backdrop-blur');
   const envelope3d = container.querySelector('#envelope-3d');
   const clueCloseBtn = container.querySelector('#clue-close-btn');
 
@@ -9458,8 +9549,21 @@ function renderStage1Panda(container, stageConfig, options = {}) {
     input.focus();
   }
 
+  function presentEnvelopeFromPanda() {
+    if (!unlocked || envelopePresented) return;
+    if (pageEl.getAttribute('data-phase') !== 'panda-out') return;
+    envelopePresented = true;
+    isOverlayOpen = true;
+    if (pandaHeldEnvelope) {
+      pandaHeldEnvelope.setAttribute('tabindex', '-1');
+    }
+    pageEl.setAttribute('data-phase', 'envelope-present');
+    envelopeStage.classList.add('is-active');
+    envelopeStage.setAttribute('aria-hidden', 'false');
+  }
+
   function openEnvelope() {
-    if (envelopeOpened) return;
+    if (!envelopePresented || envelopeOpened) return;
     envelopeOpened = true;
     playEnvelopeOpenSound();
     envelope3d.classList.add('is-opened');
@@ -9467,13 +9571,34 @@ function renderStage1Panda(container, stageConfig, options = {}) {
   }
 
   function closeEnvelope() {
-    if (!envelopeOpened || envelopeClosed) return;
-    envelopeClosed = true;
-    pageEl.setAttribute('data-phase', 'panda-chilling');
+    if (!envelopeOpened || !isOverlayOpen) return;
+    isOverlayOpen = false;
+    envelopeStage.classList.remove('is-active');
     envelopeStage.setAttribute('aria-hidden', 'true');
 
-    // ~2 seconds after Lucka closes the envelope, 2 Catholic priests appear & approach the gate
-    schedule(startPriestInvasion, 2000);
+    if (!firstCloseDone) {
+      firstCloseDone = true;
+      pageEl.setAttribute('data-phase', 'panda-chilling');
+
+      if (luckaHeldEnvelope) {
+        luckaHeldEnvelope.hidden = false;
+        requestAnimationFrame(() => {
+          if (!disposed) luckaHeldEnvelope.classList.add('is-visible');
+        });
+      }
+
+      // ~2 seconds after Lucka closes the envelope, 2 Catholic priests appear & approach the gate
+      schedule(startPriestInvasion, 2000);
+    }
+  }
+
+  function reopenEnvelopeFromLucka() {
+    if (!firstCloseDone || isOverlayOpen) return;
+    isOverlayOpen = true;
+    playEnvelopeOpenSound();
+    envelope3d.classList.add('is-opened');
+    envelopeStage.classList.add('is-active');
+    envelopeStage.setAttribute('aria-hidden', 'false');
   }
 
   function clamp(val, min, max) {
@@ -10151,17 +10276,14 @@ function renderStage1Panda(container, stageConfig, options = {}) {
       playGateCreakSound();
     }, 900);
 
-    // Act 3 (1650ms): Kung-Fu Panda steps out into the open doorway and offers the envelope
+    // Act 3 (1650ms): Kung-Fu Panda steps out into the open doorway and offers the pulsing envelope
     schedule(() => {
       pageEl.setAttribute('data-phase', 'panda-out');
       setPandaSpeech('Správně! Tady si vem tohle a zapiš si to třeba za uši.', 'success');
+      if (pandaHeldEnvelope) {
+        pandaHeldEnvelope.setAttribute('tabindex', '0');
+      }
     }, 1650);
-
-    // Act 4 (4850ms): +2s extra reading time before wax-sealed envelope floats to center stage
-    schedule(() => {
-      pageEl.setAttribute('data-phase', 'envelope-present');
-      envelopeStage.setAttribute('aria-hidden', 'false');
-    }, 4850);
   }
 
   // Quiet Zen Kung-Fu background music (starts immediately if unlocked, or on first tap/key)
@@ -10197,14 +10319,34 @@ function renderStage1Panda(container, stageConfig, options = {}) {
     }
   });
 
+  if (pandaHeldEnvelope) {
+    pandaHeldEnvelope.addEventListener('click', (e) => {
+      e.stopPropagation();
+      presentEnvelopeFromPanda();
+    });
+    pandaHeldEnvelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        presentEnvelopeFromPanda();
+      }
+    });
+  }
+
+  if (luckaHeldEnvelope) {
+    luckaHeldEnvelope.addEventListener('click', (e) => {
+      e.stopPropagation();
+      reopenEnvelopeFromLucka();
+    });
+  }
+
   envelope3d.addEventListener('click', () => {
-    if (unlocked && !envelopeOpened) {
+    if (unlocked && envelopePresented && !envelopeOpened) {
       openEnvelope();
     }
   });
 
   envelope3d.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && unlocked && !envelopeOpened) {
+    if ((e.key === 'Enter' || e.key === ' ') && unlocked && envelopePresented && !envelopeOpened) {
       e.preventDefault();
       openEnvelope();
     }
@@ -10215,10 +10357,26 @@ function renderStage1Panda(container, stageConfig, options = {}) {
     closeEnvelope();
   });
 
+  if (envelopeBackdrop) {
+    envelopeBackdrop.addEventListener('click', () => {
+      if (envelopeOpened && isOverlayOpen) {
+        closeEnvelope();
+      }
+    });
+  }
+
+  const handleEscape = (e) => {
+    if (e.key === 'Escape' && envelopeOpened && isOverlayOpen) {
+      closeEnvelope();
+    }
+  };
+  document.addEventListener('keydown', handleEscape);
+
   // Cleanup function if router switches pages
   return () => {
     disposed = true;
     detachAudioUnlock();
+    document.removeEventListener('keydown', handleEscape);
     stopPandaZenMusic();
     timers.forEach((id) => clearTimeout(id));
     if (rafId !== null) {

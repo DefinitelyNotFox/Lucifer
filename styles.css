@@ -1035,6 +1035,7 @@ body {
 
 .panda-held-envelope {
   opacity: 0;
+  pointer-events: none;
   transform-origin: 223px 114px;
   transform: scale(0.5);
   transition: opacity 0.45s ease 0.25s, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
@@ -1053,11 +1054,30 @@ body {
   transform: rotate(-30deg) translate(10px, -14px);
 }
 
-.stage1-page[data-phase='panda-out'] .panda-held-envelope,
-.stage1-page[data-phase='envelope-present'] .panda-held-envelope,
-.stage1-page[data-phase='clue-revealed'] .panda-held-envelope {
+.stage1-page[data-phase='panda-out'] .panda-held-envelope {
   opacity: 1;
-  transform: scale(1.14);
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  animation: pandaHeldEnvelopePulse 1.75s ease-in-out infinite;
+}
+
+.stage1-page[data-phase='panda-out'] .panda-held-envelope:hover,
+.stage1-page[data-phase='panda-out'] .panda-held-envelope:focus-visible {
+  animation-play-state: paused;
+  transform: scale(1.26);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 120, 0.96));
+}
+
+@keyframes pandaHeldEnvelopePulse {
+  0%, 100% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 5px rgba(255, 224, 120, 0.58));
+  }
+  50% {
+    transform: scale(1.24);
+    filter: drop-shadow(0 0 12px rgba(255, 230, 130, 0.95));
+  }
 }
 
 /* Relaxed munching arm poses + bamboo snack */
@@ -1310,6 +1330,54 @@ body {
   user-select: none;
 }
 
+.lucka-held-envelope {
+  position: absolute;
+  top: 41%;
+  left: 86%;
+  z-index: 4;
+  width: clamp(46px, 30%, 64px);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(11deg) scale(0.45);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 4px 8px rgba(24, 14, 6, 0.45));
+}
+
+.lucka-held-envelope.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  animation: luckaEnvelopePulse 2.3s ease-in-out infinite;
+}
+
+.lucka-held-envelope:hover,
+.lucka-held-envelope:focus-visible {
+  animation-play-state: paused;
+  outline: none;
+  transform: translate(-50%, -50%) rotate(8deg) scale(1.18);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 120, 0.96));
+}
+
+.lucka-envelope-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes luckaEnvelopePulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(11deg) scale(1);
+    filter: drop-shadow(0 4px 8px rgba(24, 14, 6, 0.42));
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(11deg) scale(1.09);
+    filter: drop-shadow(0 0 11px rgba(255, 225, 125, 0.85));
+  }
+}
+
 .stage1-page[data-phase='unlocking'] .lucka-avatar-wrap,
 .stage1-page[data-phase='doors-open'] .lucka-avatar-wrap,
 .stage1-page[data-phase='panda-out'] .lucka-avatar-wrap {
@@ -1465,8 +1533,7 @@ body {
   transition: opacity 0.6s ease;
 }
 
-.stage1-page[data-phase='envelope-present'] .envelope-stage,
-.stage1-page[data-phase='clue-revealed'] .envelope-stage {
+.envelope-stage.is-active {
   opacity: 1;
   pointer-events: auto;
 }
@@ -1490,8 +1557,7 @@ body {
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.stage1-page[data-phase='envelope-present'] .envelope-wrapper,
-.stage1-page[data-phase='clue-revealed'] .envelope-wrapper {
+.envelope-stage.is-active .envelope-wrapper {
   transform: translateY(0) scale(1);
 }
 
