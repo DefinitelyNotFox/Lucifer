@@ -276,12 +276,6 @@ export function renderStage3Ifet(container, stageConfig) {
       <h1 class="sr-only">${stageConfig.title}</h1>
 
       <div class="ifet-arena">
-        <!-- Compact Top Header -->
-        <header class="ifet-hud">
-          <div class="ifet-hud-title">🛍️ Shopaholic Ifet</div>
-          <div id="ifet-hud-badge" class="ifet-hud-badge">🛋️ Klídek na pohovce</div>
-        </header>
-
         <!-- Main Living Room Comic Stage -->
         <div id="ifet-stage-box" class="ifet-stage-box">
           <!-- Crazy Fast-Fashion Marketing Pop-up Ads Layer -->
@@ -482,7 +476,6 @@ export function renderStage3Ifet(container, stageConfig) {
             <button id="ifet-start-btn" type="button" class="ifet-primary-btn">
               📱 Vzít iPhone a mrknout na Zalando
             </button>
-            <p class="ifet-sound-tip">🔊 Zapni si zvuk — na konci tě čeká tajná nápověda v rytmu nákupů!</p>
           </div>
 
           <!-- Manual Trigger Button for Morse Shopping Frenzy -->
@@ -553,7 +546,6 @@ export function renderStage3Ifet(container, stageConfig) {
 
   // DOM References
   const pageEl = container.querySelector('.ifet-page');
-  const hudBadge = container.querySelector('#ifet-hud-badge');
   const ifetBubble = container.querySelector('#ifet-bubble');
   const ifetBubbleText = container.querySelector('#ifet-bubble-text');
   const ifetChar = container.querySelector('#ifet-character');
@@ -901,7 +893,6 @@ export function renderStage3Ifet(container, stageConfig) {
     stopMorseLoop();
 
     setPhase('shopping-frenzy');
-    hudBadge.textContent = '🛒 SPENDING SPREE!';
     setIfetSpeech('');
     setLuckaSpeech('');
 
@@ -957,7 +948,6 @@ export function renderStage3Ifet(container, stageConfig) {
     ifetChar.classList.remove('is-tapping');
 
     setPhase('done');
-    hudBadge.textContent = '📦 Nákup dokončen!';
     setIfetSpeech('To byl ale super nákup! 🛍️✨', 'gold');
 
     schedule(() => {
@@ -973,13 +963,11 @@ export function renderStage3Ifet(container, stageConfig) {
 
     // Beat 1: Ifet gets her brilliant idea
     setPhase('idea');
-    hudBadge.textContent = '💡 Nákupní nápad…';
     setIfetSpeech('Mrknu na Zalando, Lucka určitě zas nemá co na sebe…');
 
     // Beat 2 (2.8s): Ifet picks up iPhone -> crazy fast-fashion ads explode everywhere!
     schedule(() => {
       setPhase('phone-open');
-      hudBadge.textContent = '🚨 SLEVY VŠUDE KOLEM!';
       playPhoneUnlockSound();
       setIfetSpeech('Jééé, ty slevy!! 😍🛍️', 'sale');
 
@@ -1034,7 +1022,6 @@ export function renderStage3Ifet(container, stageConfig) {
       luckaBonkFx.classList.remove('is-active');
       setLuckaSpeech('');
       setIfetSpeech('Radši jí koupím od každýho jeden, ať si beruška vybere sama.');
-      hudBadge.textContent = '💳 Připraveno k nákupu!';
     }, 8100);
 
     // Beat 5b (9.2s): Show manual "SPENDING SPREE!" trigger button instead of auto-starting Morse
@@ -1070,7 +1057,6 @@ export function renderStage3Ifet(container, stageConfig) {
     startBar.hidden = false;
 
     setPhase('idle');
-    hudBadge.textContent = '🛋️ Klídek na pohovce';
     setLuckaSpeech('');
     setIfetSpeech('To je zas doma nuda…');
   }

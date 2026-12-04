@@ -4361,65 +4361,12 @@ body {
   gap: 14px;
 }
 
-/* Top HUD Strip */
-.ifet-hud {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 18px;
-  background: rgba(255, 250, 240, 0.94);
-  border: var(--comic-border);
-  border-radius: 20px;
-  box-shadow: var(--comic-shadow);
-}
-
-.ifet-hud-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2.3vw, 1.48rem);
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: 0.01em;
-}
-
-.ifet-hud-badge {
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: #ffe9cf;
-  border: 2.4px solid var(--ink);
-  color: #7c2b12;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
-}
-
-.ifet-page[data-phase='phone-open'] .ifet-hud-badge,
-.ifet-page[data-phase='first-hit'] .ifet-hud-badge,
-.ifet-page[data-phase='shopping-frenzy'] .ifet-hud-badge {
-  background: #ff5500;
-  color: #fffdf7;
-  animation: ifetBadgePulse 0.65s ease-in-out infinite alternate;
-}
-
-@keyframes ifetBadgePulse {
-  from { transform: scale(1); }
-  to { transform: scale(1.05); }
-}
-
-/* Main Living Room Stage Box */
+/* Main Living Room Stage */
 .ifet-stage-box {
   position: relative;
   width: 100%;
   min-height: 515px;
-  border-radius: 28px;
-  border: 3.5px solid var(--ink);
-  box-shadow: 0 18px 44px rgba(20, 12, 8, 0.38), inset 0 0 0 2px rgba(255, 250, 238, 0.28);
-  background:
-    linear-gradient(180deg, rgba(255, 248, 232, 0.14) 0%, rgba(255, 240, 210, 0.04) 68%, rgba(48, 28, 16, 0.26) 100%);
-  overflow: hidden;
+  overflow: visible;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: end;
@@ -5352,17 +5299,6 @@ body {
 .ifet-secondary-btn:active {
   transform: translateY(2px);
   box-shadow: 0 3px 0 var(--ink);
-}
-
-.ifet-sound-tip {
-  margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(24, 16, 14, 0.72);
-  color: #fff3d6;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-align: center;
 }
 
 /* Active Morse Player Bar */
