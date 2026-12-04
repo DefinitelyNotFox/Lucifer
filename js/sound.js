@@ -5,7 +5,7 @@
 
 let audioCtx = null;
 
-function getCtx() {
+export function getAudioContext() {
   try {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -19,6 +19,10 @@ function getCtx() {
   } catch {
     return null;
   }
+}
+
+function getCtx() {
+  return getAudioContext();
 }
 
 export function playWrongSound() {

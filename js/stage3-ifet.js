@@ -1,4 +1,5 @@
 import {
+  getAudioContext,
   playPhoneUnlockSound,
   playAdPopSound,
   playCashClickSound,
@@ -8,9 +9,9 @@ import {
 
 /**
  * Exact millisecond-accurate tone timeline extracted from assets/morse-ifet.mp3
- * (6 WPM Farnsworth, 41 symbols, total duration 38.19s).
+ * (6 WPM Farnsworth, 41 symbols across 16 letters, total duration 38.19s).
  * t: '.' (dot -> coin emoji) | '-' (dash -> paper banknote icon)
- * l: letter index, i: symbol index within letter (0..3), w: word index
+ * l: letter index (0..15), i: symbol index within letter (0..3), w: word index (0..2)
  */
 const MORSE_EVENTS = [
   { s: 0.005, e: 0.07, t: '.', l: 0, i: 0, w: 0 },
@@ -58,6 +59,32 @@ const MORSE_EVENTS = [
 
 const MORSE_TOTAL_DURATION = 38.2;
 
+/**
+ * Group events by letter so each letter's symbols appear sequentially in sync with audio
+ * and remain visible together until the last symbol of that letter finishes, then vanish at once.
+ */
+const MORSE_LETTERS = (() => {
+  const byLetter = new Map();
+  MORSE_EVENTS.forEach((ev, idx) => {
+    if (!byLetter.has(ev.l)) {
+      byLetter.set(ev.l, {
+        index: ev.l,
+        number: ev.l + 1,
+        start: ev.s,
+        end: ev.e,
+        symbols: [],
+      });
+    }
+    const group = byLetter.get(ev.l);
+    group.start = Math.min(group.start, ev.s);
+    group.end = Math.max(group.end, ev.e);
+    group.symbols.push({ ...ev, eventIdx: idx });
+  });
+  return Array.from(byLetter.values()).sort((a, b) => a.index - b.index);
+})();
+
+const TOTAL_PAYMENTS = MORSE_LETTERS.length;
+
 /* Chaotic fast-fashion marketing pop-ups arranged cleanly around perimeter safe zones */
 const CRAZY_ADS = [
   { text: '🔥 EXTRÉMNÍ VÝPRODEJ -90%!!!', style: 'urgent', pos: 'ad-p1', rot: -6 },
@@ -84,7 +111,6 @@ const PARCEL_BRANDS = [
 
 /**
  * 13 curated resting slots forming a towering comic mountain directly over fallen Lucka.
- * x: % offset relative to Lucka's pile center (-50..+50% of pile box), y: px from bottom of pile, rot: deg, scale
  */
 const PILE_SLOTS = [
   // Row 1 (base directly on top of Lucka)
@@ -109,20 +135,14 @@ const PILE_SLOTS = [
 function createParcelSvg(brand) {
   return `
     <svg viewBox="0 0 110 86" class="parcel-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- Box body -->
       <rect x="6" y="18" width="98" height="62" rx="6" fill="${brand.boxColor}" stroke="#241914" stroke-width="3.2"/>
-      <!-- Top flap perspective -->
       <polygon points="6,18 20,6 90,6 104,18" fill="#ebd0a2" stroke="#241914" stroke-width="3" stroke-linejoin="round"/>
-      <!-- Right side shade -->
       <rect x="86" y="18" width="18" height="62" rx="3" fill="${brand.sideColor}" opacity="0.55"/>
-      <!-- Brand packing tape across top & front -->
       <rect x="44" y="6" width="22" height="12" fill="${brand.tapeColor}" stroke="#241914" stroke-width="2"/>
       <rect x="10" y="34" width="90" height="22" fill="${brand.tapeColor}" stroke="#241914" stroke-width="2.2"/>
       <text x="55" y="49.5" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="13.5" font-weight="800" fill="${brand.textColor}" letter-spacing="0.4">${brand.name}</text>
-      <!-- Tiny shipping label & barcode -->
       <rect x="14" y="60" width="28" height="14" rx="2" fill="#fffdf7" stroke="#241914" stroke-width="1.6"/>
       <path d="M18 63 V71 M21 63 V71 M25 63 V71 M27 63 V71 M31 63 V71 M35 63 V71 M38 63 V71" stroke="#241914" stroke-width="1.5"/>
-      <!-- Sticker badge -->
       <rect x="66" y="59" width="32" height="15" rx="4" fill="#ffe642" stroke="#241914" stroke-width="1.6"/>
       <text x="82" y="69.5" text-anchor="middle" font-family="'Nunito', sans-serif" font-size="8.2" font-weight="800" fill="#241914">${brand.badge}</text>
     </svg>
@@ -139,10 +159,19 @@ export function renderStage3Ifet(container, stageConfig) {
   let isDestroyed = false;
   let isPaused = false;
   let isMuted = false;
-  let useFallbackClock = false;
-  let fallbackStartPerf = 0;
   let pausedAtTime = 0;
   let rafId = null;
+  let isScrubbing = false;
+
+  // Sample-accurate Web Audio MP3 player state (100% seekable even without HTTP Range headers)
+  let decodedMorseBuffer = null;
+  let decodeInFlight = null;
+  let activeSource = null;
+  let activeGainNode = null;
+  let usingAudioBuffer = false;
+  let playOffsetSec = 0;
+  let playStartCtxTime = 0;
+  let playStartPerf = 0;
 
   let pileCount = 0;
   let overflowCounter = 0;
@@ -150,11 +179,67 @@ export function renderStage3Ifet(container, stageConfig) {
   let tapClearTimer = null;
   const timers = [];
 
-  // Dedicated HTMLAudioElement for the user's exact Morse MP3
-  const audioEl = new Audio();
-  audioEl.src = morseAudio;
-  audioEl.preload = 'auto';
-  audioEl.playsInline = true;
+  // Preload raw MP3 bytes immediately (supports both normal URLs and standalone base64 data URIs)
+  const rawAudioPromise = (async () => {
+    try {
+      if (typeof morseAudio === 'string' && morseAudio.startsWith('data:')) {
+        const commaIdx = morseAudio.indexOf(',');
+        const b64 = commaIdx >= 0 ? morseAudio.slice(commaIdx + 1) : '';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+      const res = await fetch(morseAudio);
+      if (!res.ok) return null;
+      return await res.arrayBuffer();
+    } catch {
+      return null;
+    }
+  })();
+
+  function stopAudioSource() {
+    if (activeSource) {
+      try {
+        activeSource.onended = null;
+        activeSource.stop();
+        activeSource.disconnect();
+      } catch {
+        // ignore already stopped
+      }
+      activeSource = null;
+    }
+    if (activeGainNode) {
+      try {
+        activeGainNode.disconnect();
+      } catch {
+        // ignore
+      }
+      activeGainNode = null;
+    }
+  }
+
+  async function ensureDecodedMorseBuffer() {
+    if (decodedMorseBuffer) return decodedMorseBuffer;
+    if (decodeInFlight) return decodeInFlight;
+
+    decodeInFlight = (async () => {
+      try {
+        const ctx = getAudioContext();
+        const raw = await rawAudioPromise;
+        if (!ctx || !raw || isDestroyed) return null;
+        const decoded = await ctx.decodeAudioData(raw.slice(0));
+        if (!isDestroyed) decodedMorseBuffer = decoded;
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        decodeInFlight = null;
+      }
+    })();
+
+    return decodeInFlight;
+  }
 
   function schedule(fn, ms) {
     const id = setTimeout(() => {
@@ -177,11 +262,7 @@ export function renderStage3Ifet(container, stageConfig) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    try {
-      audioEl.pause();
-    } catch {
-      // ignore
-    }
+    stopAudioSource();
   }
 
   container.innerHTML = `
@@ -219,9 +300,12 @@ export function renderStage3Ifet(container, stageConfig) {
 
           <!-- Morse Code Coin (dot) & Banknote (dash) Visual Ticker -->
           <div id="morse-payment-hud" class="morse-payment-hud" hidden aria-live="off">
-            <div class="morse-payment-label">
-              <span class="morse-rec-dot" aria-hidden="true"></span>
-              <span>PLATBY PROBÍHAJÍ…</span>
+            <div class="morse-payment-header">
+              <div class="morse-payment-label">
+                <span class="morse-rec-dot" aria-hidden="true"></span>
+                <span>PLATBY PROBÍHAJÍ…</span>
+              </div>
+              <div id="morse-payment-counter" class="morse-payment-counter">Platba 1 / ${TOTAL_PAYMENTS}</div>
             </div>
             <div id="morse-slots" class="morse-slots">
               <div class="morse-slot" data-slot="0"></div>
@@ -257,36 +341,25 @@ export function renderStage3Ifet(container, stageConfig) {
                   <stop offset="100%" stop-color="#dba443"/>
                 </linearGradient>
               </defs>
-              <!-- Wooden Legs -->
               <rect x="44" y="236" width="16" height="24" rx="5" fill="#5e371f" stroke="#241914" stroke-width="3"/>
               <rect x="358" y="236" width="16" height="24" rx="5" fill="#5e371f" stroke="#241914" stroke-width="3"/>
-              <!-- Sofa Backrest Cushions -->
               <rect x="28" y="34" width="364" height="145" rx="34" fill="url(#sofaFabric)" stroke="#241914" stroke-width="3.6"/>
               <line x1="210" y1="42" x2="210" y2="164" stroke="#69202d" stroke-width="3" opacity="0.55"/>
-              <!-- Decorative Tufting Buttons -->
               <circle cx="118" cy="96" r="5" fill="#69202d"/>
               <circle cx="300" cy="96" r="5" fill="#69202d"/>
-              <!-- Cozy Throw Pillow Left -->
               <rect x="46" y="88" width="66" height="62" rx="16" fill="url(#pillowGold)" stroke="#241914" stroke-width="3" transform="rotate(-12 79 119)"/>
               <path d="M58 112 Q80 100 98 116" stroke="#b57a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <!-- Cozy Throw Pillow Right -->
               <rect x="312" y="92" width="60" height="56" rx="15" fill="#77b39c" stroke="#241914" stroke-width="3" transform="rotate(11 342 120)"/>
-              <!-- Sofa Seat Cushion -->
               <rect x="32" y="148" width="356" height="64" rx="22" fill="url(#sofaSeat)" stroke="#241914" stroke-width="3.6"/>
-              <!-- Sofa Base Apron -->
               <rect x="26" y="196" width="368" height="44" rx="14" fill="#7a2736" stroke="#241914" stroke-width="3.6"/>
-              <!-- Left Armrest -->
               <rect x="10" y="108" width="44" height="128" rx="20" fill="url(#sofaFabric)" stroke="#241914" stroke-width="3.6"/>
-              <!-- Draped Cozy Blanket over Left Armrest -->
               <path d="M12 114 C24 106 46 108 52 122 L50 184 C40 192 24 190 12 182 Z" fill="#f7e7c8" stroke="#241914" stroke-width="2.6"/>
               <path d="M15 138 H49 M15 156 H49 M15 172 H49" stroke="#d99f5b" stroke-width="3" stroke-dasharray="6 4"/>
-              <!-- Right Armrest -->
               <rect x="366" y="108" width="44" height="128" rx="20" fill="url(#sofaFabric)" stroke="#241914" stroke-width="3.6"/>
             </svg>
 
             <!-- Ifet Cutout Head + Funny Illustrated Body sitting on Couch -->
             <div id="ifet-character" class="ifet-character">
-              <!-- Cutout Head (white background removed) -->
               <div class="ifet-head-wrap">
                 <img
                   src="${ifetPhoto}"
@@ -296,7 +369,6 @@ export function renderStage3Ifet(container, stageConfig) {
                 />
               </div>
 
-              <!-- Simple, Funny Illustrated SVG Body + Articulated Arms + iPhone -->
               <svg viewBox="0 0 260 220" class="ifet-body-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <defs>
                   <linearGradient id="ifetCardigan" x1="0" y1="0" x2="0" y2="1">
@@ -309,27 +381,19 @@ export function renderStage3Ifet(container, stageConfig) {
                   </linearGradient>
                 </defs>
 
-                <!-- Neck -->
                 <rect x="115" y="2" width="30" height="22" rx="10" fill="#f2bfa0" stroke="#241914" stroke-width="2.8"/>
-
-                <!-- Torso: Bright Shopaholic Glam Cardigan + White Tee -->
                 <path d="M74 28 C84 14 176 14 186 28 L196 126 C172 136 88 136 64 126 Z" fill="url(#ifetCardigan)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
-                <!-- White T-shirt center panel -->
                 <path d="M108 18 L152 18 L148 128 L112 128 Z" fill="#fffaf3" stroke="#241914" stroke-width="2.4"/>
-                <!-- Pearl Necklace -->
                 <g fill="#fffdf9" stroke="#8a7c70" stroke-width="1.2">
                   <circle cx="113" cy="24" r="3.6"/><circle cx="121" cy="28" r="3.6"/><circle cx="130" cy="30" r="3.8"/><circle cx="139" cy="28" r="3.6"/><circle cx="147" cy="24" r="3.6"/>
                 </g>
-                <!-- Cheeky Shirt Print: "VIP SALE" -->
                 <rect x="113" y="50" width="34" height="26" rx="6" fill="#ffe65c" stroke="#241914" stroke-width="2"/>
                 <text x="130" y="61" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="8.5" font-weight="800" fill="#b81d3d">VIP</text>
                 <text x="130" y="71" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="8.5" font-weight="800" fill="#241914">SALE</text>
 
-                <!-- Cozy Leggings & Legs curled comfortably on the sofa -->
                 <path d="M72 122 C66 154 76 178 106 180 L124 180 C128 160 126 140 126 126 Z" fill="#322f42" stroke="#241914" stroke-width="3.2"/>
                 <path d="M188 122 C194 154 184 178 154 180 L136 180 C132 160 134 140 134 126 Z" fill="#322f42" stroke="#241914" stroke-width="3.2"/>
 
-                <!-- Funny Fluffy Pink Pom-Pom Slippers -->
                 <g>
                   <ellipse cx="98" cy="186" rx="24" ry="13" fill="#ff9cc2" stroke="#241914" stroke-width="3"/>
                   <circle cx="80" cy="180" r="7" fill="#fff0f6" stroke="#241914" stroke-width="2"/>
@@ -337,35 +401,24 @@ export function renderStage3Ifet(container, stageConfig) {
                   <circle cx="180" cy="180" r="7" fill="#fff0f6" stroke="#241914" stroke-width="2"/>
                 </g>
 
-                <!-- LEFT ARM (holds the iPhone up once opened!) -->
                 <g class="ifet-arm-left">
                   <path d="M76 34 C46 52 44 92 66 112 C78 122 96 114 96 100 C96 86 84 68 88 46 Z" fill="url(#ifetCardigan)" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
                   <circle cx="94" cy="104" r="12" fill="#f2bfa0" stroke="#241914" stroke-width="2.8"/>
-                  <!-- Held iPhone (revealed when Ifet picks up her phone) -->
                   <g class="ifet-held-iphone">
-                    <!-- Screen glow halo -->
                     <ellipse cx="116" cy="84" rx="34" ry="42" fill="#ff8426" opacity="0.28" class="iphone-glow-aura"/>
-                    <!-- Phone Body -->
                     <rect x="94" y="48" width="44" height="72" rx="9" fill="#1e1c24" stroke="#111" stroke-width="3"/>
-                    <!-- Screen -->
                     <rect x="98" y="54" width="36" height="58" rx="5" fill="url(#phoneGlow)"/>
-                    <!-- Dynamic Island Notch -->
                     <rect x="110" y="56" width="12" height="3.2" rx="1.6" fill="#1a1820"/>
-                    <!-- Zalando-style app UI inside phone -->
                     <rect x="102" y="63" width="28" height="12" rx="3" fill="#fffdf7"/>
                     <text x="116" y="71.5" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="6.2" font-weight="800" fill="#ff5500">ZALANDO</text>
-                    <!-- Dress icon -->
                     <path d="M111 79 L121 79 L124 91 L108 91 Z" fill="#ffe642" stroke="#241914" stroke-width="1.3"/>
-                    <!-- Big bright "KOUPIT" button -->
                     <rect x="101" y="95" width="30" height="13" rx="4" fill="#19b84c" stroke="#114a22" stroke-width="1.6"/>
                     <text x="116" y="104" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="6.4" font-weight="800" fill="#fff">KOUPIT!</text>
                   </g>
                 </g>
 
-                <!-- RIGHT ARM (lounges when bored -> furiously taps iPhone screen!) -->
                 <g class="ifet-arm-right">
                   <path d="M184 34 C214 52 214 96 186 112 C172 120 156 112 158 98 C160 84 174 68 172 46 Z" fill="url(#ifetCardigan)" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
-                  <!-- Tapping Hand & Extended Index Finger -->
                   <g class="ifet-tap-hand">
                     <circle cx="154" cy="102" r="12" fill="#f2bfa0" stroke="#241914" stroke-width="2.8"/>
                     <rect x="131" y="96" width="20" height="9" rx="4.5" fill="#f2bfa0" stroke="#241914" stroke-width="2.4"/>
@@ -373,7 +426,6 @@ export function renderStage3Ifet(container, stageConfig) {
                 </g>
               </svg>
 
-              <!-- Resting iPhone sitting on couch cushion before Ifet picks it up -->
               <button
                 id="couch-iphone-btn"
                 type="button"
@@ -385,7 +437,6 @@ export function renderStage3Ifet(container, stageConfig) {
                   <rect x="5" y="4" width="44" height="76" rx="10" fill="#23202b" stroke="#111" stroke-width="3.2"/>
                   <rect x="9" y="10" width="36" height="62" rx="6" fill="#3a4559"/>
                   <rect x="20" y="12" width="14" height="3.5" rx="1.7" fill="#15141c"/>
-                  <!-- Little glowing notification badge -->
                   <rect x="13" y="28" width="28" height="18" rx="4" fill="#ff6900" stroke="#fff" stroke-width="1.5"/>
                   <text x="27" y="39.5" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="8" font-weight="800" fill="#fff">SALE!</text>
                 </svg>
@@ -396,13 +447,11 @@ export function renderStage3Ifet(container, stageConfig) {
 
           <!-- RIGHT: Lucka Entering + Getting Buried Under Mountain of Boxes -->
           <div id="lucka-parcel-zone" class="lucka-parcel-zone">
-            <!-- Lucka Character -->
             <div id="ifet-lucka-wrap" class="ifet-lucka-wrap">
               <div id="ifet-lucka-bubble" class="comic-bubble comic-bubble--ifet-lucka" hidden role="status" aria-live="polite">
                 <span id="ifet-lucka-bubble-text">Ahoj ma-…</span>
               </div>
 
-              <!-- Comic Bonk Impact Stars -->
               <div id="lucka-bonk-fx" class="lucka-bonk-fx" aria-hidden="true">
                 <span class="bonk-burst">💥</span>
                 <span class="bonk-star s1">💫</span>
@@ -417,13 +466,9 @@ export function renderStage3Ifet(container, stageConfig) {
               />
             </div>
 
-            <!-- Stacked Boxes Mountain Container -->
             <div id="parcel-pile" class="parcel-pile" aria-hidden="true"></div>
-
-            <!-- Overflow Tumbling/Rolling Boxes Layer -->
             <div id="parcel-overflow" class="parcel-overflow" aria-hidden="true"></div>
 
-            <!-- Hero First Box (drops straight onto Lucka's head!) -->
             <div id="first-parcel" class="first-parcel" hidden aria-hidden="true">
               ${createParcelSvg(PARCEL_BRANDS[0])}
             </div>
@@ -432,7 +477,7 @@ export function renderStage3Ifet(container, stageConfig) {
 
         <!-- Bottom Action / Replay Controls -->
         <div id="ifet-controls" class="ifet-controls">
-          <!-- Initial Start Prompt (also unlocks mobile audio cleanly!) -->
+          <!-- Initial Start Prompt -->
           <div id="ifet-start-bar" class="ifet-start-bar">
             <button id="ifet-start-btn" type="button" class="ifet-primary-btn">
               📱 Vzít iPhone a mrknout na Zalando
@@ -440,23 +485,63 @@ export function renderStage3Ifet(container, stageConfig) {
             <p class="ifet-sound-tip">🔊 Zapni si zvuk — na konci tě čeká tajná nápověda v rytmu nákupů!</p>
           </div>
 
-          <!-- Active Morse Player Controls (visible during frenzy) -->
+          <!-- Manual Trigger Button for Morse Shopping Frenzy -->
+          <div id="ifet-spree-bar" class="ifet-spree-bar" hidden>
+            <button id="ifet-spree-btn" type="button" class="ifet-primary-btn ifet-spree-btn">
+              🛍️ SPENDING SPREE! 🔥
+            </button>
+          </div>
+
+          <!-- Active Morse Player Controls (Clickable Progress Bar + Icon-Only Buttons) -->
           <div id="ifet-player-bar" class="ifet-player-bar" hidden>
-            <div class="ifet-progress-track" aria-hidden="true">
+            <div
+              id="ifet-progress-track"
+              class="ifet-progress-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Posuvník zvuku morseovky"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              title="Klikni nebo táhni pro přesun v audiu"
+            >
               <div id="ifet-progress-fill" class="ifet-progress-fill"></div>
+              <div id="ifet-progress-thumb" class="ifet-progress-thumb" aria-hidden="true"></div>
             </div>
             <div class="ifet-player-buttons">
-              <button id="ifet-pause-btn" type="button" class="ifet-ctrl-btn">⏸ Pozastavit</button>
-              <button id="ifet-restart-morse-btn" type="button" class="ifet-ctrl-btn">🔁 Morseovku znovu</button>
-              <button id="ifet-mute-btn" type="button" class="ifet-ctrl-btn">🔊 Zvuk</button>
+              <button
+                id="ifet-pause-btn"
+                type="button"
+                class="ifet-ctrl-btn ifet-icon-btn"
+                aria-label="Pozastavit"
+                title="Pozastavit / Pokračovat"
+              >⏸</button>
+              <button
+                id="ifet-restart-morse-btn"
+                type="button"
+                class="ifet-ctrl-btn ifet-icon-btn"
+                aria-label="Spustit morseovku znovu"
+                title="Spustit morseovku znovu"
+              >🔁</button>
+              <button
+                id="ifet-mute-btn"
+                type="button"
+                class="ifet-ctrl-btn ifet-icon-btn"
+                aria-label="Ztlumit zvuk"
+                title="Ztlumit / Zapnout zvuk"
+              >🔊</button>
             </div>
           </div>
 
-          <!-- Post-Scene Replay Bar (visible once Morse sequence finishes) -->
+          <!-- Post-Scene Replay Bar (Icon-only Morse Replay + Full Replay) -->
           <div id="ifet-done-bar" class="ifet-done-bar" hidden>
-            <button id="ifet-replay-morse-btn" type="button" class="ifet-primary-btn">
-              🔁 Přehrát nákupní morseovku znovu
-            </button>
+            <button
+              id="ifet-replay-morse-btn"
+              type="button"
+              class="ifet-primary-btn ifet-icon-primary-btn"
+              aria-label="Přehrát nákupní morseovku znovu"
+              title="Přehrát nákupní morseovku znovu"
+            >🔁</button>
             <button id="ifet-replay-all-btn" type="button" class="ifet-secondary-btn">
               🎬 Celou scénku od začátku
             </button>
@@ -484,12 +569,17 @@ export function renderStage3Ifet(container, stageConfig) {
   const parcelOverflow = container.querySelector('#parcel-overflow');
 
   const morseHud = container.querySelector('#morse-payment-hud');
+  const morseCounterEl = container.querySelector('#morse-payment-counter');
   const morseSlotEls = Array.from(container.querySelectorAll('#morse-slots .morse-slot'));
 
   const startBar = container.querySelector('#ifet-start-bar');
   const startBtn = container.querySelector('#ifet-start-btn');
+  const spreeBar = container.querySelector('#ifet-spree-bar');
+  const spreeBtn = container.querySelector('#ifet-spree-btn');
   const playerBar = container.querySelector('#ifet-player-bar');
+  const progressTrack = container.querySelector('#ifet-progress-track');
   const progressFill = container.querySelector('#ifet-progress-fill');
+  const progressThumb = container.querySelector('#ifet-progress-thumb');
   const pauseBtn = container.querySelector('#ifet-pause-btn');
   const restartMorseBtn = container.querySelector('#ifet-restart-morse-btn');
   const muteBtn = container.querySelector('#ifet-mute-btn');
@@ -530,6 +620,7 @@ export function renderStage3Ifet(container, stageConfig) {
 
   function clearMorseSlots() {
     morseSlotEls.forEach((slot) => {
+      slot.dataset.activeKey = '';
       slot.innerHTML = '';
       slot.className = 'morse-slot';
     });
@@ -545,7 +636,6 @@ export function renderStage3Ifet(container, stageConfig) {
       ifetChar.classList.remove('is-tapping');
     }, symbolType === '-' ? 220 : 110);
 
-    // Subtle floating tap spark near Ifet's iPhone
     const spark = document.createElement('span');
     spark.className = 'buy-tap-spark' + (symbolType === '-' ? ' is-dash' : '');
     spark.textContent = symbolType === '-' ? '💵' : '🪙';
@@ -558,7 +648,6 @@ export function renderStage3Ifet(container, stageConfig) {
     const brand = PARCEL_BRANDS[(pileCount + overflowCounter) % PARCEL_BRANDS.length];
 
     if (pileCount < PILE_SLOTS.length) {
-      // Drop and stack onto Lucka's growing mountain
       const slot = PILE_SLOTS[pileCount];
       const idx = pileCount;
       pileCount += 1;
@@ -573,14 +662,12 @@ export function renderStage3Ifet(container, stageConfig) {
       box.innerHTML = createParcelSvg(brand);
       parcelPile.appendChild(box);
 
-      // Mark Lucka buried once pile covers her
       if (pileCount >= 4) {
         luckaWrap.classList.add('is-buried');
       }
       return;
     }
 
-    // Mountain is full! Drop onto the peak and tumble/roll right off-screen!
     overflowCounter += 1;
     const goLeft = overflowCounter % 4 === 0;
     const rollBox = document.createElement('div');
@@ -595,70 +682,179 @@ export function renderStage3Ifet(container, stageConfig) {
   }
 
   /**
-   * Unlocks audio inside the user's click gesture so mobile Safari/Chrome
-   * reliably allow playing assets/morse-ifet.mp3 later in the cutscene.
+   * Synchronizes the static parcel mountain instantaneously when seeking on the timeline.
+   */
+  function syncPileToEventCount(count) {
+    const targetPile = Math.min(PILE_SLOTS.length, count);
+    if (targetPile === pileCount) return;
+
+    parcelPile.innerHTML = '';
+    parcelOverflow.innerHTML = '';
+    pileCount = 0;
+    overflowCounter = Math.max(0, count - PILE_SLOTS.length);
+
+    for (let idx = 0; idx < targetPile; idx++) {
+      const slot = PILE_SLOTS[idx];
+      const brand = PARCEL_BRANDS[idx % PARCEL_BRANDS.length];
+      const box = document.createElement('div');
+      box.className = 'piled-parcel';
+      box.style.setProperty('--slot-x', `${slot.x}px`);
+      box.style.setProperty('--slot-y', `${slot.y}px`);
+      box.style.setProperty('--slot-rot', `${slot.rot}deg`);
+      box.style.setProperty('--slot-scale', String(slot.scale));
+      box.style.zIndex = String(10 + idx);
+      box.innerHTML = createParcelSvg(brand);
+      parcelPile.appendChild(box);
+      pileCount += 1;
+    }
+
+    luckaWrap.classList.toggle('is-buried', pileCount >= 4);
+  }
+
+  /**
+   * Unlocks Web Audio inside the user's click gesture and pre-decodes assets/morse-ifet.mp3
+   * into an in-memory AudioBuffer so playback & seeking are instant and 100% accurate.
    */
   function primeAudioOnGesture() {
-    try {
-      audioEl.muted = true;
-      const p = audioEl.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          audioEl.pause();
-          audioEl.currentTime = 0;
-          audioEl.muted = isMuted;
-        }).catch(() => {
-          audioEl.muted = isMuted;
-        });
+    getAudioContext();
+    ensureDecodedMorseBuffer();
+  }
+
+  function startAudioSourceAt(offsetSec) {
+    stopAudioSource();
+    const clampedOffset = Math.max(0, Math.min(MORSE_TOTAL_DURATION - 0.01, offsetSec));
+    playOffsetSec = clampedOffset;
+    playStartPerf = performance.now();
+
+    const ctx = getAudioContext();
+    if (ctx && decodedMorseBuffer) {
+      try {
+        if (ctx.state === 'suspended') ctx.resume();
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = decodedMorseBuffer;
+        gain.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+        src.connect(gain).connect(ctx.destination);
+        const safeOffset = Math.min(clampedOffset, Math.max(0, decodedMorseBuffer.duration - 0.01));
+        src.start(0, safeOffset);
+        activeSource = src;
+        activeGainNode = gain;
+        playStartCtxTime = ctx.currentTime;
+        usingAudioBuffer = true;
+        return;
+      } catch {
+        // Fall through to procedural fallback clock
       }
-    } catch {
-      // Fallback Web Audio will handle playback
     }
+
+    usingAudioBuffer = false;
   }
 
   function getCurrentMorseTime() {
-    if (useFallbackClock) {
-      if (isPaused) return pausedAtTime;
-      return (performance.now() - fallbackStartPerf) / 1000;
+    if (isPaused) return pausedAtTime;
+    const ctx = getAudioContext();
+    if (usingAudioBuffer && ctx) {
+      return Math.max(0, playOffsetSec + (ctx.currentTime - playStartCtxTime));
     }
-    return audioEl.currentTime || 0;
+    return Math.max(0, playOffsetSec + (performance.now() - playStartPerf) / 1000);
   }
 
-  function renderMorseFrame() {
+  function seekMorseTo(targetSec) {
+    if (phase !== 'shopping-frenzy') return;
+    const clamped = Math.max(0, Math.min(MORSE_TOTAL_DURATION - 0.05, targetSec));
+    pausedAtTime = clamped;
+
+    if (!isPaused) {
+      startAudioSourceAt(clamped);
+    }
+
+    // Recompute which events have already occurred before the seek position
+    triggeredEventMask = new Set();
+    let pastCount = 0;
+    for (let idx = 0; idx < MORSE_EVENTS.length; idx++) {
+      if (MORSE_EVENTS[idx].s < clamped - 0.01) {
+        triggeredEventMask.add(idx);
+        pastCount += 1;
+      }
+    }
+
+    syncPileToEventCount(pastCount);
+    clearMorseSlots();
+    renderMorseFrame({ singleUpdate: true });
+  }
+
+  function getPaymentNumberAtTime(t) {
+    // Return 1-based letter index currently playing or most recently started (1..16)
+    let currentNum = 1;
+    for (let i = 0; i < MORSE_LETTERS.length; i++) {
+      if (t >= MORSE_LETTERS[i].start - 0.02) {
+        currentNum = MORSE_LETTERS[i].number;
+      } else {
+        break;
+      }
+    }
+    return currentNum;
+  }
+
+  function renderMorseFrame({ singleUpdate = false } = {}) {
     if (isDestroyed || phase !== 'shopping-frenzy') return;
 
     const t = getCurrentMorseTime();
     const pct = Math.min(100, Math.max(0, (t / MORSE_TOTAL_DURATION) * 100));
     progressFill.style.width = `${pct.toFixed(1)}%`;
+    progressThumb.style.left = `${pct.toFixed(1)}%`;
+    progressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
 
-    // Check which Morse events have just started (for taps, falling boxes, & fallback beep)
-    // and which events are currently visible in the 4-slot coin/banknote display
-    let activeBySlot = [null, null, null, null];
+    // Update payment counter (#1 .. #16)
+    const paymentNum = getPaymentNumberAtTime(t);
+    morseCounterEl.textContent = `Platba ${paymentNum} / ${TOTAL_PAYMENTS}`;
 
-    for (let idx = 0; idx < MORSE_EVENTS.length; idx++) {
-      const ev = MORSE_EVENTS[idx];
-
-      // Trigger one-shot actions right as each beep starts
-      if (t >= ev.s && !triggeredEventMask.has(idx)) {
-        triggeredEventMask.add(idx);
-        triggerBuyTapVisual(ev.t);
-        spawnFallingParcel();
-        if (useFallbackClock && !isMuted) {
-          playMorseFallbackTone(Math.max(0.06, ev.e - ev.s));
+    // Trigger one-shot taps, falling parcels, and fallback tones when playback crosses each beep start
+    if (!singleUpdate && !isPaused) {
+      for (let idx = 0; idx < MORSE_EVENTS.length; idx++) {
+        const ev = MORSE_EVENTS[idx];
+        if (t >= ev.s && !triggeredEventMask.has(idx)) {
+          triggeredEventMask.add(idx);
+          triggerBuyTapVisual(ev.t);
+          spawnFallingParcel();
+          if (!usingAudioBuffer && !isMuted) {
+            playMorseFallbackTone(Math.max(0.06, ev.e - ev.s));
+          }
         }
-      }
-
-      // Visual persistence: stays bright during exact tone + crisp 70ms readability tail
-      // (dot = 65ms + 70ms = 135ms, cleanly vanishes before next symbol 90ms after tone end!)
-      // (dash = 220ms + 70ms = 290ms)
-      const tail = 0.07;
-      if (t >= ev.s && t <= ev.e + tail) {
-        const isFading = t > ev.e + 0.015;
-        activeBySlot[ev.i] = { type: ev.t, fading: isFading, key: `${idx}` };
       }
     }
 
-    // Update the 4 visual slots cleanly without thrashing DOM unnecessarily
+    // Letter-grouped display:
+    // Each symbol (1..4) of the active letter appears sequentially at ev.s and STAYS visible
+    // until the LAST symbol of that letter finishes, then ALL symbols of the letter vanish together!
+    const HOLD_AFTER_LAST = 0.09;
+    const FADE_DURATION = 0.17;
+    const activeBySlot = [null, null, null, null];
+
+    for (let li = 0; li < MORSE_LETTERS.length; li++) {
+      const letter = MORSE_LETTERS[li];
+      const vanishStart = letter.end + HOLD_AFTER_LAST;
+      const vanishEnd = vanishStart + FADE_DURATION;
+
+      if (t >= letter.start && t <= vanishEnd) {
+        const isLetterFading = t >= vanishStart;
+        for (let si = 0; si < letter.symbols.length; si++) {
+          const sym = letter.symbols[si];
+          if (t >= sym.s) {
+            const isSounding = t <= sym.e + 0.025;
+            activeBySlot[sym.i] = {
+              type: sym.t,
+              fading: isLetterFading,
+              sounding: isSounding,
+              key: `${letter.index}-${sym.i}`,
+            };
+          }
+        }
+        break;
+      }
+    }
+
+    // Apply visual state to the 4 slots
     for (let s = 0; s < 4; s++) {
       const slotEl = morseSlotEls[s];
       const info = activeBySlot[s];
@@ -672,7 +868,9 @@ export function renderStage3Ifet(container, stageConfig) {
         const nextClass =
           'morse-slot is-lit ' +
           (info.type === '-' ? 'is-dash' : 'is-dot') +
+          (info.sounding ? ' is-sounding' : '') +
           (info.fading ? ' is-fading' : '');
+
         if (slotEl.dataset.activeKey !== info.key) {
           slotEl.dataset.activeKey = info.key;
           slotEl.className = nextClass;
@@ -688,13 +886,13 @@ export function renderStage3Ifet(container, stageConfig) {
     }
 
     // Check completion
-    if (t >= MORSE_TOTAL_DURATION || (!useFallbackClock && audioEl.ended)) {
+    if (!singleUpdate && t >= MORSE_TOTAL_DURATION) {
       finishShoppingFrenzy();
       return;
     }
 
-    if (!isPaused) {
-      rafId = requestAnimationFrame(renderMorseFrame);
+    if (!singleUpdate && !isPaused) {
+      rafId = requestAnimationFrame(() => renderMorseFrame());
     }
   }
 
@@ -703,7 +901,7 @@ export function renderStage3Ifet(container, stageConfig) {
     stopMorseLoop();
 
     setPhase('shopping-frenzy');
-    hudBadge.textContent = '🛒 Zběsilé nakupování!';
+    hudBadge.textContent = '🛒 SPENDING SPREE!';
     setIfetSpeech('');
     setLuckaSpeech('');
 
@@ -721,43 +919,31 @@ export function renderStage3Ifet(container, stageConfig) {
     }
 
     triggeredEventMask = new Set();
+    pausedAtTime = 0;
     clearMorseSlots();
+    morseCounterEl.textContent = `Platba 1 / ${TOTAL_PAYMENTS}`;
     morseHud.hidden = false;
     startBar.hidden = true;
+    spreeBar.hidden = true;
     doneBar.hidden = true;
     playerBar.hidden = false;
     progressFill.style.width = '0%';
+    progressThumb.style.left = '0%';
+    progressTrack.setAttribute('aria-valuenow', '0');
     isPaused = false;
-    pauseBtn.textContent = '⏸ Pozastavit';
+    pauseBtn.textContent = '⏸';
+    pauseBtn.setAttribute('aria-label', 'Pozastavit');
 
-    // Start MP3 audio (with automatic Web Audio fallback if browser rejects or errors)
-    useFallbackClock = false;
-    try {
-      audioEl.currentTime = 0;
-      audioEl.muted = isMuted;
-      const playPromise = audioEl.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            if (!isDestroyed && phase === 'shopping-frenzy') {
-              rafId = requestAnimationFrame(renderMorseFrame);
-            }
-          })
-          .catch(() => {
-            // Fallback to Web Audio Morse tones at the exact same timestamps
-            useFallbackClock = true;
-            fallbackStartPerf = performance.now();
-            if (!isDestroyed && phase === 'shopping-frenzy') {
-              rafId = requestAnimationFrame(renderMorseFrame);
-            }
-          });
-      } else {
-        rafId = requestAnimationFrame(renderMorseFrame);
-      }
-    } catch {
-      useFallbackClock = true;
-      fallbackStartPerf = performance.now();
-      rafId = requestAnimationFrame(renderMorseFrame);
+    const launchAtZero = () => {
+      if (isDestroyed || phase !== 'shopping-frenzy' || isPaused) return;
+      startAudioSourceAt(pausedAtTime);
+      rafId = requestAnimationFrame(() => renderMorseFrame());
+    };
+
+    if (decodedMorseBuffer) {
+      launchAtZero();
+    } else {
+      ensureDecodedMorseBuffer().then(launchAtZero);
     }
   }
 
@@ -766,6 +952,7 @@ export function renderStage3Ifet(container, stageConfig) {
     clearMorseSlots();
     morseHud.hidden = true;
     playerBar.hidden = true;
+    spreeBar.hidden = true;
     doneBar.hidden = false;
     ifetChar.classList.remove('is-tapping');
 
@@ -782,6 +969,7 @@ export function renderStage3Ifet(container, stageConfig) {
     if (phase !== 'idle') return;
     primeAudioOnGesture();
     startBar.hidden = true;
+    spreeBar.hidden = true;
 
     // Beat 1: Ifet gets her brilliant idea
     setPhase('idea');
@@ -795,7 +983,6 @@ export function renderStage3Ifet(container, stageConfig) {
       playPhoneUnlockSound();
       setIfetSpeech('Jééé, ty slevy!! 😍🛍️', 'sale');
 
-      // Staggered comic ad pop sounds
       for (let k = 0; k < 5; k++) {
         schedule(() => playAdPopSound(k), 120 + k * 140);
       }
@@ -841,18 +1028,19 @@ export function renderStage3Ifet(container, stageConfig) {
       firstParcel.classList.add('is-landed');
     }, 6720);
 
-    // Beat 5 (8.1s): Ifet totally unfazed delivers her iconic line
+    // Beat 5 (8.1s): Ifet delivers her iconic line & "SPENDING SPREE!" button appears
     schedule(() => {
       setPhase('ifet-excuse');
       luckaBonkFx.classList.remove('is-active');
       setLuckaSpeech('');
       setIfetSpeech('Radši jí koupím od každýho jeden, ať si beruška vybere sama.');
+      hudBadge.textContent = '💳 Připraveno k nákupu!';
     }, 8100);
 
-    // Beat 6 (11.5s): Furious Morse shopping frenzy begins!
+    // Beat 5b (9.2s): Show manual "SPENDING SPREE!" trigger button instead of auto-starting Morse
     schedule(() => {
-      startShoppingFrenzy({ keepPile: false });
-    }, 11500);
+      spreeBar.hidden = false;
+    }, 9200);
   }
 
   function resetToIdle() {
@@ -877,6 +1065,7 @@ export function renderStage3Ifet(container, stageConfig) {
 
     morseHud.hidden = true;
     playerBar.hidden = true;
+    spreeBar.hidden = true;
     doneBar.hidden = true;
     startBar.hidden = false;
 
@@ -889,52 +1078,91 @@ export function renderStage3Ifet(container, stageConfig) {
   function togglePause() {
     if (phase !== 'shopping-frenzy') return;
     if (!isPaused) {
-      isPaused = true;
       pausedAtTime = getCurrentMorseTime();
+      isPaused = true;
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      if (!useFallbackClock) {
-        try {
-          audioEl.pause();
-        } catch {
-          // ignore
-        }
-      }
-      pauseBtn.textContent = '▶ Pokračovat';
+      stopAudioSource();
+      pauseBtn.textContent = '▶';
+      pauseBtn.setAttribute('aria-label', 'Pokračovat');
     } else {
       isPaused = false;
-      pauseBtn.textContent = '⏸ Pozastavit';
-      if (useFallbackClock) {
-        fallbackStartPerf = performance.now() - pausedAtTime * 1000;
-        rafId = requestAnimationFrame(renderMorseFrame);
-      } else {
-        const p = audioEl.play();
-        if (p && typeof p.then === 'function') {
-          p.then(() => {
-            rafId = requestAnimationFrame(renderMorseFrame);
-          }).catch(() => {
-            useFallbackClock = true;
-            fallbackStartPerf = performance.now() - pausedAtTime * 1000;
-            rafId = requestAnimationFrame(renderMorseFrame);
-          });
-        } else {
-          rafId = requestAnimationFrame(renderMorseFrame);
-        }
-      }
+      pauseBtn.textContent = '⏸';
+      pauseBtn.setAttribute('aria-label', 'Pozastavit');
+      startAudioSourceAt(pausedAtTime);
+      rafId = requestAnimationFrame(() => renderMorseFrame());
     }
   }
 
   function toggleMute() {
     isMuted = !isMuted;
-    audioEl.muted = isMuted;
-    muteBtn.textContent = isMuted ? '🔇 Ztlumeno' : '🔊 Zvuk';
+    if (activeGainNode) {
+      const ctx = getAudioContext();
+      if (ctx) {
+        activeGainNode.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+      }
+    }
+    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-label', isMuted ? 'Zapnout zvuk' : 'Ztlumit zvuk');
+  }
+
+  // Click / drag seeking on audio progress bar
+  function seekFromPointerEvent(e) {
+    const rect = progressTrack.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekMorseTo(ratio * MORSE_TOTAL_DURATION);
+  }
+
+  function handleTrackPointerDown(e) {
+    if (phase !== 'shopping-frenzy') return;
+    isScrubbing = true;
+    progressTrack.classList.add('is-scrubbing');
+    try {
+      progressTrack.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    seekFromPointerEvent(e);
+  }
+
+  function handleTrackPointerMove(e) {
+    if (!isScrubbing) return;
+    seekFromPointerEvent(e);
+  }
+
+  function handleTrackPointerUp(e) {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    progressTrack.classList.remove('is-scrubbing');
+    try {
+      progressTrack.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleTrackKeyDown(e) {
+    if (phase !== 'shopping-frenzy') return;
+    const step = 1.5;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      seekMorseTo(getCurrentMorseTime() - step);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      seekMorseTo(getCurrentMorseTime() + step);
+    }
   }
 
   // Event listeners
   startBtn.addEventListener('click', startFullCutscene);
   couchPhoneBtn.addEventListener('click', startFullCutscene);
+  spreeBtn.addEventListener('click', () => {
+    primeAudioOnGesture();
+    startShoppingFrenzy({ keepPile: false });
+  });
   pauseBtn.addEventListener('click', togglePause);
   muteBtn.addEventListener('click', toggleMute);
   restartMorseBtn.addEventListener('click', () => {
@@ -950,11 +1178,16 @@ export function renderStage3Ifet(container, stageConfig) {
     schedule(() => startFullCutscene(), 250);
   });
 
+  progressTrack.addEventListener('pointerdown', handleTrackPointerDown);
+  progressTrack.addEventListener('pointermove', handleTrackPointerMove);
+  progressTrack.addEventListener('pointerup', handleTrackPointerUp);
+  progressTrack.addEventListener('pointercancel', handleTrackPointerUp);
+  progressTrack.addEventListener('keydown', handleTrackKeyDown);
+
   // Clean up on route unmount
   return () => {
     isDestroyed = true;
     clearTimers();
     stopMorseLoop();
-    audioEl.src = '';
   };
 }

@@ -4219,6 +4219,14 @@ body {
   min-width: 292px;
 }
 
+.morse-payment-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .morse-payment-label {
   display: flex;
   align-items: center;
@@ -4228,6 +4236,19 @@ body {
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #fde8a6;
+}
+
+.morse-payment-counter {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #241914;
+  background: #f7dc84;
+  border: 2px solid #241914;
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .morse-rec-dot {
@@ -4261,21 +4282,31 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: width 0.08s ease, background 0.06s ease, border-color 0.06s ease, box-shadow 0.06s ease;
+  transition: width 0.08s ease, background 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
 }
 
 .morse-slot.is-lit.is-dot {
   width: 58px;
-  background: radial-gradient(circle, rgba(255, 217, 74, 0.38) 0%, rgba(255, 168, 28, 0.14) 75%);
+  background: radial-gradient(circle, rgba(255, 217, 74, 0.32) 0%, rgba(255, 168, 28, 0.12) 75%);
   border: 2.5px solid #ffd94a;
-  box-shadow: 0 0 18px rgba(255, 214, 66, 0.65);
+  box-shadow: 0 0 12px rgba(255, 214, 66, 0.42);
+}
+
+.morse-slot.is-lit.is-dot.is-sounding {
+  box-shadow: 0 0 22px rgba(255, 218, 70, 0.85);
+  background: radial-gradient(circle, rgba(255, 224, 92, 0.5) 0%, rgba(255, 168, 28, 0.18) 75%);
 }
 
 .morse-slot.is-lit.is-dash {
   width: 82px;
-  background: linear-gradient(90deg, rgba(46, 204, 113, 0.36), rgba(88, 235, 148, 0.45), rgba(46, 204, 113, 0.36));
+  background: linear-gradient(90deg, rgba(46, 204, 113, 0.3), rgba(88, 235, 148, 0.38), rgba(46, 204, 113, 0.3));
   border: 2.5px solid #59eb96;
-  box-shadow: 0 0 22px rgba(72, 230, 138, 0.68);
+  box-shadow: 0 0 14px rgba(72, 230, 138, 0.45);
+}
+
+.morse-slot.is-lit.is-dash.is-sounding {
+  box-shadow: 0 0 24px rgba(84, 240, 150, 0.85);
+  background: linear-gradient(90deg, rgba(46, 204, 113, 0.46), rgba(98, 242, 156, 0.56), rgba(46, 204, 113, 0.46));
 }
 
 .morse-icon {
@@ -4284,7 +4315,7 @@ body {
   justify-content: center;
   line-height: 1;
   user-select: none;
-  animation: morseIconPop 0.08s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+  animation: morseIconPop 0.09s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
 }
 
 .morse-icon--dot {
@@ -4299,9 +4330,9 @@ body {
 }
 
 .morse-slot.is-fading {
-  opacity: 0.18;
-  transform: scale(0.84) translateY(-4px);
-  transition: opacity 0.055s linear, transform 0.055s linear;
+  opacity: 0;
+  transform: scale(0.78) translateY(-6px);
+  transition: opacity 0.16s ease-out, transform 0.16s ease-out;
 }
 
 @keyframes morseIconPop {
@@ -4917,6 +4948,7 @@ body {
 }
 
 .ifet-start-bar,
+.ifet-spree-bar,
 .ifet-done-bar {
   display: flex;
   flex-wrap: wrap;
@@ -4953,6 +4985,29 @@ body {
 .ifet-primary-btn:active {
   transform: translateY(3px);
   box-shadow: 0 3px 0 var(--ink);
+}
+
+.ifet-spree-btn {
+  font-size: clamp(1.12rem, 2.2vw, 1.36rem);
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #ff3b7f 0%, #ff5500 100%);
+  animation: spreeBtnPop 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes spreeBtnPop {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+.ifet-icon-primary-btn {
+  width: 58px;
+  height: 54px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  line-height: 1;
 }
 
 .ifet-secondary-btn {
@@ -4995,8 +5050,8 @@ body {
   width: min(600px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 12px;
+  padding: 14px 18px 12px;
   background: rgba(255, 250, 240, 0.94);
   border: var(--comic-border);
   border-radius: 20px;
@@ -5004,12 +5059,15 @@ body {
 }
 
 .ifet-progress-track {
+  position: relative;
   width: 100%;
-  height: 11px;
+  height: 16px;
   border-radius: 999px;
   background: #e9d9be;
-  border: 2px solid var(--ink);
-  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
 }
 
 .ifet-progress-fill {
@@ -5017,14 +5075,35 @@ body {
   width: 0%;
   background: linear-gradient(90deg, #ff6900, #ffb81c, #19b84c);
   border-radius: 999px;
-  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+.ifet-progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fffdf7;
+  border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(36, 25, 20, 0.34);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.ifet-progress-track:hover .ifet-progress-thumb,
+.ifet-progress-track.is-scrubbing .ifet-progress-thumb {
+  transform: translate(-50%, -50%) scale(1.18);
+  background: #ffe65c;
 }
 
 .ifet-player-buttons {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .ifet-ctrl-btn {
@@ -5034,11 +5113,22 @@ body {
   color: var(--ink);
   background: #fffdf7;
   border: 2.4px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 7px 14px;
   cursor: pointer;
   box-shadow: 0 3px 0 var(--ink);
   transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.ifet-icon-btn {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 .ifet-ctrl-btn:hover {
