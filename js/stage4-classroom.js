@@ -585,7 +585,7 @@ export function renderStage4Classroom(container, stageConfig) {
 
         <!-- Permanent Bold Finale Scream Banner -->
         <div id="cls-finale-banner" class="cls-finale-banner" hidden role="alert" aria-live="assertive">
-          JÁ TĚ TOU PHOTOPEA SUNDÁM K ZEMI AŽ ZČERNÁŠ! A TO TEPRVE UVIDÍŠ!
+          JÁ VÁS TOU PHOTOPEA PŘETÁHNU AŽ ZČERNÁTE!
         </div>
 
         <!-- Actors Floor Layer -->
@@ -933,12 +933,19 @@ export function renderStage4Classroom(container, stageConfig) {
       showStudentSpeech(st1El, '„T-to je roh jednorožce…“', 'crying');
     }, 3740);
 
-    // 7. Marťa: "Kdes prosimtě viděl takovej roh?"
+    // 7. Marťa: "Roh? Ty půjdeš do rohu neřáde!"
     at(() => {
-      showMartaSpeech('„Kdes prosimtě viděl takovej roh?“');
+      martaEl.classList.add('is-angry');
+      showMartaSpeech('„Roh? Ty půjdeš do rohu neřáde!“', 'angry');
+    }, 3485);
+
+    // 8. Marťa: "Kdes proboha viděl takovej roh?"
+    at(() => {
+      martaEl.classList.remove('is-angry');
+      showMartaSpeech('„Kdes proboha viděl takovej roh?“');
     }, 3655);
 
-    // 8. Student 1: "U maminky v ložnici."
+    // 9. Student 1: "U maminky v ložnici."
     at(() => {
       playCartoonCrySound();
       showStudentSpeech(st1El, '„U maminky v ložnici.“', 'crying');
