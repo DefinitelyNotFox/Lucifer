@@ -8,6 +8,7 @@ import {
   playBackCrackSound,
   playFailTromboneSound,
   playMichelinFanfare,
+  playStarPartChimeSound,
   startGoulashMusic,
   stopGoulashMusic,
 } from './sound.js';
@@ -18,6 +19,16 @@ function normalizePassword(input) {
     .toLowerCase()
     .replace(/\s+/g, ' ');
 }
+
+const STAR_PARTS = [
+  { id: 'arm-0', angle: 0, letter: 'U', lx: 180, ly: 98, isCenter: false },
+  { id: 'arm-1', angle: 60, letter: 'T', lx: 251, ly: 139, isCenter: false },
+  { id: 'arm-2', angle: 120, letter: 'A', lx: 251, ly: 221, isCenter: false },
+  { id: 'arm-3', angle: 180, letter: 'O', lx: 180, ly: 262, isCenter: false },
+  { id: 'arm-4', angle: 240, letter: 'S', lx: 109, ly: 221, isCenter: false },
+  { id: 'arm-5', angle: 300, letter: 'B', lx: 109, ly: 139, isCenter: false },
+  { id: 'center', angle: 0, letter: 'U', lx: 180, ly: 180, isCenter: true },
+];
 
 const COOK_STEPS = [
   {
@@ -242,12 +253,6 @@ export function renderStage2Goulash(container, stageConfig) {
   const {
     password = 'cokoliv',
     frantaPhoto = 'assets/franta.png',
-    clueTitle = 'Další nápověda',
-    clueBody = [
-      'Gratulace, šéfkuchařko! Tvůj řepový guláš si vysloužil tu nejvyšší kulinářskou poctu — Michellinskou hvězdu!',
-      'Teď odlož vařečku a vydej se za další stopou k následujícímu QR kódu.',
-    ],
-    clueHint = '📍 (Místo pro konkrétní nápovědu na další stanoviště — doplníš v js/stages.js)',
   } = stageConfig;
 
   let gateUnlocked = false;
@@ -533,10 +538,10 @@ export function renderStage2Goulash(container, stageConfig) {
             </div>
           </div>
 
-          <!-- MANUAL CLICK BANNER TO INSPECT MICHELIN STAR CLUE AFTER HANDOFF -->
+          <!-- MANUAL CLICK BANNER TO INSPECT MICHELIN STAR AFTER HANDOFF -->
           <div id="michelin-inspect-bar" class="michelin-inspect-bar" hidden>
             <button id="open-michelin-clue-btn" class="open-michelin-clue-btn" type="button">
-              ⭐ Klikni na Michellinskou hvězdu a přečti si další nápovědu!
+              ⭐ Klikni na Michellinskou hvězdu!
             </button>
           </div>
         </div>
@@ -554,39 +559,75 @@ export function renderStage2Goulash(container, stageConfig) {
         </div>
       </div>
 
-      <!-- VICTORY OVERLAY: MICHELIN STAR WITH NEXT CLUE -->
+      <!-- VICTORY OVERLAY: LARGE INTERACTIVE MICHELIN STAR (6 PETALS + CENTER = U, T, A, O, S, B, U) -->
       <div id="michelin-overlay" class="goulash-overlay" aria-hidden="true">
         <div class="goulash-overlay-backdrop"></div>
-        <div class="michelin-award-wrap" id="michelin-award-wrap">
+        <div class="michelin-award-wrap michelin-award-wrap--star-only" id="michelin-award-wrap">
           <div class="michelin-confetti" aria-hidden="true">
             <span>⭐</span><span>✨</span><span>🌟</span><span>⭐</span><span>✨</span><span>🌟</span>
           </div>
-          <div class="michelin-star-medallion" aria-hidden="true">
-            <svg viewBox="0 0 180 180" class="michelin-star-svg" xmlns="http://www.w3.org/2000/svg">
+          <div id="michelin-star-medallion" class="michelin-star-medallion michelin-star-medallion--big">
+            <svg viewBox="0 0 360 360" class="michelin-star-svg michelin-star-svg--interactive" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Interaktivní Michellinská hvězda">
               <defs>
                 <radialGradient id="michRed" cx="40%" cy="35%" r="65%">
                   <stop offset="0%" stop-color="#e83b2e"/><stop offset="65%" stop-color="#b81e17"/><stop offset="100%" stop-color="#750f0a"/>
                 </radialGradient>
                 <linearGradient id="michGold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fff0ad"/><stop offset="50%" stop-color="#e5aa38"/><stop offset="100%" stop-color="#9e6612"/>
+                  <stop offset="0%" stop-color="#fff4b8"/><stop offset="50%" stop-color="#e5aa38"/><stop offset="100%" stop-color="#9e6612"/>
+                </linearGradient>
+                <linearGradient id="michPetalLit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff9db"/><stop offset="100%" stop-color="#fce295"/>
                 </linearGradient>
               </defs>
-              <circle cx="90" cy="90" r="82" fill="url(#michRed)" stroke="url(#michGold)" stroke-width="7"/>
-              <circle cx="90" cy="90" r="70" fill="none" stroke="#fce295" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
-              <g transform="translate(90 90)" fill="#fffdf6" stroke="#fce295" stroke-width="2">
-                <ellipse rx="14" ry="44" transform="rotate(0)"/><ellipse rx="14" ry="44" transform="rotate(60)"/><ellipse rx="14" ry="44" transform="rotate(120)"/>
-                <circle r="16" fill="url(#michGold)" stroke="#750f0a" stroke-width="2.5"/><circle r="7" fill="#fffdf6" stroke="none"/>
+              <circle cx="180" cy="180" r="166" fill="url(#michRed)" stroke="url(#michGold)" stroke-width="11"/>
+              <circle class="mich-outer-dash" cx="180" cy="180" r="144" fill="none" stroke="#fce295" stroke-width="3" stroke-dasharray="9 7" opacity="0.88"/>
+              ${STAR_PARTS.filter((p) => !p.isCenter)
+                .map(
+                  (p, idx) => `
+                  <g
+                    class="mich-star-part"
+                    data-part-id="${p.id}"
+                    data-letter="${p.letter}"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Část hvězdy ${idx + 1}"
+                  >
+                    <g transform="translate(180 180) rotate(${p.angle})">
+                      <path
+                        class="mich-petal-shape"
+                        d="M -16 -24 C -29 -58, -30 -106, 0 -130 C 30 -106, 29 -58, 16 -24 Z"
+                      />
+                    </g>
+                    <text
+                      class="mich-part-letter"
+                      x="${p.lx}"
+                      y="${p.ly}"
+                      text-anchor="middle"
+                      dominant-baseline="central"
+                    >${p.letter}</text>
+                  </g>`
+                )
+                .join('')}
+              <g
+                class="mich-star-part mich-star-part--center"
+                data-part-id="center"
+                data-letter="U"
+                role="button"
+                tabindex="0"
+                aria-label="Střed hvězdy"
+              >
+                <circle class="mich-center-ring" cx="180" cy="180" r="39"/>
+                <circle class="mich-center-dot" cx="180" cy="180" r="14"/>
+                <text
+                  class="mich-part-letter mich-part-letter--center"
+                  x="180"
+                  y="180"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                >U</text>
               </g>
             </svg>
           </div>
-          <article class="michelin-clue-card" aria-live="polite">
-            <div class="michelin-ribbon">★ MICHELLINSKÁ HVĚZDA ★</div>
-            <p class="michelin-franta-quote">Franta: „To je popíči gulášus!“</p>
-            <h2 class="clue-title">${clueTitle}</h2>
-            <div class="clue-divider" aria-hidden="true"><span></span><span class="clue-divider-icon">★</span><span></span></div>
-            <div class="clue-body">${clueBody.map((p) => `<p>${p}</p>`).join('')}</div>
-            ${clueHint ? `<p class="clue-hint">${clueHint}</p>` : ''}
-          </article>
         </div>
       </div>
     </section>
@@ -629,6 +670,7 @@ export function renderStage2Goulash(container, stageConfig) {
   const failReasonText = container.querySelector('#fail-reason-text');
   const retryBtn = container.querySelector('#goulash-retry-btn');
   const michelinOverlay = container.querySelector('#michelin-overlay');
+  const michelinStarMedallion = container.querySelector('#michelin-star-medallion');
 
   function setFrantaSpeech(text, tone = 'normal') {
     frantaBubble.hidden = false;
@@ -998,6 +1040,26 @@ export function renderStage2Goulash(container, stageConfig) {
     }, 360);
   }
 
+  function handleStarPartActivate(partEl) {
+    if (!partEl) return;
+    const wasRevealed = partEl.classList.contains('is-revealed');
+    partEl.classList.add('is-revealed');
+    partEl.classList.remove('is-popping');
+    void partEl.getBoundingClientRect();
+    partEl.classList.add('is-popping');
+
+    const revealedCount = michelinStarMedallion.querySelectorAll('.mich-star-part.is-revealed').length;
+    const allDone = revealedCount >= STAR_PARTS.length;
+    if (allDone) {
+      michelinStarMedallion.classList.add('is-all-revealed');
+    }
+    if (!wasRevealed) {
+      playStarPartChimeSound(revealedCount - 1, allDone);
+    } else {
+      playStarPartChimeSound(STAR_PARTS.length - 1, false);
+    }
+  }
+
   function resetGame() {
     clearTimers();
     gateUnlocked = true;
@@ -1022,6 +1084,11 @@ export function renderStage2Goulash(container, stageConfig) {
 
     secretGrid.querySelectorAll('.secret-item-card').forEach((btn) => {
       btn.disabled = false;
+    });
+
+    michelinStarMedallion.classList.remove('is-all-revealed');
+    michelinStarMedallion.querySelectorAll('.mich-star-part').forEach((part) => {
+      part.classList.remove('is-revealed', 'is-popping');
     });
 
     failOverlay.classList.remove('is-open');
@@ -1060,6 +1127,19 @@ export function renderStage2Goulash(container, stageConfig) {
     const card = e.target.closest('.secret-item-card');
     if (card && !card.disabled) {
       handleSecretChoice(card.dataset.choiceId);
+    }
+  });
+  michelinStarMedallion.addEventListener('click', (e) => {
+    const part = e.target.closest('.mich-star-part');
+    if (part) handleStarPartActivate(part);
+  });
+  michelinStarMedallion.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const part = e.target.closest('.mich-star-part');
+      if (part) {
+        e.preventDefault();
+        handleStarPartActivate(part);
+      }
     }
   });
   openMichelinBtn.addEventListener('click', openMichelinOverlay);

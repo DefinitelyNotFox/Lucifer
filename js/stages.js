@@ -30,12 +30,6 @@ export const STAGES = [
     status: 'Aktivní',
     password: 'cokoliv',
     frantaPhoto: 'assets/franta.png',
-    clueTitle: 'Další nápověda',
-    clueBody: [
-      'Gratulace, šéfkuchařko! Tvůj řepový guláš si vysloužil tu nejvyšší kulinářskou poctu — Michellinskou hvězdu!',
-      'Teď odlož vařečku a vydej se za další stopou k následujícímu QR kódu.',
-    ],
-    clueHint: '📍 (Místo pro konkrétní nápovědu na další stanoviště — doplníš v js/stages.js)',
     render: renderStage2Goulash,
   },
   {

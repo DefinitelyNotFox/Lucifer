@@ -311,6 +311,30 @@ export function playMichelinFanfare() {
   });
 }
 
+export function playStarPartChimeSound(step = 0, allDone = false) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
+  const baseFreq = notes[Math.min(Math.max(step, 0), notes.length - 1)];
+
+  const freqs = allDone ? [baseFreq, baseFreq * 1.25, baseFreq * 1.5] : [baseFreq, baseFreq * 1.5];
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const t = now + idx * (allDone ? 0.06 : 0.03);
+    const dur = allDone ? 0.45 : 0.24;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(idx === 0 ? 0.09 : 0.06, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.04);
+  });
+}
+
 export function playPhoneUnlockSound() {
   const ctx = getCtx();
   if (!ctx) return;
