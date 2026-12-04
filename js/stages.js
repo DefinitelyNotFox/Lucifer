@@ -1,5 +1,6 @@
 import { renderStage1Panda } from './stage1-panda.js';
 import { renderStage2Goulash } from './stage2-goulash.js';
+import { renderStage3Ifet } from './stage3-ifet.js';
 
 /**
  * Central registry of all Treasure Hunt subpages.
@@ -34,6 +35,15 @@ export const STAGES = [
     ],
     clueHint: '📍 (Místo pro konkrétní nápovědu na další stanoviště — doplníš v js/stages.js)',
     render: renderStage2Goulash,
+  },
+  {
+    slug: 'shopaholic-ifet',
+    title: 'Shopaholic Ifet',
+    shortLabel: '3. Shopaholic Ifet',
+    status: 'Aktivní',
+    ifetPhoto: 'assets/ifet-head.png',
+    morseAudio: 'assets/morse-ifet.mp3',
+    render: renderStage3Ifet,
   },
 ];
 

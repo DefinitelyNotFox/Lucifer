@@ -307,3 +307,109 @@ export function playMichelinFanfare() {
   });
 }
 
+export function playPhoneUnlockSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const freqs = [880, 1318.5];
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const t = now + idx * 0.075;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.09, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.24);
+  });
+}
+
+export function playAdPopSound(step = 0) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const base = 420 + (step % 6) * 75;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(base, now);
+  osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.065);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.065, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.12);
+}
+
+export function playCashClickSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [1046.5, 1567.98].forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const t = now + idx * 0.055;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.11, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.26);
+  });
+}
+
+export function playBoxBonkSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Hollow cardboard bonk + downward cartoon tumble
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(260, now);
+  osc.frequency.exponentialRampToValueAtTime(72, now + 0.18);
+  g.gain.setValueAtTime(0.18, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.23);
+
+  // Brief cartoon dizzy slide
+  const w = ctx.createOscillator();
+  const wg = ctx.createGain();
+  w.type = 'sine';
+  w.frequency.setValueAtTime(520, now + 0.06);
+  w.frequency.exponentialRampToValueAtTime(175, now + 0.36);
+  wg.gain.setValueAtTime(0.001, now + 0.06);
+  wg.gain.linearRampToValueAtTime(0.075, now + 0.09);
+  wg.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+  w.connect(wg).connect(ctx.destination);
+  w.start(now + 0.06);
+  w.stop(now + 0.4);
+}
+
+export function playMorseFallbackTone(durationSec = 0.07) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(700, now);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.11, now + 0.008);
+  g.gain.setValueAtTime(0.11, now + Math.max(0.012, durationSec - 0.01));
+  g.gain.linearRampToValueAtTime(0.001, now + durationSec);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + durationSec + 0.015);
+}
+
+

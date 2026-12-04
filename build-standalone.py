@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path('/home/antigravity/treasure-hunt')
+ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'dist' / 'treasure_hunt_standalone.html'
 
 
@@ -23,6 +23,12 @@ def webp_data_uri(rel_path: str, max_size: tuple[int, int], quality: int, keep_a
     im.save(buf, format='WEBP', quality=quality, method=6)
     b64 = base64.b64encode(buf.getvalue()).decode('ascii')
     return f'data:image/webp;base64,{b64}'
+
+
+def binary_data_uri(rel_path: str, mime: str) -> str:
+    raw = (ROOT / rel_path).read_bytes()
+    b64 = base64.b64encode(raw).decode('ascii')
+    return f'data:{mime};base64,{b64}'
 
 
 def strip_es_module_syntax(js: str) -> str:
@@ -40,17 +46,22 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
 
     bg_uri = webp_data_uri('assets/bamboo-bg.jpg', (1040, 585), 72, False)
     kitchen_bg_uri = webp_data_uri('assets/kitchen-bg.jpg', (1040, 585), 72, False)
+    livingroom_bg_uri = webp_data_uri('assets/livingroom-bg.jpg', (1040, 585), 74, False)
     panda_uri = webp_data_uri('assets/panda-head.png', (300, 326), 82, True)
     lucka_uri = webp_data_uri('assets/lucka.png', (340, 322), 82, True)
     franta_uri = webp_data_uri('assets/franta.png', (260, 420), 82, True)
+    ifet_uri = webp_data_uri('assets/ifet-head.png', (320, 300), 84, True)
+    morse_audio_uri = binary_data_uri('assets/morse-ifet.mp3', 'audio/mpeg')
 
     css = css.replace("url('assets/bamboo-bg.jpg')", f"url('{bg_uri}')")
     css = css.replace("url('assets/kitchen-bg.jpg')", f"url('{kitchen_bg_uri}')")
+    css = css.replace("url('assets/livingroom-bg.jpg')", f"url('{livingroom_bg_uri}')")
 
     js_order = [
         'js/sound.js',
         'js/stage1-panda.js',
         'js/stage2-goulash.js',
+        'js/stage3-ifet.js',
         'js/stages.js',
         'js/admin.js',
         'js/app.js',
@@ -63,6 +74,8 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
         src = src.replace('assets/panda-head.png', panda_uri)
         src = src.replace('assets/lucka.png', lucka_uri)
         src = src.replace('assets/franta.png', franta_uri)
+        src = src.replace('assets/ifet-head.png', ifet_uri)
+        src = src.replace('assets/morse-ifet.mp3', morse_audio_uri)
         bundled_js_parts.append(f'// --- {rel} ---\n' + strip_es_module_syntax(src))
 
     bundled_js = '(function () {\n"use strict";\n' + '\n\n'.join(bundled_js_parts) + '\n})();'
