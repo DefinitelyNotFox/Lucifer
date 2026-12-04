@@ -873,7 +873,7 @@ export function renderStage4Classroom(container, stageConfig) {
     getAudioContext();
     startClassroomMusic();
 
-    // Timeline cursor `t` (ms) — speech durations sped up by 15% (0.85x) for brisk pacing
+    // Timeline cursor `t` (ms) — speech durations sped up by another 15% (0.85x) for brisk pacing
     let t = 250;
     const at = (fn, delayAfter = 0) => {
       schedule(fn, t);
@@ -883,7 +883,7 @@ export function renderStage4Classroom(container, stageConfig) {
     // 1. Marťa opens the class
     at(() => {
       showMartaSpeech('„Tak děti, doneste mi ukázat vaše umělecká díla.“');
-    }, 3825);
+    }, 3250);
 
     // 2. Awkward silence in classroom
     at(() => {
@@ -901,7 +901,7 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.add('has-roll', 'is-threatening', 'is-angry');
       playPaperRollPullSound();
       showMartaSpeech('„Kamán čildren! Nebo vás mám zase zmlátit?“', 'angry');
-    }, 4080);
+    }, 3470);
 
     // 4. Short beat, then Student 1 gets up and walks slowly forward with sculpture
     at(() => {
@@ -925,31 +925,31 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.add('is-angry');
       showMartaSpeech('„Co to jako je?!“', 'angry');
       triggerBonkOnStudent(st1El);
-    }, 2380);
+    }, 2020);
 
     // 6. Student 1 cries with a bump: "T-to je roh jednorožce…"
     at(() => {
       martaEl.classList.remove('is-angry');
       showStudentSpeech(st1El, '„T-to je roh jednorožce…“', 'crying');
-    }, 3740);
+    }, 3180);
 
     // 7. Marťa: "Roh? Ty půjdeš do rohu neřáde!"
     at(() => {
       martaEl.classList.add('is-angry');
       showMartaSpeech('„Roh? Ty půjdeš do rohu neřáde!“', 'angry');
-    }, 3485);
+    }, 2960);
 
     // 8. Marťa: "Kdes proboha viděl takovej roh?"
     at(() => {
       martaEl.classList.remove('is-angry');
       showMartaSpeech('„Kdes proboha viděl takovej roh?“');
-    }, 3655);
+    }, 3105);
 
     // 9. Student 1: "U maminky v ložnici."
     at(() => {
       playCartoonCrySound();
       showStudentSpeech(st1El, '„U maminky v ložnici.“', 'crying');
-    }, 3740);
+    }, 3180);
 
     // 9. Marťa sighs and calms down: "No nic, pojďte další."
     at(() => {
@@ -965,7 +965,7 @@ export function renderStage4Classroom(container, stageConfig) {
     at(() => {
       martaEl.classList.remove('is-sighing');
       showMartaSpeech('„No nic, pojďte další.“', 'calm');
-    }, 3400);
+    }, 2890);
 
     // 10. Student 3 pushes Student 2 (Jarmil) forward
     at(() => {
@@ -993,7 +993,7 @@ export function renderStage4Classroom(container, stageConfig) {
     at(() => {
       martaEl.classList.add('is-angry');
       showMartaSpeech('„Jarmile! To snad nemyslíš vážně?!“', 'angry');
-    }, 2210);
+    }, 1880);
 
     at(() => {
       martaEl.classList.remove('is-talking');
@@ -1013,7 +1013,7 @@ export function renderStage4Classroom(container, stageConfig) {
       martaEl.classList.remove('is-angry');
       st2El.classList.remove('is-rolling-away');
       showMartaSpeech('„Tak ukaž Kréťo, co sis připravil.“', 'calm');
-    }, 3570);
+    }, 3035);
 
     // 13. Kréťa quietly walks forward and shows the pea photo
     at(() => {
@@ -1029,47 +1029,47 @@ export function renderStage4Classroom(container, stageConfig) {
       showArtwork('photopea');
     }, 2500);
 
-    // 14. Full Marťa & Kréťa dialogue with 15% faster text transitions
+    // 14. Full Marťa & Kréťa dialogue (sped up by another 15%)
     at(() => {
       showMartaSpeech('„Kréťo, ale vždyť to není žádný umělecký dílo.“');
-    }, 3995);
+    }, 3395);
 
     at(() => {
       showMartaSpeech('„Vždyť to je fotka hrášku!“', 'angry');
-    }, 3485);
+    }, 2960);
 
     at(() => {
       st3El.classList.add('is-smug');
       showStudentSpeech(st3El, '„No jo, ale upravil jsem ji na počítači. Takže je to umění!“', 'cheeky');
-    }, 4505);
+    }, 3830);
 
     at(() => {
       martaEl.classList.add('is-sighing');
       playTeacherSighSound();
       showMartaSpeech('„Achjo děcka, co mám s váma sakra dělat?“', 'calm');
-    }, 3995);
+    }, 3395);
 
     at(() => {
       martaEl.classList.remove('is-sighing');
       showStudentSpeech(st3El, '„Pančelko a nechcete nám aspoň říct jak se to řekne anglicky?“');
-    }, 4505);
+    }, 3830);
 
     at(() => {
       showMartaSpeech('„Co? Fotka hrášku? Tak si to vygoogli, ne?“');
-    }, 3995);
+    }, 3395);
 
     at(() => {
       showStudentSpeech(st3El, '„Však nemám používat mobil, ne?“', 'cheeky');
-    }, 3655);
+    }, 3105);
 
     at(() => {
       showMartaSpeech('„Okej, tak koukej... Řekne se to PHOTO PEA.“', 'calm');
-    }, 4335);
+    }, 3685);
 
     at(() => {
       st3El.classList.add('is-smug');
       showStudentSpeech(st3El, '„Photo PEE? Haha, to jakože ta fotka čůrá?“', 'cheeky');
-    }, 4420);
+    }, 3755);
 
     // 15. Marťa snaps: "A dost!"
     at(() => {
@@ -1084,7 +1084,7 @@ export function renderStage4Classroom(container, stageConfig) {
       playTeacherRageSound();
       triggerStageShake(false);
       showMartaSpeech('„A dost!“', 'angry');
-    }, 2380);
+    }, 2020);
 
     // 15b. Marťa bonks the last student (Kréťa) with the paper roll!
     at(() => {
