@@ -6457,13 +6457,14 @@ body {
 }
 
 .cls-bubble--student {
-  top: 9%;
-  right: 8%;
-  left: auto;
+  top: 20%;
+  left: 41.5%;
+  right: auto;
+  transform: translateX(-50%);
 }
 
 .cls-bubble--student::after {
-  left: 28%;
+  left: 46%;
 }
 
 .cls-bubble.is-angry {
@@ -6502,9 +6503,18 @@ body {
   animation: clsBubblePop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
 }
 
+.cls-bubble--student.is-pop {
+  animation: clsStudentBubblePop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
 @keyframes clsBubblePop {
   0% { opacity: 0; transform: scale(0.76) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes clsStudentBubblePop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.76) translateY(8px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
 }
 
 /* ==========================================================================
@@ -6513,8 +6523,8 @@ body {
 
 .cls-artwork-showcase {
   position: absolute;
-  top: 23%;
-  left: 48%;
+  top: 12%;
+  left: 72%;
   transform: translateX(-50%);
   z-index: 25;
   pointer-events: none;
@@ -6715,6 +6725,19 @@ body {
   display: block;
   overflow: visible;
   z-index: 2;
+}
+
+.cls-marta-roll-svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 236px;
+  height: 288px;
+  display: block;
+  overflow: visible;
+  z-index: 6;
+  pointer-events: none;
 }
 
 /* Paper roll hidden until Marťa pulls it out */
@@ -7146,7 +7169,8 @@ body {
     margin-left: -15px;
   }
 
-  .cls-marta-body-svg {
+  .cls-marta-body-svg,
+  .cls-marta-roll-svg {
     width: 182px;
     height: 222px;
   }
@@ -7212,7 +7236,8 @@ body {
     margin-left: -6px;
   }
 
-  .cls-marta-body-svg {
+  .cls-marta-body-svg,
+  .cls-marta-roll-svg {
     width: 142px;
     height: 174px;
   }
@@ -8141,6 +8166,75 @@ function playTeacherRageSound() {
     osc.stop(now + 0.58);
   });
 }
+
+let clsMusicTimer = null;
+let clsMusicStep = 0;
+function stopClassroomMusic() {
+  if (clsMusicTimer) {
+    clearInterval(clsMusicTimer);
+    clsMusicTimer = null;
+  }
+}
+function startClassroomMusic() {
+  stopClassroomMusic();
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  // Quirky, playful pizzicato / cartoon classroom sneaky-comedic loop (quiet!)
+  const melody = [
+    523.25, 0, 659.25, 587.33, 659.25, 0, 783.99, 0,
+    698.46, 0, 659.25, 587.33, 523.25, 0, 392.0, 0,
+    440.0, 0, 523.25, 493.88, 523.25, 0, 659.25, 0,
+    587.33, 659.25, 587.33, 493.88, 523.25, 0, 0, 0,
+  ];
+  const bass = [
+    261.63, 0, 196.0, 0, 261.63, 0, 196.0, 0,
+    174.61, 0, 196.0, 0, 261.63, 0, 196.0, 0,
+    220.0, 0, 164.81, 0, 220.0, 0, 196.0, 0,
+    196.0, 0, 146.83, 0, 261.63, 0, 196.0, 0,
+  ];
+
+  clsMusicStep = 0;
+  const playTick = () => {
+    const c = getCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const idx = clsMusicStep % melody.length;
+    clsMusicStep += 1;
+
+    const mFreq = melody[idx];
+    if (mFreq > 0) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(mFreq, now);
+      g.gain.setValueAtTime(0.0008, now);
+      g.gain.linearRampToValueAtTime(0.032, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    const bFreq = bass[idx];
+    if (bFreq > 0) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(bFreq, now);
+      g.gain.setValueAtTime(0.0008, now);
+      g.gain.linearRampToValueAtTime(0.024, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+  };
+
+  playTick();
+  clsMusicTimer = setInterval(playTick, 210);
+}
+
 
 
 // --- js/stage1-panda.js ---
@@ -12277,26 +12371,28 @@ function createMartaBodySvg() {
         <circle cx="141" cy="118" r="5" fill="#7be02b" stroke="#241914" stroke-width="1.4"/>
         <circle cx="144" cy="180" r="4" fill="#ff2e88" stroke="#241914" stroke-width="1.4"/>
       </g>
+    </svg>
+  `;
+}
 
-      <!-- Articulated Right Arm + BIG PAPER ROLL ("velká role papíru") -->
+/**
+ * Articulated Right Arm + BIG PAPER ROLL rendered in a top SVG layer strictly ABOVE Marťa's head.
+ */
+function createMartaRollOverlaySvg() {
+  return `
+    <svg viewBox="0 0 260 320" class="cls-marta-roll-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <g class="marta-arm-right-pivot">
         <path d="M148 34 C174 48 188 76 184 102 C180 114 166 112 162 98 C160 80 152 64 142 52 Z"
           fill="url(#crazySleeveStripes)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
         <!-- Big Paper Roll (hidden until Marťa pulls it out!) -->
         <g class="marta-paper-roll">
-          <!-- Long heavy rolled art paper tube -->
           <g transform="translate(174, 96) rotate(-54)">
             <rect x="-14" y="-128" width="28" height="148" rx="7" fill="#fffaf0" stroke="#241914" stroke-width="3.4"/>
-            <!-- Subtle paper shading -->
             <rect x="4" y="-126" width="8" height="144" rx="3" fill="#e6dcc6" opacity="0.75"/>
-            <!-- Paper spiral top opening -->
             <ellipse cx="0" cy="-126" rx="14" ry="7.5" fill="#f3ebd8" stroke="#241914" stroke-width="3"/>
             <path d="M-7 -126 C-7 -129 6 -129 6 -125 C6 -122 -4 -122 -3 -125" fill="none" stroke="#6b5c4d" stroke-width="2" stroke-linecap="round"/>
-            <!-- Bottom spiral end -->
             <ellipse cx="0" cy="19" rx="14" ry="6.5" fill="#ebe0c9" stroke="#241914" stroke-width="2.8"/>
-            <!-- Red rubber band holding roll -->
             <rect x="-15" y="-56" width="30" height="8" rx="3" fill="#e63946" stroke="#241914" stroke-width="2.4"/>
-            <!-- Paper seam line -->
             <line x1="-5" y1="-118" x2="-5" y2="12" stroke="#c9bca4" stroke-width="2" stroke-dasharray="6 4"/>
           </g>
         </g>
@@ -12551,6 +12647,7 @@ function renderStage4Classroom(container, stageConfig) {
               />
             </div>
             ${createMartaBodySvg()}
+            ${createMartaRollOverlaySvg()}
           </div>
 
           <!-- STUDENT 1 (Unicorn Horn Sculpture) -->
@@ -12756,6 +12853,7 @@ function renderStage4Classroom(container, stageConfig) {
 
   function resetScene() {
     clearTimers();
+    stopClassroomMusic();
     isRunning = false;
     pageEl.dataset.state = 'idle';
 
@@ -12791,8 +12889,9 @@ function renderStage4Classroom(container, stageConfig) {
     pageEl.dataset.state = 'playing';
     startWrap.hidden = true;
 
-    // Unlock Web Audio on user gesture
+    // Unlock Web Audio and start quiet funny classroom background music
     getAudioContext();
+    startClassroomMusic();
 
     // Timeline cursor `t` (ms) — generous, comfortable reading time for every single line!
     let t = 250;
@@ -12988,6 +13087,7 @@ function renderStage4Classroom(container, stageConfig) {
 
     // 15. Marťa snaps: "A dost!"
     at(() => {
+      stopClassroomMusic();
       hideStudentSpeech();
       hideArtwork();
       st3Prop.hidden = true;
@@ -13036,6 +13136,7 @@ function renderStage4Classroom(container, stageConfig) {
   return () => {
     isDestroyed = true;
     clearTimers();
+    stopClassroomMusic();
   };
 }
 

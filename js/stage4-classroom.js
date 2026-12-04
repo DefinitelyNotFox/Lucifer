@@ -7,6 +7,8 @@ import {
   playTeacherSighSound,
   playRollAwaySound,
   playTeacherRageSound,
+  startClassroomMusic,
+  stopClassroomMusic,
 } from './sound.js';
 
 /**
@@ -315,26 +317,28 @@ function createMartaBodySvg() {
         <circle cx="141" cy="118" r="5" fill="#7be02b" stroke="#241914" stroke-width="1.4"/>
         <circle cx="144" cy="180" r="4" fill="#ff2e88" stroke="#241914" stroke-width="1.4"/>
       </g>
+    </svg>
+  `;
+}
 
-      <!-- Articulated Right Arm + BIG PAPER ROLL ("velká role papíru") -->
+/**
+ * Articulated Right Arm + BIG PAPER ROLL rendered in a top SVG layer strictly ABOVE Marťa's head.
+ */
+function createMartaRollOverlaySvg() {
+  return `
+    <svg viewBox="0 0 260 320" class="cls-marta-roll-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <g class="marta-arm-right-pivot">
         <path d="M148 34 C174 48 188 76 184 102 C180 114 166 112 162 98 C160 80 152 64 142 52 Z"
           fill="url(#crazySleeveStripes)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
         <!-- Big Paper Roll (hidden until Marťa pulls it out!) -->
         <g class="marta-paper-roll">
-          <!-- Long heavy rolled art paper tube -->
           <g transform="translate(174, 96) rotate(-54)">
             <rect x="-14" y="-128" width="28" height="148" rx="7" fill="#fffaf0" stroke="#241914" stroke-width="3.4"/>
-            <!-- Subtle paper shading -->
             <rect x="4" y="-126" width="8" height="144" rx="3" fill="#e6dcc6" opacity="0.75"/>
-            <!-- Paper spiral top opening -->
             <ellipse cx="0" cy="-126" rx="14" ry="7.5" fill="#f3ebd8" stroke="#241914" stroke-width="3"/>
             <path d="M-7 -126 C-7 -129 6 -129 6 -125 C6 -122 -4 -122 -3 -125" fill="none" stroke="#6b5c4d" stroke-width="2" stroke-linecap="round"/>
-            <!-- Bottom spiral end -->
             <ellipse cx="0" cy="19" rx="14" ry="6.5" fill="#ebe0c9" stroke="#241914" stroke-width="2.8"/>
-            <!-- Red rubber band holding roll -->
             <rect x="-15" y="-56" width="30" height="8" rx="3" fill="#e63946" stroke="#241914" stroke-width="2.4"/>
-            <!-- Paper seam line -->
             <line x1="-5" y1="-118" x2="-5" y2="12" stroke="#c9bca4" stroke-width="2" stroke-dasharray="6 4"/>
           </g>
         </g>
@@ -590,6 +594,7 @@ export function renderStage4Classroom(container, stageConfig) {
               />
             </div>
             ${createMartaBodySvg()}
+            ${createMartaRollOverlaySvg()}
           </div>
 
           <!-- STUDENT 1 (Unicorn Horn Sculpture) -->
@@ -795,6 +800,7 @@ export function renderStage4Classroom(container, stageConfig) {
 
   function resetScene() {
     clearTimers();
+    stopClassroomMusic();
     isRunning = false;
     pageEl.dataset.state = 'idle';
 
@@ -830,8 +836,9 @@ export function renderStage4Classroom(container, stageConfig) {
     pageEl.dataset.state = 'playing';
     startWrap.hidden = true;
 
-    // Unlock Web Audio on user gesture
+    // Unlock Web Audio and start quiet funny classroom background music
     getAudioContext();
+    startClassroomMusic();
 
     // Timeline cursor `t` (ms) — generous, comfortable reading time for every single line!
     let t = 250;
@@ -1027,6 +1034,7 @@ export function renderStage4Classroom(container, stageConfig) {
 
     // 15. Marťa snaps: "A dost!"
     at(() => {
+      stopClassroomMusic();
       hideStudentSpeech();
       hideArtwork();
       st3Prop.hidden = true;
@@ -1075,5 +1083,6 @@ export function renderStage4Classroom(container, stageConfig) {
   return () => {
     isDestroyed = true;
     clearTimers();
+    stopClassroomMusic();
   };
 }

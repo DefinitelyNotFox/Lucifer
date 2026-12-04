@@ -830,3 +830,74 @@ export function playTeacherRageSound() {
     osc.stop(now + 0.58);
   });
 }
+
+let clsMusicTimer = null;
+let clsMusicStep = 0;
+
+export function stopClassroomMusic() {
+  if (clsMusicTimer) {
+    clearInterval(clsMusicTimer);
+    clsMusicTimer = null;
+  }
+}
+
+export function startClassroomMusic() {
+  stopClassroomMusic();
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  // Quirky, playful pizzicato / cartoon classroom sneaky-comedic loop (quiet!)
+  const melody = [
+    523.25, 0, 659.25, 587.33, 659.25, 0, 783.99, 0,
+    698.46, 0, 659.25, 587.33, 523.25, 0, 392.0, 0,
+    440.0, 0, 523.25, 493.88, 523.25, 0, 659.25, 0,
+    587.33, 659.25, 587.33, 493.88, 523.25, 0, 0, 0,
+  ];
+  const bass = [
+    261.63, 0, 196.0, 0, 261.63, 0, 196.0, 0,
+    174.61, 0, 196.0, 0, 261.63, 0, 196.0, 0,
+    220.0, 0, 164.81, 0, 220.0, 0, 196.0, 0,
+    196.0, 0, 146.83, 0, 261.63, 0, 196.0, 0,
+  ];
+
+  clsMusicStep = 0;
+  const playTick = () => {
+    const c = getCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const idx = clsMusicStep % melody.length;
+    clsMusicStep += 1;
+
+    const mFreq = melody[idx];
+    if (mFreq > 0) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(mFreq, now);
+      g.gain.setValueAtTime(0.0008, now);
+      g.gain.linearRampToValueAtTime(0.032, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    const bFreq = bass[idx];
+    if (bFreq > 0) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(bFreq, now);
+      g.gain.setValueAtTime(0.0008, now);
+      g.gain.linearRampToValueAtTime(0.024, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+  };
+
+  playTick();
+  clsMusicTimer = setInterval(playTick, 210);
+}
+

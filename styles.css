@@ -6446,13 +6446,14 @@ body {
 }
 
 .cls-bubble--student {
-  top: 9%;
-  right: 8%;
-  left: auto;
+  top: 20%;
+  left: 41.5%;
+  right: auto;
+  transform: translateX(-50%);
 }
 
 .cls-bubble--student::after {
-  left: 28%;
+  left: 46%;
 }
 
 .cls-bubble.is-angry {
@@ -6491,9 +6492,18 @@ body {
   animation: clsBubblePop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
 }
 
+.cls-bubble--student.is-pop {
+  animation: clsStudentBubblePop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
 @keyframes clsBubblePop {
   0% { opacity: 0; transform: scale(0.76) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes clsStudentBubblePop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.76) translateY(8px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
 }
 
 /* ==========================================================================
@@ -6502,8 +6512,8 @@ body {
 
 .cls-artwork-showcase {
   position: absolute;
-  top: 23%;
-  left: 48%;
+  top: 12%;
+  left: 72%;
   transform: translateX(-50%);
   z-index: 25;
   pointer-events: none;
@@ -6704,6 +6714,19 @@ body {
   display: block;
   overflow: visible;
   z-index: 2;
+}
+
+.cls-marta-roll-svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 236px;
+  height: 288px;
+  display: block;
+  overflow: visible;
+  z-index: 6;
+  pointer-events: none;
 }
 
 /* Paper roll hidden until Marťa pulls it out */
@@ -7135,7 +7158,8 @@ body {
     margin-left: -15px;
   }
 
-  .cls-marta-body-svg {
+  .cls-marta-body-svg,
+  .cls-marta-roll-svg {
     width: 182px;
     height: 222px;
   }
@@ -7201,7 +7225,8 @@ body {
     margin-left: -6px;
   }
 
-  .cls-marta-body-svg {
+  .cls-marta-body-svg,
+  .cls-marta-roll-svg {
     width: 142px;
     height: 174px;
   }
