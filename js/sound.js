@@ -432,8 +432,8 @@ export function playMorseFallbackTone(durationSec = 0.07) {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(700, now);
   g.gain.setValueAtTime(0.001, now);
-  g.gain.linearRampToValueAtTime(0.11, now + 0.008);
-  g.gain.setValueAtTime(0.11, now + Math.max(0.012, durationSec - 0.01));
+  g.gain.linearRampToValueAtTime(0.077, now + 0.008);
+  g.gain.setValueAtTime(0.077, now + Math.max(0.012, durationSec - 0.01));
   g.gain.linearRampToValueAtTime(0.001, now + durationSec);
   osc.connect(g).connect(ctx.destination);
   osc.start(now);

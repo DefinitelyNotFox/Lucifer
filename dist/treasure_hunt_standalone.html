@@ -8351,8 +8351,8 @@ function playMorseFallbackTone(durationSec = 0.07) {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(700, now);
   g.gain.setValueAtTime(0.001, now);
-  g.gain.linearRampToValueAtTime(0.11, now + 0.008);
-  g.gain.setValueAtTime(0.11, now + Math.max(0.012, durationSec - 0.01));
+  g.gain.linearRampToValueAtTime(0.077, now + 0.008);
+  g.gain.setValueAtTime(0.077, now + Math.max(0.012, durationSec - 0.01));
   g.gain.linearRampToValueAtTime(0.001, now + durationSec);
   osc.connect(g).connect(ctx.destination);
   osc.start(now);
@@ -12796,7 +12796,7 @@ function renderStage3Ifet(container, stageConfig) {
         const src = ctx.createBufferSource();
         const gain = ctx.createGain();
         src.buffer = decodedMorseBuffer;
-        gain.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+        gain.gain.setValueAtTime(isMuted ? 0 : 0.7, ctx.currentTime);
         src.connect(gain).connect(ctx.destination);
         const safeOffset = Math.min(clampedOffset, Math.max(0, decodedMorseBuffer.duration - 0.01));
         src.start(0, safeOffset);
@@ -13158,7 +13158,7 @@ function renderStage3Ifet(container, stageConfig) {
     if (activeGainNode) {
       const ctx = getAudioContext();
       if (ctx) {
-        activeGainNode.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+        activeGainNode.gain.setValueAtTime(isMuted ? 0 : 0.7, ctx.currentTime);
       }
     }
     muteBtn.textContent = isMuted ? '🔇' : '🔊';

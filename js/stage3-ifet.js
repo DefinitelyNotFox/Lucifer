@@ -725,7 +725,7 @@ export function renderStage3Ifet(container, stageConfig) {
         const src = ctx.createBufferSource();
         const gain = ctx.createGain();
         src.buffer = decodedMorseBuffer;
-        gain.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+        gain.gain.setValueAtTime(isMuted ? 0 : 0.7, ctx.currentTime);
         src.connect(gain).connect(ctx.destination);
         const safeOffset = Math.min(clampedOffset, Math.max(0, decodedMorseBuffer.duration - 0.01));
         src.start(0, safeOffset);
@@ -1087,7 +1087,7 @@ export function renderStage3Ifet(container, stageConfig) {
     if (activeGainNode) {
       const ctx = getAudioContext();
       if (ctx) {
-        activeGainNode.gain.setValueAtTime(isMuted ? 0 : 1, ctx.currentTime);
+        activeGainNode.gain.setValueAtTime(isMuted ? 0 : 0.7, ctx.currentTime);
       }
     }
     muteBtn.textContent = isMuted ? '🔇' : '🔊';
