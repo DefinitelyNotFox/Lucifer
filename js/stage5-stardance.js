@@ -70,17 +70,17 @@ function buildDancers(photos) {
       id: 'marta',
       roman: 'I',
       name: 'Marťa',
-      danceTitle: 'Neonové Turbo-Disco',
+      danceTitle: 'Disco disky, párty párky',
       musicStyle: 'disco',
       headPhoto: photos.marta,
       headClass: 'sd-head-wrap--marta',
       steps: ['P', 'D', 'L', 'P', 'D', 'L'],
       hostId: 'marek',
       hostIntro:
-        '„Jako první na parket vtrhne Marťa! Zatancuje nám osmdesátkové Neonové Turbo-Disco — nasaďte brýle, tolik flitrů neunesla ani přenosová soustava.“',
+        '„Jako první na parket vtrhne Marťa! Zatancuje nám čemu sama říká: Disco disky, párty párky.“',
       jurorId: 'tatiana',
       juryComment:
-        '„Marťo, nohy pracovaly fantasticky, boky jely vlastní časové pásmo… ale tu radost z tance vám věřím do poslední flitry!“',
+        '„Maťko, ruky pracovali fantasticky, boky žijú trochu vlastným životom, ale fungovalo to… len by som potrebovala viac vystreté kolienka!“',
       scores: [9, 10, 9, 8],
       themeColor: '#00c9bd',
     },
@@ -88,17 +88,17 @@ function buildDancers(photos) {
       id: 'lucka',
       roman: 'II',
       name: 'Lucka',
-      danceTitle: 'Šílený Baletní Kankán',
+      danceTitle: 'Baletní Kankán alá Labutí jezero',
       musicStyle: 'cancan',
       headPhoto: photos.lucka,
       headClass: 'sd-head-wrap--lucka',
       steps: ['L', 'D', 'P', 'D', 'L', 'N'],
       hostId: 'tereza',
       hostIntro:
-        '„Na parket přichází naše usměvavá Lucka! Čeká nás Šílený Baletní Kankán — tak vysoko tady ještě nikdo neskákal, ani když vypadlo topení.“',
+        '„Na parket přichází Lucka a její baletní Kankán alá Labutí jezero.“',
       jurorId: 'richard',
       juryComment:
-        '„Lucko, já se bál, že při tom výskoku urazíš disko kouli! Energie za deset, bezpečnost práce za tři… ale bavil jsem se královsky!“',
+        '„Lucko, já se bál, že při tom výskoku urazíš disko kouli! Energie za deset, bezpečnost práce za tři… ale bavil jsem se královsky“',
       scores: [9, 10, 9, 9],
       themeColor: '#ff4f9a',
     },
@@ -113,10 +113,10 @@ function buildDancers(photos) {
       steps: ['D', 'P', 'N', 'D', 'D'],
       hostId: 'marek',
       hostIntro:
-        '„A nyní muž, který jindy vládne vařečkou, ale dnes vytáhl ostruhy! Franta a jeho Divoké Kovbojské Country — tančí, jako by mu pod nohama hořela pánev.“',
+        '„A nyní muž, který jindy vládne vařečkou, ale dnes vytáhl kolty! Přicválal Franta a jeho Divoké Kovbojské Country.“',
       jurorId: 'zdenek',
       juryComment:
-        '„Franto, držení těla bylo… no, velmi westernové. Ale ty dva dřepy na závěr? Takovou techniku kolen jsem neviděl od mistrovství v Brně!“',
+        '„Franto, vy máte držení těla jako nějaké dřevo. Skoro to vypadalo jakože snad ani nemůžete ohnout záda.“',
       scores: [8, 9, 9, 8],
       themeColor: '#e67e22',
     },
@@ -131,11 +131,11 @@ function buildDancers(photos) {
       steps: ['L', 'D', 'P', 'D', 'L'],
       hostId: 'tereza',
       hostIntro:
-        '„Kšiltovka dozadu, zlatý řetěz a jde se na věc! Honza nám naservíruje nefalšovaný Old-School Hip-Hop — orchestr už si radši otáčí noty vzhůru nohama.“',
+        '„Má kšilt dozadu, zlatý řetěz a zatančí Old-School Hip-Hop. Honza se zřejmě cítí jako gangster. Důkaz, že moc GTA škodí.“',
       jurorId: 'jana',
       juryComment:
-        '„Honzo, obrovský respekt! Mělo to autentický streetový groove, čistý rytmus i dávku sebevědomého chaosu — současný tanec by záviděl!“',
-      scores: [9, 10, 10, 9],
+        '„Honzo, nemůžu nic vytknout! Ze začátku jsem měla trochu pochyby, ale hned co jste mi zamířil pistolí na hlavu vidím jasně, že si zasloužíte plný počet bodů.“',
+      scores: [10, 10, 10, 10],
       themeColor: '#f5b82e',
     },
     {
@@ -480,12 +480,16 @@ function createHeadAccessorySvg(dancerId) {
     `;
   }
   if (dancerId === 'lucka') {
-    // Cute oversized hot-pink ballerina ribbon bow perched cheerfully on her cap!
+    // Golden Swan Lake Ballet Tiara with snowy white swan feathers!
     return `
-      <svg viewBox="0 0 120 60" class="sd-head-acc sd-head-acc--lucka" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M58 32 C38 10 16 18 22 36 C27 48 46 44 58 36 Z" fill="#ff4d9a" stroke="#241914" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M62 32 C82 10 104 18 98 36 C93 48 74 44 62 36 Z" fill="#ff4d9a" stroke="#241914" stroke-width="3" stroke-linejoin="round"/>
-        <circle cx="60" cy="34" r="9" fill="#ffe066" stroke="#241914" stroke-width="3"/>
+      <svg viewBox="0 0 130 68" class="sd-head-acc sd-head-acc--lucka" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Side white swan feathers -->
+        <path d="M36 46 C18 32 14 14 26 8 C36 16 40 30 44 44 Z" fill="#fffdf7" stroke="#241914" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M94 46 C112 32 116 14 104 8 C94 16 90 30 86 44 Z" fill="#fffdf7" stroke="#241914" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- Golden ballet tiara crown -->
+        <path d="M34 52 L42 26 L54 38 L65 16 L76 38 L88 26 L96 52 Q65 44 34 52 Z"
+          fill="#ffe14d" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="65" cy="36" r="4.5" fill="#7ce8ff" stroke="#241914" stroke-width="1.8"/>
       </svg>
     `;
   }
@@ -531,101 +535,189 @@ function createHeadAccessorySvg(dancerId) {
  */
 function createDancerBodySvg(dancerId) {
   if (dancerId === 'marta') {
-    // MARŤA — 80s Neonové Turbo-Disco (Turquoise & Gold Flared Jumpsuit + Platform Boots!)
+    // MARŤA — Disco disky, párty párky (Neon Disco Sausage / Párek Costume + Glued Holographic CD Discs!)
     return `
       <svg viewBox="0 0 220 250" class="sd-body-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
-          <linearGradient id="martaDiscoGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#00e5d5"/>
-            <stop offset="55%" stop-color="#00a8b5"/>
-            <stop offset="100%" stop-color="#00738a"/>
+          <!-- Neon Disco Sausage (Párek) Glossy Gradient -->
+          <linearGradient id="martaParekGrad" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stop-color="#ff6b4a"/>
+            <stop offset="32%" stop-color="#ff3b7f"/>
+            <stop offset="72%" stop-color="#e32652"/>
+            <stop offset="100%" stop-color="#a81349"/>
+          </linearGradient>
+          <!-- Neon Cyan/Magenta Disco Flared Pants -->
+          <linearGradient id="martaDiscoLegGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00f0df"/>
+            <stop offset="55%" stop-color="#00a8c6"/>
+            <stop offset="100%" stop-color="#7a1fa2"/>
+          </linearGradient>
+          <!-- Holographic Shiny CD Disc Base & Rainbow Prism Reflection -->
+          <linearGradient id="martaCdGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="22%" stop-color="#9beeff"/>
+            <stop offset="45%" stop-color="#ff9be6"/>
+            <stop offset="68%" stop-color="#fff48f"/>
+            <stop offset="86%" stop-color="#9effd6"/>
+            <stop offset="100%" stop-color="#d2dcff"/>
           </linearGradient>
         </defs>
-        <!-- Left Flared Bell-Bottom Leg -->
+
+        <!-- Left Neon Disco Flared Leg + Platform Boot -->
         <g class="sd-leg-left">
-          <path d="M84 128 L108 128 L104 218 L66 218 Z" fill="url(#martaDiscoGrad)" stroke="#241914" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M84 132 L108 132 L104 218 L66 218 Z" fill="url(#martaDiscoLegGrad)" stroke="#241914" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M70 202 L105 202" stroke="#ffe14d" stroke-width="5"/>
           <path d="M62 216 L104 216 L106 238 L56 238 C54 228 57 220 62 216 Z" fill="#fffdf7" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
           <rect x="56" y="230" width="50" height="8" rx="3" fill="#ff2e88" stroke="#241914" stroke-width="2.4"/>
         </g>
-        <!-- Right Flared Bell-Bottom Leg -->
+
+        <!-- Right Neon Disco Flared Leg + Platform Boot -->
         <g class="sd-leg-right">
-          <path d="M112 128 L136 128 L154 218 L116 218 Z" fill="url(#martaDiscoGrad)" stroke="#241914" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M112 132 L136 132 L154 218 L116 218 Z" fill="url(#martaDiscoLegGrad)" stroke="#241914" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M115 202 L150 202" stroke="#ffe14d" stroke-width="5"/>
           <path d="M116 216 L158 216 C163 220 166 228 164 238 L114 238 Z" fill="#fffdf7" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
           <rect x="114" y="230" width="50" height="8" rx="3" fill="#ff2e88" stroke="#241914" stroke-width="2.4"/>
         </g>
-        <!-- Disco Jumpsuit Torso -->
+
+        <!-- Neon Disco Párek (Sausage) Costume Torso + Glued CD Discs! -->
         <g class="sd-torso">
-          <path d="M76 26 C88 18 132 18 144 26 L138 132 L82 132 Z" fill="url(#martaDiscoGrad)" stroke="#241914" stroke-width="3.6" stroke-linejoin="round"/>
-          <polygon points="84,22 110,46 72,56" fill="#ffe14d" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
-          <polygon points="136,22 110,46 148,56" fill="#ffe14d" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
-          <polyline points="110,46 98,74 118,90 104,116" fill="none" stroke="#ff2e88" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="92" cy="82" r="3.5" fill="#fff7b8"/><circle cx="128" cy="76" r="3.5" fill="#fff7b8"/>
-          <circle cx="125" cy="106" r="3.5" fill="#fff7b8"/><circle cx="93" cy="108" r="3.5" fill="#fff7b8"/>
-          <rect x="79" y="118" width="62" height="14" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.8"/>
-          <polygon points="110,113 114,122 123,122 116,128 119,136 110,131 101,136 104,128 97,122 106,122"
-            fill="#ff2e88" stroke="#241914" stroke-width="2"/>
+          <!-- Twisted casing nub at bottom of sausage costume -->
+          <polygon points="103,138 117,138 122,150 98,150" fill="#ff9d42" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Plump Glossy Neon Sausage (Párek) Body -->
+          <path d="M68 48 C68 18 152 18 152 48 L155 112 C155 142 65 142 65 112 Z"
+            fill="url(#martaParekGrad)" stroke="#241914" stroke-width="3.8" stroke-linejoin="round"/>
+          <!-- Glossy sausage highlight curve -->
+          <path d="M80 42 C80 30 92 26 102 26" fill="none" stroke="#ffd2dc" stroke-width="4.5" stroke-linecap="round" opacity="0.72"/>
+          <!-- Neon cyan & mustard-gold disco squiggle sauce line -->
+          <path d="M72 68 Q88 54 102 68 T132 68 T150 64" fill="none" stroke="#00f7e5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M70 116 Q88 103 108 116 T149 114" fill="none" stroke="#ffe14d" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- CD Disc #1 (Top-Left Chest) -->
+          <g transform="translate(88, 50) rotate(-14)">
+            <circle cx="0" cy="0" r="17" fill="url(#martaCdGrad)" stroke="#241914" stroke-width="2.4"/>
+            <path d="M-12,-8 L12,8 M-8,12 L8,-12" stroke="#ffffff" stroke-width="2.2" opacity="0.75"/>
+            <circle cx="0" cy="0" r="5.2" fill="#e6f7ff" stroke="#241914" stroke-width="1.6"/>
+            <circle cx="0" cy="0" r="2.6" fill="#ff3b7f" stroke="#241914" stroke-width="1.4"/>
+          </g>
+
+          <!-- CD Disc #2 (Top-Right Chest) -->
+          <g transform="translate(132, 46) rotate(22)">
+            <circle cx="0" cy="0" r="15.5" fill="url(#martaCdGrad)" stroke="#241914" stroke-width="2.4"/>
+            <path d="M-11,-7 L11,7 M-7,11 L7,-11" stroke="#00f7e5" stroke-width="2" opacity="0.68"/>
+            <circle cx="0" cy="0" r="4.8" fill="#e6f7ff" stroke="#241914" stroke-width="1.6"/>
+            <circle cx="0" cy="0" r="2.4" fill="#ff3b7f" stroke="#241914" stroke-width="1.4"/>
+          </g>
+
+          <!-- CD Disc #3 (Center Belly Hero Disc) -->
+          <g transform="translate(110, 90) rotate(8)">
+            <circle cx="0" cy="0" r="20" fill="url(#martaCdGrad)" stroke="#241914" stroke-width="2.6"/>
+            <polygon points="-14,-8 -4,-15 0,0" fill="#ff47b6" opacity="0.45"/>
+            <polygon points="14,8 4,15 0,0" fill="#00f7e5" opacity="0.48"/>
+            <circle cx="0" cy="0" r="6" fill="#fffdf7" stroke="#241914" stroke-width="1.8"/>
+            <circle cx="0" cy="0" r="3" fill="#ff3b7f" stroke="#241914" stroke-width="1.5"/>
+          </g>
+
+          <!-- CD Disc #4 (Lower Side) -->
+          <g transform="translate(80, 108) rotate(-25)">
+            <circle cx="0" cy="0" r="13" fill="url(#martaCdGrad)" stroke="#241914" stroke-width="2.2"/>
+            <circle cx="0" cy="0" r="4" fill="#fffdf7" stroke="#241914" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="2" fill="#e32652"/>
+          </g>
+
+          <!-- Tiny Disco Sparkles around the CDs -->
+          <circle cx="141" cy="84" r="3" fill="#ffe14d"/>
+          <circle cx="136" cy="112" r="2.8" fill="#00f7e5"/>
+          <circle cx="110" cy="36" r="2.8" fill="#fffdf7"/>
         </g>
-        <!-- Articulated Disco Arms (above torso so both stay visible during wide P/L moves!) -->
+
+        <!-- Articulated Neon Disco Arms emerging from the párek costume! -->
         <g class="sd-arm-left">
-          <path d="M78 36 C54 50 42 74 34 94" fill="none" stroke="#241914" stroke-width="22" stroke-linecap="round"/>
-          <path d="M78 36 C54 50 42 74 34 94" fill="none" stroke="#00d2c3" stroke-width="15.5" stroke-linecap="round"/>
-          <rect x="26" y="82" width="18" height="10" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.4" transform="rotate(24 35 87)"/>
-          <circle cx="30" cy="99" r="10.5" fill="#f7ccb0" stroke="#241914" stroke-width="2.8"/>
+          <path d="M72 52 C48 64 38 82 32 98" fill="none" stroke="#241914" stroke-width="22" stroke-linecap="round"/>
+          <path d="M72 52 C48 64 38 82 32 98" fill="none" stroke="#00e5d5" stroke-width="15.5" stroke-linecap="round"/>
+          <rect x="24" y="85" width="18" height="10" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.4" transform="rotate(24 33 90)"/>
+          <circle cx="29" cy="102" r="10.5" fill="#f7ccb0" stroke="#241914" stroke-width="2.8"/>
         </g>
         <g class="sd-arm-right">
-          <path d="M142 36 C166 50 178 74 186 94" fill="none" stroke="#241914" stroke-width="22" stroke-linecap="round"/>
-          <path d="M142 36 C166 50 178 74 186 94" fill="none" stroke="#00d2c3" stroke-width="15.5" stroke-linecap="round"/>
-          <rect x="176" y="82" width="18" height="10" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.4" transform="rotate(-24 185 87)"/>
-          <circle cx="190" cy="99" r="10.5" fill="#f7ccb0" stroke="#241914" stroke-width="2.8"/>
+          <path d="M148 52 C172 64 182 82 188 98" fill="none" stroke="#241914" stroke-width="22" stroke-linecap="round"/>
+          <path d="M148 52 C172 64 182 82 188 98" fill="none" stroke="#00e5d5" stroke-width="15.5" stroke-linecap="round"/>
+          <rect x="178" y="85" width="18" height="10" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.4" transform="rotate(-24 187 90)"/>
+          <circle cx="191" cy="102" r="10.5" fill="#f7ccb0" stroke="#241914" stroke-width="2.8"/>
         </g>
       </svg>
     `;
   }
 
   if (dancerId === 'lucka') {
-    // LUCKA — Šílený Baletní Kankán (Hot-Pink & Gold Ballerina Tutu + Striped Leg Warmers!)
+    // LUCKA — Baletní Kankán alá Labutí jezero (Snowy-White Swan Costume, Feathered Wings, Swan-Neck Tutu & Ballet Slippers!)
     return `
       <svg viewBox="0 0 220 250" class="sd-body-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="swanFeatherGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="70%" stop-color="#eaf6ff"/>
+            <stop offset="100%" stop-color="#cce5f7"/>
+          </linearGradient>
+        </defs>
+        <!-- Ballet Legs & White Pointe Slippers -->
         <g class="sd-leg-left">
-          <path d="M92 138 L86 222" stroke="#241914" stroke-width="19" stroke-linecap="round"/>
-          <path d="M92 138 L86 222" stroke="#f7cdb2" stroke-width="13" stroke-linecap="round"/>
-          <rect x="76" y="176" width="22" height="36" rx="6" fill="#ff4d9a" stroke="#241914" stroke-width="2.8"/>
-          <line x1="77" y1="186" x2="97" y2="186" stroke="#fffdf7" stroke-width="4.5"/>
-          <line x1="77" y1="198" x2="97" y2="198" stroke="#ffe14d" stroke-width="4.5"/>
-          <ellipse cx="80" cy="228" rx="17" ry="8.5" fill="#ffe066" stroke="#241914" stroke-width="3"/>
+          <path d="M92 142 L86 222" stroke="#241914" stroke-width="19" stroke-linecap="round"/>
+          <path d="M92 142 L86 222" stroke="#fffdf7" stroke-width="13" stroke-linecap="round"/>
+          <!-- Fluffy white ankle feather cuff -->
+          <ellipse cx="87" cy="202" rx="14" ry="8" fill="#ffffff" stroke="#241914" stroke-width="2.4"/>
+          <ellipse cx="80" cy="228" rx="17" ry="8.5" fill="#fffdf7" stroke="#241914" stroke-width="3"/>
+          <path d="M72 226 L94 226" stroke="#ff7aa8" stroke-width="2.5"/>
         </g>
         <g class="sd-leg-right">
-          <path d="M128 138 L134 222" stroke="#241914" stroke-width="19" stroke-linecap="round"/>
-          <path d="M128 138 L134 222" stroke="#f7cdb2" stroke-width="13" stroke-linecap="round"/>
-          <rect x="122" y="176" width="22" height="36" rx="6" fill="#ff4d9a" stroke="#241914" stroke-width="2.8"/>
-          <line x1="123" y1="186" x2="143" y2="186" stroke="#fffdf7" stroke-width="4.5"/>
-          <line x1="123" y1="198" x2="143" y2="198" stroke="#ffe14d" stroke-width="4.5"/>
-          <ellipse cx="140" cy="228" rx="17" ry="8.5" fill="#ffe066" stroke="#241914" stroke-width="3"/>
+          <path d="M128 142 L134 222" stroke="#241914" stroke-width="19" stroke-linecap="round"/>
+          <path d="M128 142 L134 222" stroke="#fffdf7" stroke-width="13" stroke-linecap="round"/>
+          <!-- Fluffy white ankle feather cuff -->
+          <ellipse cx="133" cy="202" rx="14" ry="8" fill="#ffffff" stroke="#241914" stroke-width="2.4"/>
+          <ellipse cx="140" cy="228" rx="17" ry="8.5" fill="#fffdf7" stroke="#241914" stroke-width="3"/>
+          <path d="M126 226 L148 226" stroke="#ff7aa8" stroke-width="2.5"/>
         </g>
-        <!-- Sequined Corset Bodice + Giant Ruffled Can-Can Tutu Skirt -->
+
+        <!-- Snowy-White Swan Bodice + Fluffy Layered Feather Tutu + Classic Funny Swan-Neck Ring! -->
         <g class="sd-torso">
-          <path d="M80 30 L140 30 L132 114 L88 114 Z" fill="#e62e7e" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
-          <path d="M96 46 L124 64 M124 46 L96 64 M96 68 L124 86 M124 68 L96 86" stroke="#ffe14d" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M84 108 C54 112 36 134 46 154 C64 166 84 156 110 162 C136 156 156 166 174 154 C184 134 166 112 136 108 Z"
-            fill="#ff85bf" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
-          <path d="M86 108 C64 114 54 132 62 146 C78 154 94 146 110 150 C126 146 142 154 158 146 C166 132 156 114 134 108 Z"
-            fill="#ffd6ea" stroke="#241914" stroke-width="2.4" opacity="0.88"/>
-          <rect x="85" y="103" width="50" height="11" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.6"/>
+          <!-- Graceful curved white Swan Tail Feathers behind waist -->
+          <path d="M142 104 C174 88 188 102 178 124 C166 130 148 128 136 122 Z"
+            fill="url(#swanFeatherGrad)" stroke="#241914" stroke-width="3" stroke-linejoin="round"/>
+          <!-- White Pearlescent Swan Corset Bodice -->
+          <path d="M80 30 L140 30 L132 114 L88 114 Z" fill="url(#swanFeatherGrad)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
+          <!-- Golden & Cyan Swan Lake Breastplate Trim -->
+          <path d="M84 36 Q110 56 136 36" fill="none" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M94 56 L110 74 L126 56" fill="none" stroke="#7ce8ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="110" cy="52" r="5" fill="#ffe14d" stroke="#241914" stroke-width="2"/>
+
+          <!-- Layered White Feathered Swan Tutu -->
+          <path d="M84 106 C50 112 32 134 44 154 C62 168 84 156 110 164 C136 156 158 168 176 154 C188 134 170 112 136 106 Z"
+            fill="url(#swanFeatherGrad)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M86 108 C62 114 52 132 62 146 C78 154 94 146 110 150 C126 146 142 154 158 146 C168 132 158 114 134 108 Z"
+            fill="#ffffff" stroke="#7ce8ff" stroke-width="2.2" opacity="0.92"/>
+          <!-- Gold Swan Belt -->
+          <rect x="85" y="102" width="50" height="10" rx="4" fill="#ffe14d" stroke="#241914" stroke-width="2.6"/>
+
+          <!-- Hilarious Graceful Swan Neck & Beak rising proudly from the front-left of her Swan Costume! -->
+          <path d="M74 114 C56 112 48 86 58 64 C63 54 74 52 80 58 C84 62 82 69 75 70 C67 71 65 86 78 102 Z"
+            fill="#ffffff" stroke="#241914" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Cute Orange Swan Beak & Eye -->
+          <polygon points="79,57 93,61 81,66" fill="#ff8c1a" stroke="#241914" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="71" cy="60" r="2.3" fill="#241914"/>
         </g>
-        <!-- Graceful/Wild Arms (above torso) -->
+
+        <!-- Articulated Feathered Swan Wings (flapping clearly on L, P, D, N steps!) -->
         <g class="sd-arm-left">
-          <path d="M80 38 C56 48 40 72 32 94" fill="none" stroke="#241914" stroke-width="18.5" stroke-linecap="round"/>
-          <path d="M80 38 C56 48 40 72 32 94" fill="none" stroke="#f8d0b5" stroke-width="12.5" stroke-linecap="round"/>
-          <circle cx="77" cy="40" r="13" fill="#ff6fb0" stroke="#241914" stroke-width="2.8"/>
-          <circle cx="30" cy="98" r="10" fill="#f8d0b5" stroke="#241914" stroke-width="2.6"/>
+          <!-- Outer Swan Wing Feathers -->
+          <path d="M80 38 C52 34 26 52 18 82 C30 92 48 92 60 80 C68 70 76 58 80 48 Z"
+            fill="url(#swanFeatherGrad)" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M24 76 Q42 74 56 62 M30 62 Q48 60 66 50" fill="none" stroke="#a6d5f2" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="29" cy="90" r="9" fill="#f8d0b5" stroke="#241914" stroke-width="2.6"/>
         </g>
         <g class="sd-arm-right">
-          <path d="M140 38 C164 48 180 72 188 94" fill="none" stroke="#241914" stroke-width="18.5" stroke-linecap="round"/>
-          <path d="M140 38 C164 48 180 72 188 94" fill="none" stroke="#f8d0b5" stroke-width="12.5" stroke-linecap="round"/>
-          <circle cx="143" cy="40" r="13" fill="#ff6fb0" stroke="#241914" stroke-width="2.8"/>
-          <circle cx="190" cy="98" r="10" fill="#f8d0b5" stroke="#241914" stroke-width="2.6"/>
+          <!-- Outer Swan Wing Feathers -->
+          <path d="M140 38 C168 34 194 52 202 82 C190 92 172 92 160 80 C152 70 144 58 140 48 Z"
+            fill="url(#swanFeatherGrad)" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M196 76 Q178 74 164 62 M190 62 Q172 60 154 50" fill="none" stroke="#a6d5f2" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="191" cy="90" r="9" fill="#f8d0b5" stroke="#241914" stroke-width="2.6"/>
         </g>
       </svg>
     `;
@@ -908,7 +1000,7 @@ export function renderStage5Stardance(container, stageConfig) {
         </div>
 
         <!-- 2026 StarDance Jury Balcony Desk (Tatiana, Richard, Jana, Zdeněk) -->
-        <div id="sd-jury-desk" class="sd-jury-desk" aria-label="Porota StarDance 2026">
+        <div id="sd-jury-desk" class="sd-jury-desk" aria-label="Porota">
           <div class="sd-jury-row">
             ${JURY_MEMBERS.map(
               (j) => `
@@ -931,7 +1023,7 @@ export function renderStage5Stardance(container, stageConfig) {
             ).join('')}
           </div>
           <div class="sd-jury-rail">
-            <span class="sd-jury-rail-title">★ POROTA STARDANCE 2026 ★</span>
+            <span class="sd-jury-rail-title">★ POROTA ★</span>
             <span id="sd-total-score" class="sd-total-score" hidden></span>
           </div>
         </div>
@@ -1314,16 +1406,20 @@ export function renderStage5Stardance(container, stageConfig) {
         'marek',
       );
       terezaEl.classList.add('is-talking');
-      if (!(await wait(9500, runId))) return;
+      if (!(await wait(1100, runId))) return;
+      startStardanceMusic('theme');
+      if (!(await wait(11725, runId))) return;
       clearSpeech();
       setFocus('lineup');
+    } else {
+      startStardanceMusic('theme');
     }
   }
 
   /**
    * Full 5-dancer StarDance gala sequence from opening welcome through finale lineup.
    */
-  async function runFullShow(startAtIndex = 0) {
+  async function runFullShow(startAtIndex = 0, skipWelcome = false) {
     activeRunId += 1;
     const runId = activeRunId;
     clearPendingTimers();
@@ -1345,7 +1441,7 @@ export function renderStage5Stardance(container, stageConfig) {
     });
 
     // Opening gala welcome (only when starting from the very beginning)
-    if (startAtIndex === 0) {
+    if (startAtIndex === 0 && !skipWelcome) {
       currentShowIndex = -1;
       setFocus('center');
       playStardanceFanfare();
@@ -1357,14 +1453,14 @@ export function renderStage5Stardance(container, stageConfig) {
         '„Krásný dobrý večer! Vítejte u StarDance… když hvězdy tančí — a dnes se modlíme hlavně za to, aby parket zůstal vcelku.“',
         'marek',
       );
-      if (!(await wait(8500, runId))) return;
+      if (!(await wait(11475, runId))) return;
 
       showSpeech(
         'Tereza Kostková',
-        '„Pět statečných tanečníků, pět šílených tanců a naše skvělá porota 2026! Sledujte pozorně každý krok — jdeme na to!“',
+        '„Pět statečných tanečníků, pět šílených tanců a naše skvělá porota! Sledujte pozorně každý krok — jdeme na to!“',
         'tereza',
       );
-      if (!(await wait(8500, runId))) return;
+      if (!(await wait(11475, runId))) return;
       clearSpeech();
     }
 
@@ -1387,7 +1483,7 @@ export function renderStage5Stardance(container, stageConfig) {
       const hostLabel = d.hostId === 'marek' ? 'Marek Eben' : 'Tereza Kostková';
       showSpeech(hostLabel, d.hostIntro, d.hostId);
       showLowerThird(d, 'Přichází na parket…', -1, true);
-      if (!(await wait(9250, runId))) return;
+      if (!(await wait(12488, runId))) return;
       clearSpeech();
 
       // 2) Dancer enters joyfully onto center floor
@@ -1404,16 +1500,16 @@ export function renderStage5Stardance(container, stageConfig) {
       const finishedDance = await performDanceRoutine(i, runId);
       if (!finishedDance) return;
 
-      // 4) Dancer steps slightly aside to hear verdict while one 2026 juror delivers a funny comment
+      // 4) Dancer steps slightly aside to hear verdict while one juror delivers a funny comment
       el.dataset.pos = 'listen-jury';
       const jurorMeta = JURY_MEMBERS.find((j) => j.id === d.jurorId);
       const jurorEl = jurorEls[d.jurorId];
       showSpeech(jurorMeta.name, d.juryComment, 'jury');
       if (jurorEl) jurorEl.classList.add('is-talking');
-      if (!(await wait(9750, runId))) return;
+      if (!(await wait(13163, runId))) return;
 
-      // 5) All 4 StarDance 2026 jurors pop up their golden score paddles!
-      if (jurorEl) jurorEl.classList.remove('is-talking');
+      // 5) Hide speech bubble and let all 4 jurors pop up their golden score paddles!
+      clearSpeech();
       let sum = 0;
       for (let jIdx = 0; jIdx < JURY_MEMBERS.length; jIdx++) {
         const jm = JURY_MEMBERS[jIdx];
@@ -1498,7 +1594,7 @@ export function renderStage5Stardance(container, stageConfig) {
     if (currentMode === 'show') {
       const nextIdx = currentShowIndex + 1;
       if (nextIdx < dancers.length) {
-        runFullShow(nextIdx);
+        runFullShow(nextIdx, true);
       } else {
         activeRunId += 1;
         clearPendingTimers();
@@ -1515,6 +1611,7 @@ export function renderStage5Stardance(container, stageConfig) {
   startBtn.addEventListener('click', () => runFullShow(0));
 
   muteBtn.addEventListener('click', () => {
+    getAudioContext();
     setStardanceMuted(!isStardanceMuted());
     syncMuteUI();
   });
@@ -1547,13 +1644,25 @@ export function renderStage5Stardance(container, stageConfig) {
 
   replayAllBtn.addEventListener('click', () => runFullShow(0));
 
-  // Initial sync
+  // Play the classic StarDance theme immediately on the opening start screen (and resume on first gesture if browser paused audio)
+  function unlockIdleAudio(e) {
+    if (isDestroyed || currentMode !== 'idle') return;
+    if (e?.target?.closest?.('#sd-start-btn')) return;
+    getAudioContext();
+  }
+  document.addEventListener('pointerdown', unlockIdleAudio);
+  document.addEventListener('keydown', unlockIdleAudio);
+
+  // Initial sync & idle theme playback
   syncMuteUI();
   syncSlowUI();
+  startStardanceMusic('theme');
 
   return () => {
     isDestroyed = true;
     activeRunId += 1;
+    document.removeEventListener('pointerdown', unlockIdleAudio);
+    document.removeEventListener('keydown', unlockIdleAudio);
     clearPendingTimers();
     stopStardanceMusic();
   };

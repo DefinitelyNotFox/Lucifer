@@ -1447,6 +1447,71 @@ export function startStardanceMusic(style = 'disco', tempoScale = 1.0) {
 
   // Base step durations (eighth/sixteenth feel) per genre
   const configs = {
+    theme: {
+      stepMs: 122,
+      tick(c, bus, now, step) {
+        const i = step % 64;
+        const bar = Math.floor(i / 16);
+        const bStep = i % 16;
+
+        // Festive StarDance Ballroom Gala Percussion (kick + brushed snare + shaker)
+        if (bStep === 0 || bStep === 6 || bStep === 8 || bStep === 14) {
+          sdKick(c, bus, now, 146, 44, 0.16, 0.105);
+        }
+        if (bStep === 4 || bStep === 12) {
+          sdNoiseBurst(c, bus, now, 0.095, 1750, 0.052, 1.3, 'bandpass');
+        }
+        if (i % 2 === 0) {
+          sdNoiseBurst(c, bus, now, 0.036, 6600, 0.018, 1.0, 'highpass');
+        }
+
+        // Warm Walking Ballroom Upright Bass (C6 -> Am7 -> Dm7 -> G9)
+        const bassBars = [
+          [130.81, 0, 164.81, 0, 196.0, 0, 220.0, 0, 196.0, 0, 164.81, 0, 146.83, 0, 196.0, 0],
+          [110.0, 0, 130.81, 0, 164.81, 0, 196.0, 0, 164.81, 0, 146.83, 0, 130.81, 0, 164.81, 0],
+          [146.83, 0, 174.61, 0, 220.0, 0, 196.0, 0, 174.61, 0, 146.83, 0, 130.81, 0, 146.83, 0],
+          [98.0, 0, 123.47, 0, 146.83, 0, 174.61, 0, 196.0, 0, 174.61, 0, 146.83, 0, 123.47, 0],
+        ];
+        const bFreq = bassBars[bar][bStep];
+        if (bFreq > 0) sdTone(c, bus, now, bFreq, 0.2, 'sine', 0.062, 520);
+
+        // Big-Band Syncopated Brass Horn Chord Stabs (iconic Strictly / StarDance showbiz swing!)
+        if (bStep === 0 || bStep === 6 || bStep === 10) {
+          const hornChords = [
+            [261.63, 329.63, 392.0, 440.0], // C6
+            [220.0, 261.63, 329.63, 392.0], // Am7
+            [293.66, 349.23, 440.0, 523.25], // Dm7
+            [246.94, 349.23, 392.0, 440.0], // G9
+          ];
+          const dur = bStep === 10 ? 0.28 : 0.14;
+          hornChords[bar].forEach((f) => sdTone(c, bus, now, f, dur, 'sawtooth', 0.013, 1550));
+        }
+
+        // Recognizable Showtime Big-Band Brass Lead Melody + Sparkling Glockenspiel Strings
+        const brassLead = [
+          // Bar 1: da-da-da DAAA! da-da-DAAA!
+          523.25, 0, 587.33, 659.25, 0, 0, 783.99, 0, 0, 0, 880.0, 0, 783.99, 0, 659.25, 0,
+          // Bar 2: glamorous answer phrase
+          659.25, 0, 783.99, 880.0, 0, 0, 1046.5, 0, 0, 0, 880.0, 0, 783.99, 0, 659.25, 0,
+          // Bar 3: lyrical ballroom sweep
+          587.33, 0, 659.25, 698.46, 0, 0, 880.0, 0, 783.99, 0, 698.46, 0, 659.25, 0, 587.33, 0,
+          // Bar 4: triumphant showtime turnaround!
+          783.99, 0, 0, 880.0, 783.99, 0, 659.25, 0, 587.33, 0, 659.25, 0, 783.99, 0, 987.77, 0,
+        ];
+        const mFreq = brassLead[i];
+        if (mFreq > 0) {
+          const isLong = (bStep === 6 || bStep === 10 || (bar === 3 && bStep === 0));
+          sdTone(c, bus, now, mFreq, isLong ? 0.34 : 0.15, 'triangle', 0.044, 2900);
+          sdTone(c, bus, now, mFreq * 0.5, isLong ? 0.32 : 0.14, 'sawtooth', 0.017, 1700);
+        }
+
+        // Sparkling ballroom glockenspiel arpeggio shimmer on bar transitions
+        if (bStep === 0 || bStep === 12) {
+          const glock = bar % 2 === 0 ? 1567.98 : 1318.51;
+          sdTone(c, bus, now, glock, 0.28, 'sine', 0.018, 4400);
+        }
+      },
+    },
     disco: {
       stepMs: 125,
       tick(c, bus, now, step) {
