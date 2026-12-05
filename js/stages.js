@@ -2,6 +2,7 @@ import { renderStage1Panda } from './stage1-panda.js';
 import { renderStage2Goulash } from './stage2-goulash.js';
 import { renderStage3Ifet } from './stage3-ifet.js';
 import { renderStage4Classroom } from './stage4-classroom.js';
+import { renderStage5Stardance } from './stage5-stardance.js';
 
 /**
  * Central registry of all Treasure Hunt subpages.
@@ -50,6 +51,18 @@ export const STAGES = [
     muletPhoto: 'assets/mulet.jpg',
     photopeaPhoto: 'assets/photopea.jpg',
     render: renderStage4Classroom,
+  },
+  {
+    slug: 'stardance',
+    title: 'StarDance — …když hvězdy tančí',
+    shortLabel: '5. StarDance — …když hvězdy tančí',
+    status: 'Aktivní',
+    martaPhoto: 'assets/marta-head.png',
+    luckaPhoto: 'assets/lucka-head.png',
+    frantaPhoto: 'assets/franta-head.png',
+    honzaPhoto: 'assets/honza-head.png',
+    martinPhoto: 'assets/martin-head.png',
+    render: renderStage5Stardance,
   },
 ];
 

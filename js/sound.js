@@ -1211,3 +1211,387 @@ export function startGoulashMusic() {
   playTick();
   goulashMusicTimer = setInterval(playTick, 240);
 }
+
+/* ==========================================================================
+   Stage 5: StarDance 2026 — Gala SFX & 5 Distinct Dance Music Tracks
+   ========================================================================== */
+
+let sdMuted = false;
+let sdMusicTimer = null;
+let sdMusicStep = 0;
+let sdMusicBus = null;
+
+export function setStardanceMuted(muted) {
+  sdMuted = Boolean(muted);
+  if (sdMusicBus && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      sdMusicBus.gain.cancelScheduledValues(now);
+      sdMusicBus.gain.setTargetAtTime(sdMuted ? 0.0001 : 1.0, now, 0.03);
+    } catch {
+      // Ignore audio ramp errors
+    }
+  }
+}
+
+export function isStardanceMuted() {
+  return sdMuted;
+}
+
+export function stopStardanceMusic() {
+  if (sdMusicTimer) {
+    clearInterval(sdMusicTimer);
+    sdMusicTimer = null;
+  }
+  if (sdMusicBus && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      const oldBus = sdMusicBus;
+      sdMusicBus = null;
+      oldBus.gain.cancelScheduledValues(now);
+      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+      oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      setTimeout(() => {
+        try { oldBus.disconnect(); } catch {}
+      }, 180);
+    } catch {
+      sdMusicBus = null;
+    }
+  } else {
+    sdMusicBus = null;
+  }
+}
+
+function sdNoiseBurst(ctx, dest, now, dur, hpFreq, peakGain, bpQ = 1.0, filterType = 'highpass') {
+  const len = Math.max(16, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const flt = ctx.createBiquadFilter();
+  flt.type = filterType;
+  flt.frequency.setValueAtTime(hpFreq, now);
+  if (filterType === 'bandpass') flt.Q.setValueAtTime(bpQ, now);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(peakGain, now);
+  g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+  src.connect(flt).connect(g).connect(dest);
+  src.start(now);
+}
+
+function sdKick(ctx, dest, now, startFreq = 148, endFreq = 46, dur = 0.16, peak = 0.13) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur * 0.78);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(peak, now + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+  osc.connect(g).connect(dest);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function sdTone(ctx, dest, now, freq, dur, type = 'triangle', peak = 0.04, lpFreq = 2200) {
+  const osc = ctx.createOscillator();
+  const flt = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  flt.type = 'lowpass';
+  flt.frequency.setValueAtTime(lpFreq, now);
+  g.gain.setValueAtTime(0.0006, now);
+  g.gain.linearRampToValueAtTime(peak, now + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+  osc.connect(flt).connect(g).connect(dest);
+  osc.start(now);
+  osc.stop(now + dur + 0.025);
+}
+
+export function playStardanceFanfare() {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Glamorous StarDance ballroom brass flourish (C - E - G - B - C6!)
+  const notes = [
+    { f: 392.0, t: 0.0, d: 0.18 },
+    { f: 523.25, t: 0.13, d: 0.18 },
+    { f: 659.25, t: 0.26, d: 0.2 },
+    { f: 783.99, t: 0.4, d: 0.26 },
+    { f: 1046.5, t: 0.56, d: 0.72 },
+    { f: 783.99, t: 0.56, d: 0.72 },
+    { f: 659.25, t: 0.56, d: 0.72 },
+    { f: 523.25, t: 0.56, d: 0.72 },
+  ];
+  notes.forEach((n, idx) => {
+    const type = idx < 4 ? 'sawtooth' : 'triangle';
+    const peak = idx < 4 ? 0.048 : 0.055;
+    sdTone(ctx, ctx.destination, now + n.t, n.f, n.d, type, peak, 1950);
+  });
+}
+
+export function playStardanceApplause(durationSec = 1.6) {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Warm layered audience clapping texture (filtered noise swells + random handclap bursts)
+  const len = Math.floor(ctx.sampleRate * durationSec);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const p = i / len;
+    const env = Math.sin(Math.min(1, p / 0.18) * (Math.PI / 2)) * Math.pow(1 - Math.max(0, (p - 0.55) / 0.45), 1.4);
+    const flutter = 0.65 + 0.35 * Math.sin(i * 0.0085) * Math.sin(i * 0.019);
+    ch[i] = (Math.random() * 2 - 1) * env * flutter;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1450, now);
+  bp.Q.setValueAtTime(0.85, now);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.085, now);
+  src.connect(bp).connect(g).connect(ctx.destination);
+  src.start(now);
+
+  // Subtle cheerful celebratory sparkle on top
+  [587.33, 739.99, 880.0].forEach((f, i) => {
+    sdTone(ctx, ctx.destination, now + 0.06 + i * 0.07, f, 0.34, 'sine', 0.028, 3000);
+  });
+}
+
+export function playStardanceStepCue(dir) {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Crisp musical beat accent matching body motion energy without spoiling letters
+  if (dir === 'N') {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(860, now + 0.14);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.075, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (dir === 'D') {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(105, now + 0.15);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.09, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else {
+    // Crisp side dance step snap/woodblock
+    const freq = dir === 'P' ? 540 : 470;
+    sdTone(ctx, ctx.destination, now, freq, 0.09, 'triangle', 0.065, 2400);
+  }
+}
+
+export function playStardanceInterludeWhoosh() {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Playful twirl sparkle arpeggio
+  [523.25, 659.25, 783.99, 1046.5, 783.99].forEach((f, idx) => {
+    sdTone(ctx, ctx.destination, now + idx * 0.065, f, 0.22, 'sine', 0.042, 3400);
+  });
+}
+
+export function playStardancePaddleDing(idx = 0) {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const scale = [659.25, 783.99, 880.0, 1046.5];
+  const f = scale[idx % scale.length];
+  sdTone(ctx, ctx.destination, now, f, 0.34, 'sine', 0.068, 4200);
+  sdTone(ctx, ctx.destination, now + 0.015, f * 1.5, 0.24, 'triangle', 0.025, 4200);
+}
+
+export function startStardanceMusic(style = 'disco', tempoScale = 1.0) {
+  stopStardanceMusic();
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  const ensureBus = (c) => {
+    if (!sdMusicBus) {
+      sdMusicBus = c.createGain();
+      const now = c.currentTime;
+      sdMusicBus.gain.setValueAtTime(0.0001, now);
+      sdMusicBus.gain.linearRampToValueAtTime(sdMuted ? 0.0001 : 1.0, now + 0.25);
+      sdMusicBus.connect(c.destination);
+    }
+    return sdMusicBus;
+  };
+
+  sdMusicStep = 0;
+
+  // Base step durations (eighth/sixteenth feel) per genre
+  const configs = {
+    disco: {
+      stepMs: 125,
+      tick(c, bus, now, step) {
+        const i = step % 32;
+        // 4-on-the-floor disco kick
+        if (i % 4 === 0) sdKick(c, bus, now, 155, 48, 0.16, 0.12);
+        // Snappy disco clap on 2 & 4
+        if (i % 8 === 4) sdNoiseBurst(c, bus, now, 0.09, 1500, 0.065, 1.4, 'bandpass');
+        // Crisp offbeat open hi-hat
+        if (i % 4 === 2) sdNoiseBurst(c, bus, now, 0.06, 6200, 0.032, 1.0, 'highpass');
+        // Funky octave disco bass (Am - F - G - E)
+        const bassRoots = [110, 110, 87.31, 87.31, 98, 98, 82.41, 82.41];
+        const root = bassRoots[Math.floor(i / 4)];
+        const bassFreq = (i % 2 === 0) ? root : root * 2;
+        sdTone(c, bus, now, bassFreq, 0.11, 'sawtooth', 0.038, 620);
+        // Sparkling disco synth-string melody
+        const lead = [
+          440, 0, 523.25, 0, 659.25, 0, 587.33, 523.25,
+          349.23, 0, 440, 0, 523.25, 0, 440, 0,
+          392, 0, 493.88, 0, 587.33, 0, 523.25, 493.88,
+          659.25, 0, 587.33, 523.25, 493.88, 0, 0, 0,
+        ];
+        if (lead[i] > 0) sdTone(c, bus, now, lead[i], 0.18, 'triangle', 0.036, 2600);
+      },
+    },
+    cancan: {
+      stepMs: 118,
+      tick(c, bus, now, step) {
+        const i = step % 32;
+        // Classic fast Can-Can oom-pah gallop!
+        const bassSeq = [130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0, 146.83, 0, 196.0, 0, 130.81, 0, 196.0, 0];
+        const b = bassSeq[i % 16];
+        if (b > 0) sdTone(c, bus, now, b, 0.12, 'triangle', 0.055, 580);
+        if (i % 2 === 1) {
+          // Offbeat brassy chord chop + tambourine
+          [261.63, 329.63, 392.0].forEach((f) => sdTone(c, bus, now, f, 0.075, 'sawtooth', 0.015, 1350));
+          sdNoiseBurst(c, bus, now, 0.04, 5200, 0.02, 1.0, 'highpass');
+        }
+        // Joyful Can-Can bouncing piccolo melody
+        const mel = [
+          523.25, 0, 523.25, 0, 587.33, 659.25, 587.33, 523.25,
+          659.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 523.25,
+          587.33, 659.25, 698.46, 783.99, 880.0, 783.99, 698.46, 659.25,
+          587.33, 523.25, 493.88, 587.33, 523.25, 0, 783.99, 0,
+        ];
+        if (mel[i] > 0) sdTone(c, bus, now, mel[i], 0.13, 'sine', 0.044, 3400);
+      },
+    },
+    country: {
+      stepMs: 132,
+      tick(c, bus, now, step) {
+        const i = step % 32;
+        // Walking country root-fifth acoustic bass (G - C - D - G)
+        const bass = [
+          98, 0, 146.83, 0, 98, 0, 146.83, 0,
+          130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+          146.83, 0, 110.0, 0, 146.83, 0, 110.0, 0,
+          98, 0, 146.83, 0, 98, 0, 146.83, 0,
+        ];
+        if (bass[i] > 0) sdTone(c, bus, now, bass[i], 0.16, 'sine', 0.068, 450);
+        // Crisp country washboard/slap on offbeats
+        if (i % 4 === 2) sdNoiseBurst(c, bus, now, 0.065, 2200, 0.042, 1.5, 'bandpass');
+        // Twangy banjo hoedown plucks!
+        const banjo = [
+          392, 493.88, 587.33, 493.88, 659.25, 587.33, 493.88, 392,
+          523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 493.88, 392,
+          587.33, 739.99, 880.0, 739.99, 659.25, 587.33, 493.88, 440,
+          392, 493.88, 587.33, 783.99, 587.33, 493.88, 392, 0,
+        ];
+        if (banjo[i] > 0) sdTone(c, bus, now, banjo[i], 0.1, 'sawtooth', 0.028, 1750);
+      },
+    },
+    hiphop: {
+      stepMs: 152,
+      tick(c, bus, now, step) {
+        const i = step % 16;
+        // 90s Boom-Bap Hip-Hop drum pattern
+        if (i === 0 || i === 7 || i === 10) sdKick(c, bus, now, 138, 38, 0.22, 0.16);
+        if (i === 4 || i === 12) {
+          sdNoiseBurst(c, bus, now, 0.13, 1400, 0.088, 1.1, 'bandpass');
+          sdTone(c, bus, now, 195, 0.07, 'triangle', 0.05, 800);
+        }
+        if (i % 2 === 0) sdNoiseBurst(c, bus, now, 0.04, 7000, 0.022, 1.0, 'highpass');
+        // Deep funky boom-bap bass riff (Em pentatonic)
+        const bass = [82.41, 0, 0, 82.41, 0, 0, 98.0, 0, 110.0, 0, 98.0, 0, 73.42, 0, 82.41, 0];
+        if (bass[i] > 0) sdTone(c, bus, now, bass[i], 0.22, 'sawtooth', 0.058, 380);
+        // Old-school brass/synth stab & playful vinyl scratch chirp
+        if (i === 0 || i === 10) {
+          [329.63, 392.0, 493.88].forEach((f) => sdTone(c, bus, now, f, 0.16, 'sawtooth', 0.018, 1400));
+        }
+        if (i === 14) {
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+          g.gain.setValueAtTime(0.028, now);
+          g.gain.exponentialRampToValueAtTime(0.0006, now + 0.13);
+          osc.connect(g).connect(bus);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+      },
+    },
+    hulatechno: {
+      stepMs: 122,
+      tick(c, bus, now, step) {
+        const i = step % 32;
+        // Pounding Euro-techno kick + bouncy offbeat synth bass!
+        if (i % 4 === 0) sdKick(c, bus, now, 165, 44, 0.15, 0.14);
+        if (i % 4 === 2) {
+          const bRoot = i < 16 ? 130.81 : 110.0;
+          sdTone(c, bus, now, bRoot, 0.11, 'sawtooth', 0.05, 680);
+          sdNoiseBurst(c, bus, now, 0.045, 7200, 0.025, 1.0, 'highpass');
+        }
+        if (i % 8 === 4) sdNoiseBurst(c, bus, now, 0.08, 1800, 0.055, 1.4, 'bandpass');
+        // Tropical Hawaiian steel-drum / marimba island melody over techno beat!
+        const island = [
+          523.25, 659.25, 783.99, 0, 880.0, 783.99, 659.25, 0,
+          587.33, 659.25, 783.99, 0, 1046.5, 0, 880.0, 783.99,
+          659.25, 783.99, 880.0, 0, 1046.5, 880.0, 783.99, 0,
+          659.25, 587.33, 523.25, 587.33, 659.25, 0, 523.25, 0,
+        ];
+        if (island[i] > 0) {
+          sdTone(c, bus, now, island[i], 0.14, 'sine', 0.046, 3600);
+          sdTone(c, bus, now, island[i] * 2, 0.06, 'triangle', 0.015, 4200);
+        }
+      },
+    },
+  };
+
+  const cfg = configs[style] || configs.disco;
+  const intervalMs = Math.max(95, Math.round(cfg.stepMs * Math.max(0.85, Math.min(1.45, tempoScale))));
+
+  const playTick = () => {
+    const c = getCtx();
+    if (!c || c.state !== 'running') return;
+    const bus = ensureBus(c);
+    const now = c.currentTime;
+    cfg.tick(c, bus, now, sdMusicStep);
+    sdMusicStep += 1;
+  };
+
+  playTick();
+  sdMusicTimer = setInterval(playTick, intervalMs);
+}
+

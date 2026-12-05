@@ -7852,4 +7852,1762 @@ body {
   }
 }
 
+/* ==========================================================================
+   STAGE 5: StarDance 2026 — …když hvězdy tančí
+   ========================================================================== */
+
+.sd-page {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 18%, #2a1d31 0%, #121626 56%, #090b14 100%);
+  padding: 10px;
+  overflow: hidden;
+}
+
+.sd-stage {
+  position: relative;
+  container-type: inline-size;
+  container-name: sd-stage;
+  width: min(1140px, 100%, calc((100dvh - 20px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 1.8cqw, 22px);
+  border: clamp(2.5px, 0.34cqw, 4px) solid #d9a43b;
+  box-shadow:
+    0 0 0 2px #241914,
+    0 24px 64px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  background: #0b1124;
+  user-select: none;
+}
+
+.sd-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* --- Disco Ball & Sweeping Ballroom Beams --- */
+.sd-disco-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sd-disco-rod {
+  width: 0.32cqw;
+  height: 1.9cqw;
+  background: linear-gradient(90deg, #9a7022, #fff1aa, #9a7022);
+}
+
+.sd-disco-ball {
+  position: relative;
+  width: 4.5cqw;
+  height: 4.5cqw;
+  border-radius: 50%;
+  border: 2px solid #241914;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.32) 0 14%,
+      rgba(155, 175, 210, 0.25) 14% 28%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 245, 200, 0.45) 0 16%,
+      rgba(95, 118, 165, 0.4) 16% 32%
+    ),
+    radial-gradient(circle at 35% 32%, #ffffff 0%, #d4deef 45%, #65769c 100%);
+  box-shadow: 0 0 22px rgba(255, 232, 148, 0.68);
+  overflow: hidden;
+}
+
+.sd-disco-glint {
+  position: absolute;
+  width: 1cqw;
+  height: 1cqw;
+  border-radius: 50%;
+  background: #fffdf0;
+  box-shadow: 0 0 8px #fff5b8;
+  animation: sdDiscoSparkle 2.2s ease-in-out infinite;
+}
+.sd-disco-glint.g1 { top: 22%; left: 26%; animation-delay: 0s; }
+.sd-disco-glint.g2 { top: 52%; left: 64%; animation-delay: 0.7s; }
+.sd-disco-glint.g3 { top: 34%; left: 72%; animation-delay: 1.3s; }
+
+.sd-disco-wrap.is-party .sd-disco-ball {
+  animation: sdDiscoSpin 1.8s linear infinite;
+}
+
+@keyframes sdDiscoSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes sdDiscoSpin {
+  0% { filter: hue-rotate(0deg) brightness(1.08); }
+  50% { filter: hue-rotate(18deg) brightness(1.2); }
+  100% { filter: hue-rotate(0deg) brightness(1.08); }
+}
+
+.sd-light-beams {
+  position: absolute;
+  top: 4.5cqw;
+  left: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0.35;
+  transition: opacity 0.45s ease;
+}
+
+.sd-disco-wrap.is-party .sd-light-beams {
+  opacity: 0.72;
+}
+
+.sd-beam {
+  position: absolute;
+  top: 0;
+  left: -4cqw;
+  width: 8cqw;
+  height: 46cqw;
+  transform-origin: top center;
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, rgba(255, 232, 150, 0.52) 0%, rgba(255, 232, 150, 0) 92%);
+}
+
+.sd-beam--1 { animation: sdBeamSweep1 4.8s ease-in-out infinite alternate; }
+.sd-beam--2 {
+  background: linear-gradient(180deg, rgba(255, 148, 198, 0.42) 0%, rgba(255, 148, 198, 0) 92%);
+  animation: sdBeamSweep2 5.4s ease-in-out infinite alternate;
+}
+.sd-beam--3 {
+  background: linear-gradient(180deg, rgba(105, 238, 228, 0.38) 0%, rgba(105, 238, 228, 0) 92%);
+  animation: sdBeamSweep3 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes sdBeamSweep1 {
+  0% { transform: rotate(-42deg); }
+  100% { transform: rotate(-10deg); }
+}
+@keyframes sdBeamSweep2 {
+  0% { transform: rotate(42deg); }
+  100% { transform: rotate(10deg); }
+}
+@keyframes sdBeamSweep3 {
+  0% { transform: rotate(-18deg); }
+  100% { transform: rotate(18deg); }
+}
+
+/* --- Dynamic Focus Spotlight & Floor Directional Glow --- */
+.sd-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(ellipse 36% 62% at 50% 72%, rgba(255, 236, 168, 0.24) 0%, rgba(10, 14, 30, 0) 72%);
+  transition: transform 0.65s ease, opacity 0.45s ease;
+}
+
+.sd-stage[data-focus='marek'] .sd-spotlight {
+  background: radial-gradient(ellipse 28% 58% at 14% 66%, rgba(255, 236, 168, 0.32) 0%, rgba(10, 14, 30, 0) 70%);
+}
+
+.sd-stage[data-focus='tereza'] .sd-spotlight {
+  background: radial-gradient(ellipse 28% 58% at 86% 66%, rgba(255, 236, 168, 0.32) 0%, rgba(10, 14, 30, 0) 70%);
+}
+
+.sd-stage[data-focus='jury'] .sd-spotlight {
+  background: radial-gradient(ellipse 46% 42% at 50% 42%, rgba(255, 232, 152, 0.32) 0%, rgba(10, 14, 30, 0) 72%);
+}
+
+.sd-stage[data-focus='lineup'] .sd-spotlight {
+  background: radial-gradient(ellipse 74% 58% at 50% 74%, rgba(255, 236, 168, 0.28) 0%, rgba(10, 14, 30, 0) 76%);
+}
+
+.sd-floor-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  width: 28cqw;
+  height: 8.5cqw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255, 234, 138, 0.62) 0%, rgba(255, 200, 68, 0.22) 48%, rgba(255, 200, 68, 0) 76%);
+  transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease;
+}
+
+.sd-floor-glow[data-dir='P'] {
+  opacity: 1;
+  transform: translateX(calc(-50% + 12.5cqw)) scale(1.08);
+}
+
+.sd-floor-glow[data-dir='L'] {
+  opacity: 1;
+  transform: translateX(calc(-50% - 12.5cqw)) scale(1.08);
+}
+
+.sd-floor-glow[data-dir='D'] {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.38, 1.25);
+  background: radial-gradient(ellipse at center, rgba(255, 198, 92, 0.72) 0%, rgba(255, 128, 64, 0.26) 52%, rgba(255, 128, 64, 0) 78%);
+}
+
+.sd-floor-glow[data-dir='N'] {
+  opacity: 0.92;
+  transform: translateX(-50%) scale(0.74, 0.68);
+  background: radial-gradient(ellipse at center, rgba(255, 250, 196, 0.85) 0%, rgba(255, 224, 102, 0.24) 55%, rgba(255, 224, 102, 0) 80%);
+}
+
+/* --- Confetti Burst Layer --- */
+.sd-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sd-confetti-piece {
+  position: absolute;
+  top: -4%;
+  width: 0.9cqw;
+  height: 1.45cqw;
+  border-radius: 2px;
+  border: 1px solid rgba(36, 25, 20, 0.38);
+  animation: sdConfettiFall 2.2s cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+}
+
+@keyframes sdConfettiFall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sd-drift, 20px), 66cqw, 0) rotate(var(--sd-rot, 360deg));
+  }
+}
+
+/* --- Top TV Broadcast Bar --- */
+.sd-topbar {
+  position: absolute;
+  top: 1.8%;
+  left: 2.2%;
+  right: 2.2%;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  pointer-events: none;
+}
+
+.sd-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 0.55cqw 1.3cqw;
+  border-radius: 999px;
+  background: rgba(12, 16, 32, 0.84);
+  border: 1.8px solid rgba(247, 220, 132, 0.78);
+  color: #fff5cc;
+  font-family: var(--font-royal-display);
+  font-size: clamp(0.68rem, 1.35cqw, 0.96rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.sd-live-dot {
+  width: 0.75cqw;
+  height: 0.75cqw;
+  min-width: 7px;
+  min-height: 7px;
+  border-radius: 50%;
+  background: #ff3b47;
+  box-shadow: 0 0 8px #ff3b47;
+  animation: sdLiveBlink 1.35s ease-in-out infinite;
+}
+
+@keyframes sdLiveBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.sd-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65cqw;
+  pointer-events: auto;
+}
+
+.sd-ctrl-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45cqw;
+  padding: 0.52cqw 1.1cqw;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(247, 220, 132, 0.65);
+  background: rgba(14, 19, 38, 0.86);
+  color: #fff7dc;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.25cqw, 0.92rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.sd-ctrl-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(34, 42, 74, 0.94);
+  border-color: #ffe896;
+}
+
+.sd-ctrl-btn.is-active {
+  background: linear-gradient(180deg, #ffe37d 0%, #e6a92e 100%);
+  color: #241914;
+  border-color: #241914;
+}
+
+.sd-ctrl-btn--accent {
+  background: linear-gradient(180deg, #a81c34 0%, #7d1124 100%);
+  border-color: #f7dc84;
+  color: #fff7dc;
+}
+
+.sd-ctrl-btn--accent:hover {
+  background: linear-gradient(180deg, #c62440 0%, #92162b 100%);
+}
+
+/* --- Speech Bubble (Hosts & 2026 Jury) --- */
+.sd-bubble {
+  position: absolute;
+  top: 8.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  width: min(610px, 60%);
+  padding: 0.78cqw 1.45cqw 0.88cqw;
+  background: #fffdf7;
+  color: var(--ink);
+  border: clamp(2px, 0.28cqw, 3.2px) solid var(--ink);
+  border-radius: clamp(12px, 1.7cqw, 20px);
+  box-shadow: 0 0.5cqw 0 rgba(16, 12, 10, 0.45), 0 12px 26px rgba(0, 0, 0, 0.38);
+  text-align: center;
+  pointer-events: none;
+}
+
+.sd-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -0.9cqw;
+  left: 50%;
+  width: 1.6cqw;
+  height: 1.45cqw;
+  background: inherit;
+  border-right: clamp(2px, 0.28cqw, 3.2px) solid var(--ink);
+  border-bottom: clamp(2px, 0.28cqw, 3.2px) solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.sd-bubble--marek {
+  left: 37%;
+  background: #fffdf6;
+}
+.sd-bubble--marek::after {
+  left: 16%;
+}
+
+.sd-bubble--tereza {
+  left: 63%;
+  background: #fff7f9;
+}
+.sd-bubble--tereza::after {
+  left: 84%;
+}
+
+.sd-bubble--jury {
+  top: 8.6%;
+  left: 50%;
+  background: #fffbeb;
+  border-color: #9e6b17;
+}
+.sd-bubble--jury::after {
+  left: 50%;
+  border-right-color: #9e6b17;
+  border-bottom-color: #9e6b17;
+}
+
+.sd-bubble.is-pop {
+  animation: sdBubblePop 0.28s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+}
+
+@keyframes sdBubblePop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.82) translateY(8px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+.sd-bubble-speaker {
+  display: inline-block;
+  margin-bottom: 0.3cqw;
+  padding: 0.14cqw 0.85cqw;
+  border-radius: 999px;
+  background: #1b2442;
+  color: #ffe896;
+  font-family: var(--font-display);
+  font-size: clamp(0.66rem, 1.12cqw, 0.84rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.sd-bubble--tereza .sd-bubble-speaker {
+  background: #a81c34;
+  color: #fff6d1;
+}
+
+.sd-bubble--jury .sd-bubble-speaker {
+  background: linear-gradient(180deg, #e5b143 0%, #b8821d 100%);
+  color: #241914;
+}
+
+.sd-bubble-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.76rem, 1.48cqw, 1.08rem);
+  font-weight: 700;
+  line-height: 1.26;
+  color: var(--ink);
+}
+
+/* --- 2026 Jury Balcony Desk (Tatiana, Richard, Jana, Zdeněk) --- */
+.sd-jury-desk {
+  position: absolute;
+  left: 50%;
+  bottom: 40.5%;
+  transform: translateX(-50%);
+  width: 47cqw;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.sd-jury-row {
+  width: 92%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 0.6cqw;
+  margin-bottom: -0.2cqw;
+}
+
+.sd-juror {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.sd-juror-svg {
+  width: 9.2cqw;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.sd-juror .sd-juror-mouth-talk {
+  opacity: 0;
+}
+
+.sd-juror.is-talking {
+  transform: scale(1.1) translateY(-0.5cqw);
+  filter: drop-shadow(0 0 12px rgba(255, 224, 118, 0.85));
+  z-index: 4;
+}
+
+.sd-juror.is-talking .sd-juror-mouth-idle {
+  opacity: 0;
+}
+
+.sd-juror.is-talking .sd-juror-mouth-talk {
+  opacity: 1;
+  transform-origin: 60px 65px;
+  animation: sdMouthTalk 0.2s ease-in-out infinite alternate;
+}
+
+.sd-jury-desk.is-grooving .sd-juror {
+  animation: sdJuryGroove 0.56s ease-in-out infinite alternate;
+}
+.sd-jury-desk.is-grooving .sd-juror:nth-child(2n) {
+  animation-delay: 0.28s;
+}
+
+@keyframes sdJuryGroove {
+  0% { transform: translateY(0) rotate(-2deg); }
+  100% { transform: translateY(-0.45cqw) rotate(2deg); }
+}
+
+.sd-juror-tag {
+  position: absolute;
+  bottom: 0.55cqw;
+  padding: 0.12cqw 0.52cqw;
+  border-radius: 999px;
+  background: rgba(15, 20, 38, 0.94);
+  border: 1.2px solid rgba(247, 220, 132, 0.78);
+  color: #ffeeb3;
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 0.8cqw, 0.64rem);
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 9;
+}
+
+/* Iconic Golden StarDance Score Paddle popping up above each juror! */
+.sd-paddle {
+  position: absolute;
+  top: -4.2cqw;
+  left: 50%;
+  transform: translateX(-50%) translateY(4.5cqw) scale(0.25) rotate(-18deg);
+  opacity: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.36s cubic-bezier(0.2, 1.48, 0.34, 1), opacity 0.22s ease;
+}
+
+.sd-juror.has-paddle .sd-paddle {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+}
+
+.sd-paddle-disc {
+  width: 4.1cqw;
+  height: 4.1cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7bf 0%, #f5c23d 55%, #b87c14 100%);
+  border: clamp(2px, 0.26cqw, 3px) solid #241914;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 250, 215, 0.72);
+  display: grid;
+  place-items: center;
+}
+
+.sd-paddle-num {
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 1.95cqw, 1.48rem);
+  font-weight: 800;
+  color: #241914;
+  line-height: 1;
+}
+
+.sd-paddle-stick {
+  width: 0.55cqw;
+  height: 1.5cqw;
+  background: #d9a43b;
+  border: 1.5px solid #241914;
+  border-top: 0;
+  margin-top: -1px;
+}
+
+.sd-jury-rail {
+  width: 100%;
+  padding: 0.52cqw 1.3cqw;
+  border-radius: 0.9cqw 0.9cqw 0.4cqw 0.4cqw;
+  background: linear-gradient(180deg, #273257 0%, #141b33 55%, #0c1020 100%);
+  border: clamp(2px, 0.25cqw, 3px) solid #e5b143;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 240, 175, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw;
+  position: relative;
+  z-index: 6;
+}
+
+.sd-jury-rail-title {
+  font-family: var(--font-royal-display);
+  font-size: clamp(0.55rem, 0.96cqw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f7dc84;
+}
+
+.sd-total-score {
+  padding: 0.12cqw 0.75cqw;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe37d 0%, #e5a92a 100%);
+  color: #241914;
+  font-family: var(--font-display);
+  font-size: clamp(0.62rem, 1.12cqw, 0.84rem);
+  font-weight: 800;
+  animation: sdScorePop 0.34s cubic-bezier(0.2, 1.45, 0.34, 1) both;
+}
+
+@keyframes sdScorePop {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* --- Hosts: Marek Eben (Left) & Tereza Kostková (Right) --- */
+.sd-host {
+  position: absolute;
+  bottom: 18%;
+  width: 11.4cqw;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: transform 0.32s ease, filter 0.32s ease;
+}
+
+.sd-host--marek { left: 4.5%; }
+.sd-host--tereza { right: 4.5%; }
+
+.sd-host-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+}
+
+.sd-host-tag {
+  margin-top: -0.4cqw;
+  padding: 0.16cqw 0.7cqw;
+  border-radius: 999px;
+  background: rgba(15, 20, 38, 0.9);
+  border: 1.5px solid #e5b143;
+  color: #fff2be;
+  font-family: var(--font-display);
+  font-size: clamp(0.58rem, 0.98cqw, 0.76rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sd-host .sd-host-mouth-talk { opacity: 0; }
+
+.sd-host.is-talking {
+  transform: scale(1.07) translateY(-0.6cqw);
+  filter: drop-shadow(0 0 14px rgba(255, 232, 148, 0.72));
+  z-index: 19;
+}
+
+.sd-host.is-talking .sd-host-mouth-idle { opacity: 0; }
+.sd-host.is-talking .sd-host-mouth-talk {
+  opacity: 1;
+  transform-origin: 75px 68px;
+  animation: sdMouthTalk 0.2s ease-in-out infinite alternate;
+}
+
+.sd-host.is-talking .sd-host-head {
+  transform-origin: 75px 82px;
+  animation: sdHostHeadBob 0.38s ease-in-out infinite alternate;
+}
+
+.sd-host.is-talking .sd-host-arm-mic {
+  transform-origin: 75px 104px;
+  animation: sdHostMicWave 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes sdMouthTalk {
+  0% { transform: scale(1, 0.35); }
+  100% { transform: scale(1.05, 1.15); }
+}
+
+@keyframes sdHostHeadBob {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3.5deg) translateY(-1.5px); }
+}
+
+@keyframes sdHostMicWave {
+  0% { transform: rotate(-4deg); }
+  100% { transform: rotate(7deg); }
+}
+
+/* ==========================================================================
+   The 5 Articulated Photo-Head Dancers on the Parquet Floor
+   ========================================================================== */
+
+.sd-floor-actors {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+}
+
+.sd-dancer {
+  position: absolute;
+  bottom: 13.5%;
+  left: 50%;
+  width: 18.2cqw;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition:
+    left 0.78s cubic-bezier(0.32, 0.08, 0.22, 1),
+    bottom 0.65s ease,
+    opacity 0.4s ease,
+    transform 0.55s ease;
+  z-index: 24;
+  pointer-events: none;
+}
+
+/* Stage Positions */
+.sd-dancer[data-pos='off-left'] {
+  left: -18%;
+  opacity: 0;
+}
+
+.sd-dancer[data-pos='off-right'] {
+  left: 118%;
+  opacity: 0;
+}
+
+.sd-dancer[data-pos='center'] {
+  left: 50%;
+  bottom: 13.5%;
+  opacity: 1;
+  z-index: 28;
+}
+
+/* Stepping politely aside during Jury comment & score paddles so all 4 jurors + total score are unobstructed! */
+.sd-dancer[data-pos='listen-jury'] {
+  left: 23.5%;
+  bottom: 13.5%;
+  transform: translateX(-50%) scale(0.92);
+  opacity: 1;
+  z-index: 26;
+}
+
+/* Grand Finale 5-Dancer Horizontal Lineup (Desktop) */
+.sd-dancer[data-pos='lineup-0'] { left: 22%; bottom: 16.5%; transform: translateX(-50%) scale(0.76); z-index: 24; opacity: 1; }
+.sd-dancer[data-pos='lineup-1'] { left: 36%; bottom: 18%; transform: translateX(-50%) scale(0.76); z-index: 23; opacity: 1; }
+.sd-dancer[data-pos='lineup-2'] { left: 50%; bottom: 15.8%; transform: translateX(-50%) scale(0.79); z-index: 25; opacity: 1; }
+.sd-dancer[data-pos='lineup-3'] { left: 64%; bottom: 18%; transform: translateX(-50%) scale(0.76); z-index: 23; opacity: 1; }
+.sd-dancer[data-pos='lineup-4'] { left: 78%; bottom: 16.5%; transform: translateX(-50%) scale(0.76); z-index: 24; opacity: 1; }
+
+.sd-dancer.is-selectable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.sd-dancer.is-selectable:hover,
+.sd-dancer.is-selectable:focus-visible {
+  outline: none;
+  z-index: 32;
+  filter: drop-shadow(0 0 18px rgba(255, 228, 122, 0.92));
+}
+
+.sd-dancer.is-selectable:hover .sd-dancer-figure,
+.sd-dancer.is-selectable:focus-visible .sd-dancer-figure {
+  transform: translateY(-1.2cqw) scale(1.07);
+}
+
+.sd-dancer-badge {
+  margin-top: 0.35cqw;
+  padding: 0.2cqw 0.85cqw;
+  border-radius: 999px;
+  background: rgba(14, 19, 36, 0.92);
+  border: 2px solid var(--sd-dancer-accent, #f7dc84);
+  color: #fffdf7;
+  font-family: var(--font-display);
+  font-size: clamp(0.68rem, 1.25cqw, 0.95rem);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.sd-dancer.is-selectable .sd-dancer-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sd-dancer-shadow {
+  width: 11.5cqw;
+  height: 2.2cqw;
+  margin-top: -1.1cqw;
+  border-radius: 50%;
+  background: rgba(14, 8, 5, 0.42);
+  transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease;
+  z-index: 1;
+}
+
+.sd-floor-thud {
+  position: absolute;
+  bottom: 1.4cqw;
+  left: 50%;
+  width: 15cqw;
+  height: 3.6cqw;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 228, 130, 0.85);
+  transform: translateX(-50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sd-jump-stars {
+  position: absolute;
+  top: -7.5cqw;
+  left: 50%;
+  transform: translateX(-50%) scale(0.4);
+  font-size: 2.2cqw;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 1.45, 0.35, 1);
+}
+
+/* Figure Wrapper (Head + Costume SVG together) */
+.sd-dancer-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: bottom center;
+  transition: transform 0.2s cubic-bezier(0.22, 1.38, 0.34, 1);
+  z-index: 3;
+}
+
+.sd-dancer-head-wrap {
+  position: relative;
+  z-index: 5;
+  transform-origin: bottom center;
+  transition: transform 0.2s cubic-bezier(0.22, 1.38, 0.34, 1);
+  filter: drop-shadow(0 3px 3px rgba(20, 12, 8, 0.38));
+}
+
+.sd-head-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Per-dancer calibrated head sizing so all 5 real photos look naturally proportioned */
+.sd-head-wrap--marta { width: 7.4cqw; margin-bottom: -2.4cqw; }
+.sd-head-wrap--lucka { width: 9.8cqw; margin-bottom: -2.1cqw; }
+.sd-head-wrap--franta { width: 7.9cqw; margin-bottom: -2.1cqw; }
+.sd-head-wrap--honza { width: 8.6cqw; margin-bottom: -2.2cqw; }
+.sd-head-wrap--martin { width: 7.9cqw; margin-bottom: -2.0cqw; }
+
+/* Cute SVG Costume Head Accessories */
+.sd-head-acc {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+.sd-head-acc--marta {
+  width: 96%;
+  top: -28%;
+  left: 2%;
+}
+.sd-head-acc--lucka {
+  width: 58%;
+  top: -16%;
+  left: 22%;
+}
+.sd-head-acc--franta {
+  width: 158%;
+  top: -36%;
+  left: -29%;
+}
+.sd-head-acc--martin {
+  width: 44%;
+  top: 22%;
+  right: -12%;
+}
+
+.sd-body-svg {
+  width: 17.8cqw;
+  height: 20.2cqw;
+  display: block;
+  overflow: visible;
+  z-index: 2;
+}
+
+/* Articulated Limb Pivot Origins */
+.sd-body-svg .sd-arm-left {
+  transform-origin: 78px 38px;
+  transition: transform 0.19s cubic-bezier(0.22, 1.38, 0.34, 1);
+}
+.sd-body-svg .sd-arm-right {
+  transform-origin: 142px 38px;
+  transition: transform 0.19s cubic-bezier(0.22, 1.38, 0.34, 1);
+}
+.sd-body-svg .sd-leg-left {
+  transform-origin: 96px 132px;
+  transition: transform 0.19s cubic-bezier(0.22, 1.38, 0.34, 1);
+}
+.sd-body-svg .sd-leg-right {
+  transform-origin: 124px 132px;
+  transition: transform 0.19s cubic-bezier(0.22, 1.38, 0.34, 1);
+}
+.sd-body-svg .sd-torso {
+  transform-origin: 110px 128px;
+  transition: transform 0.19s cubic-bezier(0.22, 1.38, 0.34, 1);
+}
+
+/* ==========================================================================
+   UNMISTAKABLE PUZZLE BODY CHOREOGRAPHY (P, L, D, N + Interlude!)
+   ========================================================================== */
+
+/* P — PRAVÁ STRANA (Big exaggerated lunge, slide & reach RIGHT!) */
+.sd-dancer.is-move-P .sd-dancer-figure {
+  transform: translateX(12.2cqw) translateY(-0.8cqw) rotate(14deg);
+}
+.sd-dancer.is-move-P .sd-dancer-head-wrap {
+  transform: rotate(11deg) translateX(7%);
+}
+.sd-dancer.is-move-P .sd-arm-right {
+  transform: rotate(-88deg) translateY(-4px);
+}
+.sd-dancer.is-move-P .sd-arm-left {
+  transform: rotate(-42deg) translateX(4px);
+}
+.sd-dancer.is-move-P .sd-leg-right {
+  transform: rotate(-28deg);
+}
+.sd-dancer.is-move-P .sd-leg-left {
+  transform: rotate(14deg);
+}
+.sd-dancer.is-move-P .sd-dancer-shadow {
+  transform: translateX(12.2cqw) scale(1.06, 0.95);
+}
+
+/* L — LEVÁ STRANA (Big exaggerated lunge, slide & reach LEFT!) */
+.sd-dancer.is-move-L .sd-dancer-figure {
+  transform: translateX(-12.2cqw) translateY(-0.8cqw) rotate(-14deg);
+}
+.sd-dancer.is-move-L .sd-dancer-head-wrap {
+  transform: rotate(-11deg) translateX(-7%);
+}
+.sd-dancer.is-move-L .sd-arm-left {
+  transform: rotate(88deg) translateY(-4px);
+}
+.sd-dancer.is-move-L .sd-arm-right {
+  transform: rotate(42deg) translateX(-4px);
+}
+.sd-dancer.is-move-L .sd-leg-left {
+  transform: rotate(28deg);
+}
+.sd-dancer.is-move-L .sd-leg-right {
+  transform: rotate(-14deg);
+}
+.sd-dancer.is-move-L .sd-dancer-shadow {
+  transform: translateX(-12.2cqw) scale(1.06, 0.95);
+}
+
+/* D — DOLŮ (Deep unmistakable squat down toward the floor!) */
+.sd-dancer.is-move-D .sd-dancer-figure {
+  transform: translateY(2.2cqw) scale(1.16, 0.65);
+}
+.sd-dancer.is-move-D .sd-dancer-head-wrap {
+  transform: translateY(22%) scale(0.95, 1.18) rotate(-3deg);
+}
+.sd-dancer.is-move-D .sd-arm-left {
+  transform: rotate(-28deg) translateY(16px);
+}
+.sd-dancer.is-move-D .sd-arm-right {
+  transform: rotate(28deg) translateY(16px);
+}
+.sd-dancer.is-move-D .sd-leg-left {
+  transform: rotate(34deg);
+}
+.sd-dancer.is-move-D .sd-leg-right {
+  transform: rotate(-34deg);
+}
+.sd-dancer.is-move-D .sd-dancer-shadow {
+  transform: scale(1.42, 1.32);
+  opacity: 0.68;
+}
+.sd-dancer.is-move-D .sd-floor-thud {
+  animation: sdFloorThud 0.45s ease-out both;
+}
+
+@keyframes sdFloorThud {
+  0% { opacity: 0.95; transform: translateX(-50%) scale(0.45); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.55); }
+}
+
+/* N — NAHORU (High joyful jump straight UP into the air + arms raised high!) */
+.sd-dancer.is-move-N .sd-dancer-figure {
+  transform: translateY(-8.6cqw) scale(0.94, 1.09);
+}
+.sd-dancer.is-move-N .sd-dancer-head-wrap {
+  transform: translateY(-10%) scale(1.04);
+}
+.sd-dancer.is-move-N .sd-arm-left {
+  transform: rotate(148deg);
+}
+.sd-dancer.is-move-N .sd-arm-right {
+  transform: rotate(-148deg);
+}
+.sd-dancer.is-move-N .sd-leg-left {
+  transform: rotate(16deg);
+}
+.sd-dancer.is-move-N .sd-leg-right {
+  transform: rotate(-16deg);
+}
+.sd-dancer.is-move-N .sd-dancer-shadow {
+  transform: scale(0.54, 0.5);
+  opacity: 0.38;
+}
+.sd-dancer.is-move-N .sd-jump-stars {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2cqw) scale(1.15);
+}
+
+/* INTERLUDE (Mezipohyb s pauzou — playful 360° spin in center, distinct from P/L/D/N!) */
+.sd-dancer.is-interlude .sd-dancer-figure {
+  animation: sdInterludeSpin 0.78s cubic-bezier(0.36, 0.08, 0.25, 1) both;
+}
+.sd-dancer.is-interlude .sd-arm-left {
+  transform: rotate(52deg);
+}
+.sd-dancer.is-interlude .sd-arm-right {
+  transform: rotate(-52deg);
+}
+
+@keyframes sdInterludeSpin {
+  0% { transform: scaleX(1) translateY(0); }
+  25% { transform: scaleX(0.12) translateY(-1.2cqw); }
+  50% { transform: scaleX(-1) translateY(-0.4cqw); }
+  75% { transform: scaleX(0.12) translateY(-1.2cqw); }
+  100% { transform: scaleX(1) translateY(0); }
+}
+
+/* Entrance & Exit Joyful Boogie Strut */
+.sd-dancer.is-entering .sd-dancer-figure,
+.sd-dancer.is-exiting .sd-dancer-figure {
+  animation: sdStrutWalk 0.3s ease-in-out infinite alternate;
+}
+.sd-dancer.is-entering .sd-leg-left,
+.sd-dancer.is-exiting .sd-leg-left {
+  animation: sdLegWalkL 0.3s ease-in-out infinite alternate;
+}
+.sd-dancer.is-entering .sd-leg-right,
+.sd-dancer.is-exiting .sd-leg-right {
+  animation: sdLegWalkR 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes sdStrutWalk {
+  0% { transform: translateY(0) rotate(-4deg); }
+  100% { transform: translateY(-1.2cqw) rotate(4deg); }
+}
+@keyframes sdLegWalkL {
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(16deg); }
+}
+@keyframes sdLegWalkR {
+  0% { transform: rotate(16deg); }
+  100% { transform: rotate(-16deg); }
+}
+
+/* Rhythmic Ready Bounce & Finale Lineup Sway */
+.sd-dancer.is-dancing-idle .sd-dancer-figure {
+  animation: sdReadyBounce 0.38s ease-in-out infinite alternate;
+}
+@keyframes sdReadyBounce {
+  0% { transform: scale(1.02, 0.98); }
+  100% { transform: scale(0.98, 1.02) translateY(-0.5cqw); }
+}
+
+.sd-dancer.is-lineup-groove .sd-dancer-figure {
+  animation: sdLineupSway 0.85s ease-in-out infinite alternate;
+}
+.sd-dancer--lucka.is-lineup-groove .sd-dancer-figure { animation-delay: 0.16s; }
+.sd-dancer--franta.is-lineup-groove .sd-dancer-figure { animation-delay: 0.32s; }
+.sd-dancer--honza.is-lineup-groove .sd-dancer-figure { animation-delay: 0.48s; }
+.sd-dancer--martin.is-lineup-groove .sd-dancer-figure { animation-delay: 0.64s; }
+
+@keyframes sdLineupSway {
+  0% { transform: rotate(-2.5deg) translateY(0); }
+  100% { transform: rotate(2.5deg) translateY(-0.7cqw); }
+}
+
+/* Celebratory Finish Pose / Bow */
+.sd-dancer.is-bowing .sd-dancer-figure {
+  animation: sdFinishBow 1.2s ease-in-out both;
+}
+.sd-dancer.is-bowing .sd-arm-left { transform: rotate(118deg); }
+.sd-dancer.is-bowing .sd-arm-right { transform: rotate(-118deg); }
+
+@keyframes sdFinishBow {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06, 0.94) rotate(-4deg); }
+  70% { transform: scale(1.06, 0.94) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   TV Lower-Third Broadcast Strip (Name, Dance, Rep Counter, Neutral Step Pips)
+   ========================================================================== */
+
+.sd-lower-third {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(740px, 76%);
+  padding: 0.72cqw 1.45cqw;
+  border-radius: clamp(10px, 1.4cqw, 16px);
+  background: linear-gradient(90deg, rgba(14, 20, 42, 0.94) 0%, rgba(28, 36, 66, 0.94) 55%, rgba(14, 20, 42, 0.94) 100%);
+  border: 2px solid #e5b143;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  color: #fffdf7;
+  pointer-events: none;
+}
+
+.sd-lt-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-width: 0;
+}
+
+.sd-lt-num {
+  padding: 0.25cqw 0.78cqw;
+  border-radius: 0.65cqw;
+  background: linear-gradient(180deg, #ffe26a 0%, #e09e24 100%);
+  color: #241914;
+  font-family: var(--font-royal-display);
+  font-size: clamp(0.84rem, 1.7cqw, 1.25rem);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sd-lt-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sd-lt-name {
+  font-family: var(--font-display);
+  font-size: clamp(0.84rem, 1.65cqw, 1.22rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fff8dc;
+}
+
+.sd-lt-dance {
+  font-family: var(--font-body);
+  font-size: clamp(0.66rem, 1.15cqw, 0.86rem);
+  font-weight: 700;
+  color: #f3c869;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-lt-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.42cqw;
+  flex-shrink: 0;
+}
+
+.sd-lt-rep {
+  font-family: var(--font-display);
+  font-size: clamp(0.68rem, 1.22cqw, 0.92rem);
+  font-weight: 800;
+  color: #ffe896;
+  letter-spacing: 0.03em;
+}
+
+.sd-lt-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.55cqw;
+}
+
+.sd-pip {
+  width: clamp(8px, 1.05cqw, 13px);
+  height: clamp(8px, 1.05cqw, 13px);
+  border-radius: 50%;
+  background: rgba(255, 240, 188, 0.2);
+  border: 1.6px solid rgba(247, 220, 132, 0.55);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sd-pip.is-done {
+  background: #d9a43b;
+  border-color: #ffe896;
+}
+
+.sd-pip.is-current {
+  background: #fff3a3;
+  border-color: #ffffff;
+  transform: scale(1.38);
+  box-shadow: 0 0 10px #ffe14d;
+}
+
+.sd-pip.is-pause {
+  background: rgba(255, 255, 255, 0.12);
+  border-style: dashed;
+}
+
+/* ==========================================================================
+   Finale Interactive Selector Dock
+   ========================================================================== */
+
+.sd-lineup-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  z-index: 43;
+  width: min(940px, 94%);
+  padding: 0.72cqw 1.15cqw;
+  border-radius: clamp(10px, 1.4cqw, 16px);
+  background: rgba(12, 16, 34, 0.9);
+  border: 2px solid #e5b143;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55cqw;
+  backdrop-filter: blur(4px);
+}
+
+.sd-lineup-hint {
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.25cqw, 0.94rem);
+  font-weight: 700;
+  color: #ffeeb3;
+  text-align: center;
+}
+
+.sd-lineup-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65cqw;
+}
+
+.sd-pick-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42cqw;
+  padding: 0.48cqw 1.15cqw;
+  border-radius: 999px;
+  border: 2px solid var(--sd-pick-accent, #f7dc84);
+  background: rgba(26, 34, 62, 0.92);
+  color: #fffdf7;
+  font-family: var(--font-display);
+  font-size: clamp(0.74rem, 1.32cqw, 0.98rem);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sd-pick-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: var(--sd-pick-accent, #f7dc84);
+  color: #181414;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sd-pick-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.sd-pick-roman {
+  color: #ffe14d;
+}
+.sd-pick-btn:hover .sd-pick-roman {
+  color: #181414;
+}
+
+.sd-pick-btn--all {
+  --sd-pick-accent: #f7dc84;
+  background: linear-gradient(180deg, #a81c34 0%, #7d1124 100%);
+  color: #fff7dc;
+}
+.sd-pick-btn--all:hover {
+  background: linear-gradient(180deg, #ffe37d 0%, #e6a92e 100%);
+  color: #241914;
+}
+
+/* ==========================================================================
+   Opening Start Overlay
+   ========================================================================== */
+
+.sd-start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  display: grid;
+  place-items: center;
+  padding: 2.5cqw;
+  background: radial-gradient(circle at 50% 45%, rgba(12, 16, 36, 0.56) 0%, rgba(8, 10, 22, 0.82) 100%);
+  backdrop-filter: blur(2.5px);
+}
+
+.sd-start-card {
+  width: min(560px, 86%);
+  padding: 2.4cqw 2.8cqw;
+  border-radius: clamp(14px, 2cqw, 24px);
+  background: linear-gradient(180deg, rgba(24, 30, 56, 0.96) 0%, rgba(13, 17, 34, 0.98) 100%);
+  border: clamp(2.4px, 0.32cqw, 3.6px) solid #e5b143;
+  box-shadow: 0 0 0 2px #241914, 0 22px 50px rgba(0, 0, 0, 0.62);
+  text-align: center;
+  color: #fffdf7;
+}
+
+.sd-start-eyebrow {
+  font-family: var(--font-royal-display);
+  font-size: clamp(0.68rem, 1.2cqw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f7dc84;
+  margin-bottom: 0.45cqw;
+}
+
+.sd-start-title {
+  margin: 0;
+  font-family: var(--font-royal-display);
+  font-size: clamp(1.9rem, 5cqw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff2b2;
+  text-shadow: 0 4px 0 #241914, 0 0 24px rgba(247, 214, 114, 0.52);
+  line-height: 1.05;
+}
+
+.sd-start-sub {
+  margin: 0.2cqw 0 1.2cqw;
+  font-family: var(--font-royal-serif);
+  font-style: italic;
+  font-size: clamp(0.92rem, 1.9cqw, 1.35rem);
+  color: #f3c869;
+}
+
+.sd-start-desc {
+  margin: 0 0 1.65cqw;
+  font-family: var(--font-body);
+  font-size: clamp(0.78rem, 1.42cqw, 1rem);
+  line-height: 1.45;
+  color: #e9e4d5;
+}
+
+.sd-start-btn {
+  appearance: none;
+  border: clamp(2.2px, 0.28cqw, 3.2px) solid #241914;
+  border-radius: 999px;
+  padding: clamp(10px, 1.25cqw, 15px) clamp(22px, 3.2cqw, 36px);
+  background: linear-gradient(180deg, #ffe885 0%, #e5a825 100%);
+  color: #241914;
+  font-family: var(--font-display);
+  font-size: clamp(0.92rem, 1.95cqw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 0.48cqw 0 #241914, 0 12px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.sd-start-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.06);
+  box-shadow: 0 0.68cqw 0 #241914, 0 16px 30px rgba(0, 0, 0, 0.5);
+}
+
+.sd-start-btn:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 2px 0 #241914;
+}
+
+/* ==========================================================================
+   Responsive Adjustments: Compact / Tablet 4:3 / Mobile Portrait 9:15
+   ========================================================================== */
+
+@media (max-width: 900px), (max-height: 560px) {
+  .sd-page {
+    padding: 6px;
+  }
+
+  .sd-stage {
+    width: min(1140px, 100%, calc((100dvh - 12px) * 16 / 9));
+  }
+}
+
+/* Tablet Portrait & Narrow Square Windows (4:3 framing) */
+@media (max-aspect-ratio: 11 / 10) and (min-width: 641px) {
+  .sd-stage {
+    width: min(900px, 100%, calc((100dvh - 16px) * 4 / 3));
+    aspect-ratio: 4 / 3;
+  }
+
+  .sd-jury-desk {
+    width: 60cqw;
+    bottom: 40%;
+  }
+
+  .sd-host {
+    width: 14cqw;
+    bottom: 22%;
+  }
+
+  .sd-dancer {
+    width: 22cqw;
+  }
+
+  .sd-body-svg {
+    width: 21cqw;
+    height: 24cqw;
+  }
+
+  .sd-bubble {
+    width: 78%;
+    top: 8.5%;
+  }
+}
+
+/* Mobile Portrait (3:5 / 9:15 vertical StarDance Gala layout — big clear dancer & easy taps!) */
+@media (max-width: 640px) and (max-aspect-ratio: 11 / 10) {
+  .sd-page {
+    padding: 5px;
+  }
+
+  .sd-stage {
+    width: min(460px, 100%, calc((100dvh - 10px) * 9 / 15));
+    aspect-ratio: 9 / 15;
+    border-radius: 16px;
+  }
+
+  .sd-topbar {
+    top: 1.3%;
+    left: 2.2%;
+    right: 2.2%;
+    padding-left: 0;
+  }
+
+  .sd-brand-pill {
+    padding: 1.1cqw 2.1cqw;
+    font-size: clamp(0.58rem, 2.45cqw, 0.76rem);
+    letter-spacing: 0.05em;
+  }
+
+  .sd-ctrl-btn {
+    padding: 1.1cqw 2.2cqw;
+    font-size: clamp(0.66rem, 2.8cqw, 0.84rem);
+    min-height: 28px;
+  }
+
+  .sd-ctrl-label {
+    display: none;
+  }
+
+  .sd-disco-rod { height: 2.8cqw; }
+  .sd-disco-ball { width: 8.4cqw; height: 8.4cqw; }
+  .sd-light-beams { top: 8.4cqw; }
+
+  /* Dedicated readable speech zone at top — never overlaps dancer or jury */
+  .sd-bubble,
+  .sd-bubble--marek,
+  .sd-bubble--tereza,
+  .sd-bubble--jury {
+    top: 8.4%;
+    left: 50%;
+    width: 92%;
+    padding: 2cqw 3cqw 2.3cqw;
+    border-radius: 3.8cqw;
+  }
+
+  .sd-bubble::after,
+  .sd-bubble--marek::after,
+  .sd-bubble--tereza::after,
+  .sd-bubble--jury::after {
+    left: 50%;
+    bottom: -1.7cqw;
+    width: 3cqw;
+    height: 2.6cqw;
+  }
+
+  .sd-bubble-speaker {
+    font-size: clamp(0.68rem, 3cqw, 0.86rem);
+    padding: 0.35cqw 2.2cqw;
+    margin-bottom: 0.85cqw;
+  }
+
+  .sd-bubble-text {
+    font-size: clamp(0.82rem, 3.7cqw, 1.04rem);
+    line-height: 1.25;
+  }
+
+  /* 2026 Jury Balcony Desk cleanly elevated on upper-middle balcony */
+  .sd-jury-desk {
+    width: 93%;
+    bottom: 61.5%;
+  }
+
+  .sd-jury-row {
+    margin-bottom: -0.3cqw;
+  }
+
+  .sd-juror-svg {
+    width: 17.8cqw;
+  }
+
+  .sd-juror-tag {
+    bottom: 1.25cqw;
+    font-size: clamp(0.48rem, 2.05cqw, 0.64rem);
+    padding: 0.25cqw 1cqw;
+  }
+
+  .sd-paddle {
+    top: -7.6cqw;
+  }
+
+  .sd-paddle-disc {
+    width: 8.2cqw;
+    height: 8.2cqw;
+  }
+
+  .sd-paddle-num {
+    font-size: clamp(0.84rem, 3.9cqw, 1.15rem);
+  }
+
+  .sd-paddle-stick {
+    width: 1cqw;
+    height: 2.8cqw;
+  }
+
+  .sd-jury-rail {
+    padding: 1.1cqw 2cqw;
+    border-radius: 2.2cqw 2.2cqw 1cqw 1cqw;
+  }
+
+  .sd-jury-rail-title {
+    font-size: clamp(0.54rem, 2.3cqw, 0.7rem);
+  }
+
+  .sd-total-score {
+    font-size: clamp(0.6rem, 2.55cqw, 0.76rem);
+    padding: 0.3cqw 1.6cqw;
+  }
+
+  /* Hosts framing the side wings cleanly BELOW the Jury Desk and ABOVE the foreground dance area */
+  .sd-host {
+    width: 15.8cqw;
+    bottom: 48%;
+    z-index: 15;
+  }
+
+  .sd-host--marek { left: 1.5%; }
+  .sd-host--tereza { right: 1.5%; }
+
+  .sd-host-tag {
+    font-size: clamp(0.5rem, 2.1cqw, 0.64rem);
+    padding: 0.25cqw 1.2cqw;
+  }
+
+  /* HUGE unobstructed center dancer down on the foreground parquet floor! */
+  .sd-dancer {
+    width: 36cqw;
+    bottom: 14%;
+  }
+
+  .sd-dancer[data-pos='center'],
+  .sd-dancer[data-pos='listen-jury'] {
+    left: 50%;
+    bottom: 14.5%;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .sd-body-svg {
+    width: 34cqw;
+    height: 38.5cqw;
+  }
+
+  .sd-head-wrap--marta { width: 14.2cqw; margin-bottom: -4.4cqw; }
+  .sd-head-wrap--lucka { width: 18.8cqw; margin-bottom: -3.8cqw; }
+  .sd-head-wrap--franta { width: 15.2cqw; margin-bottom: -4.1cqw; }
+  .sd-head-wrap--honza { width: 16.5cqw; margin-bottom: -4.0cqw; }
+  .sd-head-wrap--martin { width: 15.2cqw; margin-bottom: -3.8cqw; }
+
+  .sd-dancer-shadow {
+    width: 22cqw;
+    height: 3.8cqw;
+    margin-top: -1.8cqw;
+  }
+
+  .sd-jump-stars {
+    top: -11cqw;
+    font-size: 4.8cqw;
+  }
+
+  /* Amplified directional offsets on portrait phone so P/L/D/N are unmistakable without touching hosts! */
+  .sd-dancer.is-move-P .sd-dancer-figure {
+    transform: translateX(17.5cqw) translateY(-1.4cqw) rotate(13deg);
+  }
+  .sd-dancer.is-move-P .sd-dancer-shadow {
+    transform: translateX(17.5cqw) scale(1.06, 0.95);
+  }
+  .sd-dancer.is-move-L .sd-dancer-figure {
+    transform: translateX(-17.5cqw) translateY(-1.4cqw) rotate(-13deg);
+  }
+  .sd-dancer.is-move-L .sd-dancer-shadow {
+    transform: translateX(-17.5cqw) scale(1.06, 0.95);
+  }
+  .sd-dancer.is-move-D .sd-dancer-figure {
+    transform: translateY(3.4cqw) scale(1.18, 0.62);
+  }
+  .sd-dancer.is-move-N .sd-dancer-figure {
+    transform: translateY(-14cqw) scale(0.94, 1.09);
+  }
+
+  .sd-floor-glow {
+    width: 48cqw;
+    height: 11cqw;
+    bottom: 14.5%;
+  }
+  .sd-floor-glow[data-dir='P'] { transform: translateX(calc(-50% + 17.5cqw)) scale(1.08); }
+  .sd-floor-glow[data-dir='L'] { transform: translateX(calc(-50% - 17.5cqw)) scale(1.08); }
+
+  /* Staggered 2-tier TV Finale Formation on foreground parquet (100% clear of hosts & jury!) */
+  .sd-dancer[data-pos='lineup-0'] { left: 17%; bottom: 18.2%; transform: translateX(-50%) scale(0.51); z-index: 26; }
+  .sd-dancer[data-pos='lineup-1'] { left: 34%; bottom: 26.5%; transform: translateX(-50%) scale(0.47); z-index: 23; }
+  .sd-dancer[data-pos='lineup-2'] { left: 50%; bottom: 17.2%; transform: translateX(-50%) scale(0.53); z-index: 27; }
+  .sd-dancer[data-pos='lineup-3'] { left: 66%; bottom: 26.5%; transform: translateX(-50%) scale(0.47); z-index: 23; }
+  .sd-dancer[data-pos='lineup-4'] { left: 83%; bottom: 18.2%; transform: translateX(-50%) scale(0.51); z-index: 26; }
+
+  .sd-dancer-badge {
+    font-size: clamp(0.72rem, 3.3cqw, 0.92rem);
+    padding: 0.55cqw 2cqw;
+  }
+
+  /* TV Lower-Third (Mobile) */
+  .sd-lower-third {
+    width: 93%;
+    bottom: 2%;
+    padding: 2cqw 3cqw;
+    border-radius: 3.2cqw;
+    gap: 2cqw;
+  }
+
+  .sd-lt-num {
+    font-size: clamp(0.88rem, 4.1cqw, 1.15rem);
+    padding: 0.7cqw 2cqw;
+    border-radius: 1.6cqw;
+  }
+
+  .sd-lt-name {
+    font-size: clamp(0.88rem, 4.1cqw, 1.15rem);
+  }
+
+  .sd-lt-dance {
+    font-size: clamp(0.66rem, 3cqw, 0.86rem);
+  }
+
+  .sd-lt-rep {
+    font-size: clamp(0.68rem, 3.1cqw, 0.88rem);
+  }
+
+  .sd-lt-pips {
+    gap: 1.4cqw;
+  }
+
+  .sd-pip {
+    width: 2.5cqw;
+    height: 2.5cqw;
+  }
+
+  /* Finale Selector Dock (Mobile — crisp, big touch buttons!) */
+  .sd-lineup-dock {
+    width: 94%;
+    bottom: 1.8%;
+    padding: 2cqw 2.4cqw;
+    border-radius: 3.4cqw;
+    gap: 1.6cqw;
+  }
+
+  .sd-lineup-hint {
+    font-size: clamp(0.72rem, 3.2cqw, 0.88rem);
+  }
+
+  .sd-lineup-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    gap: 1.6cqw;
+  }
+
+  .sd-pick-btn {
+    justify-content: center;
+    padding: 2cqw 1.4cqw;
+    font-size: clamp(0.74rem, 3.3cqw, 0.92rem);
+    border-radius: 2.4cqw;
+  }
+
+  /* Opening Start Card (Mobile) */
+  .sd-start-card {
+    width: 90%;
+    padding: 6cqw 5cqw;
+    border-radius: 5cqw;
+  }
+
+  .sd-start-title {
+    font-size: clamp(2rem, 11.5cqw, 2.9rem);
+  }
+
+  .sd-start-sub {
+    font-size: clamp(0.96rem, 4.5cqw, 1.24rem);
+    margin-bottom: 3cqw;
+  }
+
+  .sd-start-desc {
+    font-size: clamp(0.84rem, 3.7cqw, 0.98rem);
+    margin-bottom: 4.5cqw;
+  }
+
+  .sd-start-btn {
+    padding: 3.2cqw 6.5cqw;
+    font-size: clamp(0.96rem, 4.4cqw, 1.2rem);
+  }
+}
+
+
 

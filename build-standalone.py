@@ -52,6 +52,10 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
     franta_uri = webp_data_uri('assets/franta.png', (260, 420), 82, True)
     ifet_uri = webp_data_uri('assets/ifet-head.png', (320, 300), 84, True)
     marta_uri = webp_data_uri('assets/marta-head.png', (320, 460), 84, True)
+    lucka_head_uri = webp_data_uri('assets/lucka-head.png', (320, 340), 84, True)
+    franta_head_uri = webp_data_uri('assets/franta-head.png', (300, 340), 84, True)
+    honza_head_uri = webp_data_uri('assets/honza-head.png', (320, 440), 84, True)
+    martin_head_uri = webp_data_uri('assets/martin-head.png', (320, 460), 84, True)
     mulet_uri = webp_data_uri('assets/mulet.jpg', (420, 430), 80, False)
     photopea_uri = webp_data_uri('assets/photopea.jpg', (420, 420), 80, False)
     morse_audio_uri = binary_data_uri('assets/morse-ifet.mp3', 'audio/mpeg')
@@ -66,6 +70,7 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
         'js/stage2-goulash.js',
         'js/stage3-ifet.js',
         'js/stage4-classroom.js',
+        'js/stage5-stardance.js',
         'js/stages.js',
         'js/admin.js',
         'js/app.js',
@@ -76,10 +81,14 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
     for rel in js_order:
         src = (ROOT / rel).read_text(encoding='utf-8')
         src = src.replace('assets/panda-head.png', panda_uri)
+        src = src.replace('assets/lucka-head.png', lucka_head_uri)
         src = src.replace('assets/lucka.png', lucka_uri)
+        src = src.replace('assets/franta-head.png', franta_head_uri)
         src = src.replace('assets/franta.png', franta_uri)
         src = src.replace('assets/ifet-head.png', ifet_uri)
         src = src.replace('assets/marta-head.png', marta_uri)
+        src = src.replace('assets/honza-head.png', honza_head_uri)
+        src = src.replace('assets/martin-head.png', martin_head_uri)
         src = src.replace('assets/mulet.jpg', mulet_uri)
         src = src.replace('assets/photopea.jpg', photopea_uri)
         src = src.replace('assets/morse-ifet.mp3', morse_audio_uri)
