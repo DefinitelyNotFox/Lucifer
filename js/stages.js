@@ -3,6 +3,7 @@ import { renderStage2Goulash } from './stage2-goulash.js';
 import { renderStage3Ifet } from './stage3-ifet.js';
 import { renderStage4Classroom } from './stage4-classroom.js';
 import { renderStage5Stardance } from './stage5-stardance.js';
+import { renderStage6Tinder } from './stage6-tinder.js';
 
 /**
  * Central registry of all Treasure Hunt subpages.
@@ -70,6 +71,28 @@ export const STAGES = [
     zdenekPhoto: 'assets/zdenek-head.png',
     kumzakPhoto: 'assets/kumzak-head.png',
     render: renderStage5Stardance,
+  },
+  {
+    slug: 'tinder',
+    title: 'Tinder — Martin hledá dokonalost',
+    shortLabel: '6. Tinder',
+    status: 'Aktivní',
+    martinPhoto: 'assets/martin-head.png',
+    tinderPhotos: {
+      girl01: 'assets/tinder/girl-01-dog.jpg',
+      girl02: 'assets/tinder/girl-02-lotr.jpg',
+      girl03: 'assets/tinder/girl-03-tattoo.jpg',
+      girl04: 'assets/tinder/girl-04-lipstick.jpg',
+      girl05: 'assets/tinder/girl-05-dyedhair.jpg',
+      girl06: 'assets/tinder/girl-06-nocook.jpg',
+      girl07: 'assets/tinder/girl-07-kids.jpg',
+      girl08: 'assets/tinder/girl-08-haschild.jpg',
+      girl09: 'assets/tinder/girl-09-bike.jpg',
+      girl10: 'assets/tinder/girl-10-snowboard.jpg',
+      girl11: 'assets/tinder/girl-11-spd.jpg',
+      girl12: 'assets/tinder/girl-12-perfect.jpg',
+    },
+    render: renderStage6Tinder,
   },
 ];
 

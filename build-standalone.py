@@ -67,6 +67,25 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
     photopea_uri = webp_data_uri('assets/photopea.jpg', (420, 420), 80, False)
     morse_audio_uri = binary_data_uri('assets/morse-ifet.mp3', 'audio/mpeg')
 
+    tinder_photo_paths = [
+        'assets/tinder/girl-01-dog.jpg',
+        'assets/tinder/girl-02-lotr.jpg',
+        'assets/tinder/girl-03-tattoo.jpg',
+        'assets/tinder/girl-04-lipstick.jpg',
+        'assets/tinder/girl-05-dyedhair.jpg',
+        'assets/tinder/girl-06-nocook.jpg',
+        'assets/tinder/girl-07-kids.jpg',
+        'assets/tinder/girl-08-haschild.jpg',
+        'assets/tinder/girl-09-bike.jpg',
+        'assets/tinder/girl-10-snowboard.jpg',
+        'assets/tinder/girl-11-spd.jpg',
+        'assets/tinder/girl-12-perfect.jpg',
+    ]
+    tinder_uris = {
+        rel: webp_data_uri(rel, (520, 700), 78, False)
+        for rel in tinder_photo_paths
+    }
+
     css = css.replace("url('assets/bamboo-bg.jpg')", f"url('{bg_uri}')")
     css = css.replace("url('assets/kitchen-bg.jpg')", f"url('{kitchen_bg_uri}')")
     css = css.replace("url('assets/livingroom-bg.jpg')", f"url('{livingroom_bg_uri}')")
@@ -78,6 +97,7 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
         'js/stage3-ifet.js',
         'js/stage4-classroom.js',
         'js/stage5-stardance.js',
+        'js/stage6-tinder.js',
         'js/stages.js',
         'js/admin.js',
         'js/app.js',
@@ -106,6 +126,8 @@ def build(output_file: Path = DEFAULT_OUT, initial_stage: str | None = None) -> 
         src = src.replace('assets/mulet.jpg', mulet_uri)
         src = src.replace('assets/photopea.jpg', photopea_uri)
         src = src.replace('assets/morse-ifet.mp3', morse_audio_uri)
+        for t_rel, t_uri in tinder_uris.items():
+            src = src.replace(t_rel, t_uri)
         bundled_js_parts.append(f'// --- {rel} ---\n' + strip_es_module_syntax(src))
 
     bundled_js = '(function () {\n"use strict";\n' + '\n\n'.join(bundled_js_parts) + '\n})();'

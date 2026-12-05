@@ -1930,3 +1930,246 @@ export function startStardanceMusic(style = 'disco', tempoScale = 1.0) {
   sdMusicTimer = setInterval(playTick, intervalMs);
 }
 
+/* ==========================================================================
+   Stage 6: Tinder — Martin hledá dokonalost (Swipe, Flaw, Chat, Panic & Chess)
+   ========================================================================== */
+
+let tinderMuted = false;
+
+export function isTinderMuted() {
+  return tinderMuted;
+}
+
+export function setTinderMuted(muted) {
+  tinderMuted = Boolean(muted);
+}
+
+export function playTinderFlawFoundSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Crisp comic "AHA! Red flag!" double ding + stamp thud
+  const freqs = [587.33, 880.0];
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const t = now + idx * 0.08;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.26);
+  });
+}
+
+export function playTinderWrongClickSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(260, now);
+  osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+  g.gain.setValueAtTime(0.065, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
+export function playTinderSwipeLeftSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Brisk downward card whoosh
+  const len = Math.floor(ctx.sampleRate * 0.18);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1500, now);
+  bp.frequency.exponentialRampToValueAtTime(420, now + 0.17);
+  bp.Q.setValueAtTime(1.4, now);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.12, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  src.connect(bp).connect(g).connect(ctx.destination);
+  src.start(now);
+}
+
+export function playTinderSwipeRightSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [523.25, 659.25, 783.99];
+  notes.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const t = now + idx * 0.055;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.09, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
+  });
+}
+
+export function playTinderMatchFanfare() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [
+    { f: 523.25, t: 0, d: 0.22 },
+    { f: 659.25, t: 0.09, d: 0.22 },
+    { f: 783.99, t: 0.18, d: 0.26 },
+    { f: 1046.5, t: 0.28, d: 0.65 },
+    { f: 1318.51, t: 0.36, d: 0.58 },
+  ];
+  notes.forEach((n) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const t = now + n.t;
+    osc.frequency.setValueAtTime(n.f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + n.d + 0.04);
+  });
+}
+
+export function playTinderMessageSendSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(460, now);
+  osc.frequency.exponentialRampToValueAtTime(840, now + 0.09);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.085, now + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
+export function playTinderMessageRecvSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [740, 987.77].forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const t = now + idx * 0.07;
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.08, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.24);
+  });
+}
+
+export function playTinderPanicSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Comic rapid two-tone social-anxiety siren!
+  [0, 0.16, 0.32].forEach((offset, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    const t = now + offset;
+    const base = idx % 2 === 0 ? 640 : 880;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.18, t + 0.12);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.07, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.connect(filter).connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  });
+}
+
+export function playTinderPhoneCloseSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Crisp lock click + descending power-off tone
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(520, now);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 0.24);
+  g.gain.setValueAtTime(0.12, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}
+
+export function playChessClackSound() {
+  if (tinderMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Authentic wooden chess piece tap on board
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(420, now);
+  osc.frequency.exponentialRampToValueAtTime(145, now + 0.045);
+  g.gain.setValueAtTime(0.14, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.065);
+
+  const len = Math.floor(ctx.sampleRate * 0.03);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  }
+  const n = ctx.createBufferSource();
+  n.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1900, now);
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.1, now);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+  n.connect(bp).connect(ng).connect(ctx.destination);
+  n.start(now);
+}
