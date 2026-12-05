@@ -8294,12 +8294,119 @@ body {
   color: #241914;
 }
 
+.sd-bubble--kumzak {
+  top: 10.5%;
+  left: 50%;
+  width: min(320px, 38%);
+  background: #fff9ec;
+  border-color: #c8233c;
+}
+.sd-bubble--kumzak::after {
+  left: 50%;
+  border-right-color: #c8233c;
+  border-bottom-color: #c8233c;
+}
+.sd-bubble--kumzak .sd-bubble-speaker {
+  background: linear-gradient(180deg, #d62839 0%, #9b1326 100%);
+  color: #fff3c4;
+}
+
 .sd-bubble-text {
   font-family: var(--font-display);
   font-size: clamp(0.76rem, 1.48cqw, 1.08rem);
   font-weight: 700;
   line-height: 1.26;
   color: var(--ink);
+}
+
+/* --- Bandleader Martin Kumžák as Lucky Maneki-Neko Cat Cutaway --- */
+.sd-kumzak-cat {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 17.5cqw;
+  transform: translateX(-50%) translateY(2.5cqw) scale(0.72);
+  opacity: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.2, 1.38, 0.34, 1), opacity 0.45s ease;
+}
+
+.sd-kumzak-cat.is-shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.sd-kumzak-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: bottom center;
+  z-index: 3;
+}
+
+.sd-kumzak-head-wrap {
+  position: relative;
+  width: 7.4cqw;
+  margin-bottom: -2.2cqw;
+  z-index: 5;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 3px 4px rgba(20, 12, 8, 0.42));
+}
+
+.sd-kumzak-head-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sd-kumzak-cat-svg {
+  width: 16.5cqw;
+  height: auto;
+  display: block;
+  overflow: visible;
+  z-index: 2;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+}
+
+.sd-kumzak-paw {
+  transform-origin: 152px 86px;
+}
+
+.sd-kumzak-cat.is-waving .sd-kumzak-paw {
+  animation: sdManekiPawWave 0.34s ease-in-out infinite alternate;
+}
+
+.sd-kumzak-cat.is-meowing .sd-kumzak-head-wrap {
+  animation: sdKumzakMeowTilt 0.48s ease-in-out infinite alternate;
+}
+
+@keyframes sdManekiPawWave {
+  0% { transform: rotate(-16deg) translateY(0); }
+  100% { transform: rotate(22deg) translateY(-4px); }
+}
+
+@keyframes sdKumzakMeowTilt {
+  0% { transform: rotate(-5deg) scale(1); }
+  100% { transform: rotate(5deg) scale(1.06) translateY(-2px); }
+}
+
+.sd-kumzak-tag {
+  margin-top: 0.35cqw;
+  padding: 0.2cqw 0.85cqw;
+  border-radius: 999px;
+  background: rgba(15, 20, 38, 0.94);
+  border: 2px solid #f7dc84;
+  color: #fff6d1;
+  font-family: var(--font-display);
+  font-size: clamp(0.66rem, 1.18cqw, 0.9rem);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 /* --- 2026 Jury Balcony Desk (Tatiana, Richard, Jana, Zdeněk) --- */
@@ -9362,7 +9469,8 @@ body {
   .sd-bubble,
   .sd-bubble--marek,
   .sd-bubble--tereza,
-  .sd-bubble--jury {
+  .sd-bubble--jury,
+  .sd-bubble--kumzak {
     top: 7.5%;
     left: 50%;
     width: 92%;
@@ -9373,7 +9481,8 @@ body {
   .sd-bubble::after,
   .sd-bubble--marek::after,
   .sd-bubble--tereza::after,
-  .sd-bubble--jury::after {
+  .sd-bubble--jury::after,
+  .sd-bubble--kumzak::after {
     left: 50%;
     bottom: -1.7cqw;
     width: 3cqw;
@@ -9389,6 +9498,25 @@ body {
   .sd-bubble-text {
     font-size: clamp(0.82rem, 3.7cqw, 1.04rem);
     line-height: 1.25;
+  }
+
+  .sd-kumzak-cat {
+    width: 35cqw;
+    bottom: 14.5%;
+  }
+
+  .sd-kumzak-head-wrap {
+    width: 15.2cqw;
+    margin-bottom: -4.2cqw;
+  }
+
+  .sd-kumzak-cat-svg {
+    width: 33cqw;
+  }
+
+  .sd-kumzak-tag {
+    font-size: clamp(0.72rem, 3.3cqw, 0.92rem);
+    padding: 0.55cqw 2cqw;
   }
 
   /* 2026 Jury Balcony Desk cleanly elevated on upper-middle balcony */

@@ -68,6 +68,7 @@ export const STAGES = [
     richardPhoto: 'assets/richard-head.png',
     janaPhoto: 'assets/jana-head.png',
     zdenekPhoto: 'assets/zdenek-head.png',
+    kumzakPhoto: 'assets/kumzak-head.png',
     render: renderStage5Stardance,
   },
 ];

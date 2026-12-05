@@ -4,11 +4,16 @@ import {
   setStardanceMuted,
   startStardanceMusic,
   stopStardanceMusic,
+  startStardanceTheme,
+  stopStardanceTheme,
+  setStardanceThemeVolume,
+  unlockStardanceTheme,
   playStardanceFanfare,
   playStardanceApplause,
   playStardanceStepCue,
   playStardanceInterludeWhoosh,
   playStardancePaddleDing,
+  playStardanceMeow,
 } from './sound.js';
 
 /**
@@ -464,6 +469,68 @@ function createJurorSvg(juror) {
 }
 
 /**
+ * Lucky Asian Waving Cat (Maneki-neko) ceramic body with crimson bib, golden bell,
+ * shiny koban coin, and articulated waving paw — topped with Martin Kumžák's real head!
+ */
+function createKumzakCatSvg() {
+  return `
+    <svg viewBox="0 0 210 185" class="sd-kumzak-cat-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="manekiPorcelainGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#fff4e0"/>
+          <stop offset="100%" stop-color="#ebd5b3"/>
+        </linearGradient>
+        <linearGradient id="manekiGoldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff3a1"/>
+          <stop offset="50%" stop-color="#f5c23d"/>
+          <stop offset="100%" stop-color="#b87c14"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Plush Crimson-Gold Silk Cushion -->
+      <ellipse cx="105" cy="166" rx="74" ry="16" fill="#9c1428" stroke="#241914" stroke-width="3.4"/>
+      <ellipse cx="105" cy="161" rx="68" ry="12" fill="#c8233c" stroke="#f7dc84" stroke-width="2.4"/>
+
+      <!-- Curled Lucky Cat Tail on Left -->
+      <path d="M60 144 C26 144 18 112 34 102 C44 96 52 108 44 116 C38 122 44 134 62 134 Z"
+        fill="url(#manekiPorcelainGrad)" stroke="#241914" stroke-width="3.2" stroke-linejoin="round"/>
+
+      <!-- Plump Maneki-Neko Sitting Cat Body -->
+      <path d="M62 42 C68 28 142 28 148 42 C164 68 172 118 158 148 C146 164 64 164 52 148 C38 118 46 68 62 42 Z"
+        fill="url(#manekiPorcelainGrad)" stroke="#241914" stroke-width="3.6" stroke-linejoin="round"/>
+
+      <!-- Sitting Paws tucked on Cushion -->
+      <ellipse cx="76" cy="152" rx="18" ry="11" fill="#fffdf7" stroke="#241914" stroke-width="3"/>
+      <ellipse cx="134" cy="152" rx="18" ry="11" fill="#fffdf7" stroke="#241914" stroke-width="3"/>
+
+      <!-- Left Paw holding Giant Golden Koban Coin ("Moondance") -->
+      <ellipse cx="66" cy="106" rx="17" ry="14" fill="#fffdf7" stroke="#241914" stroke-width="3"/>
+      <rect x="40" y="76" width="38" height="54" rx="18" fill="url(#manekiGoldGrad)" stroke="#241914" stroke-width="3" transform="rotate(-12 59 103)"/>
+      <text x="59" y="109" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-size="22" font-weight="800" fill="#5e3a06" transform="rotate(-12 59 103)">♪</text>
+
+      <!-- Crimson Lucky Bib & Giant Golden Bell Collar -->
+      <path d="M66 38 Q105 74 144 38 L138 56 Q105 90 72 56 Z" fill="#d11f38" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M66 36 Q105 56 144 36" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="105" cy="58" r="12" fill="url(#manekiGoldGrad)" stroke="#241914" stroke-width="2.8"/>
+      <line x1="96" y1="58" x2="114" y2="58" stroke="#241914" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="105" cy="61" r="2.6" fill="#241914"/>
+
+      <!-- Articulated Raised Waving Lucky Cat Paw! -->
+      <g class="sd-kumzak-paw">
+        <path d="M142 84 C162 76 178 48 172 22 C169 10 151 8 145 20 C140 32 138 54 134 66 Z"
+          fill="url(#manekiPorcelainGrad)" stroke="#241914" stroke-width="3.4" stroke-linejoin="round"/>
+        <!-- Cute Pink Cat Paw Beans -->
+        <ellipse cx="158" cy="24" rx="7" ry="6" fill="#ff8fab"/>
+        <circle cx="151" cy="15" r="3" fill="#ff8fab"/>
+        <circle cx="158" cy="13" r="3" fill="#ff8fab"/>
+        <circle cx="165" cy="16" r="3" fill="#ff8fab"/>
+      </g>
+    </svg>
+  `;
+}
+
+/**
  * Optional cute SVG costume hat/accessory layered right onto a dancer's photo head!
  */
 function createHeadAccessorySvg(dancerId) {
@@ -909,6 +976,7 @@ export function renderStage5Stardance(container, stageConfig) {
     richard: stageConfig.richardPhoto || 'assets/richard-head.png',
     jana: stageConfig.janaPhoto || 'assets/jana-head.png',
     zdenek: stageConfig.zdenekPhoto || 'assets/zdenek-head.png',
+    kumzak: stageConfig.kumzakPhoto || 'assets/kumzak-head.png',
   };
 
   const dancers = buildDancers(photos);
@@ -993,13 +1061,13 @@ export function renderStage5Stardance(container, stageConfig) {
           </div>
         </header>
 
-        <!-- Speech Bubble Overlay (Hosts & 2026 Jury — Upper Broadcast Zone) -->
+        <!-- Speech Bubble Overlay (Hosts & Jury — Upper Broadcast Zone) -->
         <div id="sd-bubble" class="sd-bubble" hidden role="status" aria-live="polite">
           <div id="sd-bubble-speaker" class="sd-bubble-speaker"></div>
           <div id="sd-bubble-text" class="sd-bubble-text"></div>
         </div>
 
-        <!-- 2026 StarDance Jury Balcony Desk (Tatiana, Richard, Jana, Zdeněk) -->
+        <!-- StarDance Jury Balcony Desk (Tatiana, Richard, Jana, Zdeněk) -->
         <div id="sd-jury-desk" class="sd-jury-desk" aria-label="Porota">
           <div class="sd-jury-row">
             ${JURY_MEMBERS.map(
@@ -1049,8 +1117,19 @@ export function renderStage5Stardance(container, stageConfig) {
           <span class="sd-host-tag">Tereza Kostková</span>
         </div>
 
-        <!-- Parquet Dance Floor Layer: All 5 Contestants -->
+        <!-- Parquet Dance Floor Layer: Martin Kumžák Cutaway + All 5 Contestants -->
         <div id="sd-floor-actors" class="sd-floor-actors">
+          <div id="sd-kumzak-cat" class="sd-kumzak-cat" hidden aria-label="Martin Kumžák a Moondance Orchestra">
+            <div class="sd-kumzak-figure">
+              <div class="sd-kumzak-head-wrap">
+                <img src="${photos.kumzak}" alt="Martin Kumžák" class="sd-kumzak-head-img" draggable="false" />
+              </div>
+              ${createKumzakCatSvg()}
+            </div>
+            <div class="sd-dancer-shadow" aria-hidden="true"></div>
+            <span class="sd-kumzak-tag">Martin Kumžák · Moondance Orchestra</span>
+          </div>
+
           ${dancers
             .map(
               (d, idx) => `
@@ -1089,7 +1168,7 @@ export function renderStage5Stardance(container, stageConfig) {
             <span id="sd-lt-num" class="sd-lt-num">I.</span>
             <div class="sd-lt-titles">
               <span id="sd-lt-name" class="sd-lt-name">Marťa</span>
-              <span id="sd-lt-dance" class="sd-lt-dance">Neonové Turbo-Disco</span>
+              <span id="sd-lt-dance" class="sd-lt-dance">Disco disky, párty párky</span>
             </div>
           </div>
           <div class="sd-lt-right">
@@ -1163,6 +1242,7 @@ export function renderStage5Stardance(container, stageConfig) {
     JURY_MEMBERS.map((j) => [j.id, container.querySelector(`.sd-juror[data-juror="${j.id}"]`)]),
   );
 
+  const kumzakEl = container.querySelector('#sd-kumzak-cat');
   const dancerEls = dancers.map((d) => container.querySelector(`#sd-dancer-${d.id}`));
 
   const lowerThird = container.querySelector('#sd-lower-third');
@@ -1223,10 +1303,21 @@ export function renderStage5Stardance(container, stageConfig) {
 
   function clearSpeech() {
     bubbleEl.hidden = true;
-    bubbleEl.classList.remove('is-pop', 'sd-bubble--marek', 'sd-bubble--tereza', 'sd-bubble--jury');
+    bubbleEl.classList.remove(
+      'is-pop',
+      'sd-bubble--marek',
+      'sd-bubble--tereza',
+      'sd-bubble--jury',
+      'sd-bubble--kumzak',
+    );
     marekEl.classList.remove('is-talking');
     terezaEl.classList.remove('is-talking');
     Object.values(jurorEls).forEach((el) => el.classList.remove('is-talking'));
+  }
+
+  function hideKumzak() {
+    kumzakEl.classList.remove('is-shown', 'is-waving', 'is-meowing');
+    kumzakEl.hidden = true;
   }
 
   function showSpeech(speakerName, text, variant) {
@@ -1246,6 +1337,8 @@ export function renderStage5Stardance(container, stageConfig) {
       setFocus('tereza');
     } else if (variant === 'jury') {
       setFocus('jury');
+    } else if (variant === 'kumzak') {
+      setFocus('center');
     }
   }
 
@@ -1306,6 +1399,7 @@ export function renderStage5Stardance(container, stageConfig) {
     const dancer = dancers[dancerIdx];
     const el = dancerEls[dancerIdx];
 
+    stopStardanceTheme();
     setFocus('center');
     discoWrap.classList.add('is-party');
     juryDeskEl.classList.add('is-grooving');
@@ -1381,6 +1475,7 @@ export function renderStage5Stardance(container, stageConfig) {
   async function enterFinaleLineup(runId, withAnnouncement = false) {
     stopStardanceMusic();
     clearSpeech();
+    hideKumzak();
     hidePaddles();
     hideLowerThird();
     discoWrap.classList.remove('is-party');
@@ -1396,9 +1491,9 @@ export function renderStage5Stardance(container, stageConfig) {
     });
 
     setMode('lineup');
+    startStardanceTheme(70);
 
     if (withAnnouncement) {
-      playStardanceFanfare();
       spawnConfettiBurst(confettiEl, 46);
       showSpeech(
         'Marek Eben & Tereza Kostková',
@@ -1406,13 +1501,9 @@ export function renderStage5Stardance(container, stageConfig) {
         'marek',
       );
       terezaEl.classList.add('is-talking');
-      if (!(await wait(1100, runId))) return;
-      startStardanceMusic('theme');
-      if (!(await wait(11725, runId))) return;
+      if (!(await wait(12825, runId))) return;
       clearSpeech();
       setFocus('lineup');
-    } else {
-      startStardanceMusic('theme');
     }
   }
 
@@ -1425,6 +1516,7 @@ export function renderStage5Stardance(container, stageConfig) {
     clearPendingTimers();
     stopStardanceMusic();
     clearSpeech();
+    hideKumzak();
     hidePaddles();
     hideLowerThird();
     setFloorMoveGlow('');
@@ -1433,6 +1525,14 @@ export function renderStage5Stardance(container, stageConfig) {
     startOverlay.hidden = true;
     setMode('show');
     getAudioContext();
+
+    if (startAtIndex === 0) {
+      // Keep the official StarDance theme playing from opening menu until Dancer I starts dancing!
+      startStardanceTheme(52);
+      unlockStardanceTheme();
+    } else {
+      stopStardanceTheme();
+    }
 
     // Reset all dancers off-stage
     dancerEls.forEach((el, i) => {
@@ -1444,9 +1544,8 @@ export function renderStage5Stardance(container, stageConfig) {
     if (startAtIndex === 0 && !skipWelcome) {
       currentShowIndex = -1;
       setFocus('center');
-      playStardanceFanfare();
       spawnConfettiBurst(confettiEl, 30);
-      if (!(await wait(850, runId))) return;
+      if (!(await wait(650, runId))) return;
 
       showSpeech(
         'Marek Eben',
@@ -1461,7 +1560,34 @@ export function renderStage5Stardance(container, stageConfig) {
         'tereza',
       );
       if (!(await wait(11475, runId))) return;
+
+      showSpeech(
+        'Marek Eben',
+        '„Hudbou nás opět okouzlí Martin Kumžák a jeho Moondance Orchestra.“',
+        'marek',
+      );
+      if (!(await wait(11475, runId))) return;
       clearSpeech();
+
+      // Special cutaway: Martin Kumžák pops in as a waving Maneki-neko lucky cat and meows!
+      setFocus('center');
+      kumzakEl.hidden = false;
+      void kumzakEl.offsetWidth;
+      kumzakEl.classList.add('is-shown', 'is-waving');
+      if (!(await wait(650, runId))) return;
+
+      setStardanceThemeVolume(22);
+      showSpeech('Martin Kumžák', '„Mňau!“', 'kumzak');
+      kumzakEl.classList.add('is-meowing');
+      playStardanceMeow();
+      if (!(await wait(900, runId))) return;
+      setStardanceThemeVolume(52);
+      if (!(await wait(3500, runId))) return;
+
+      clearSpeech();
+      kumzakEl.classList.remove('is-shown', 'is-meowing');
+      if (!(await wait(650, runId))) return;
+      hideKumzak();
     }
 
     // Cycle through dancers startAtIndex .. 4
@@ -1496,7 +1622,7 @@ export function renderStage5Stardance(container, stageConfig) {
       if (!(await wait(1150, runId))) return;
       el.classList.remove('is-entering');
 
-      // 3) Full 3x dance routine with music + interludes
+      // 3) Full 3x dance routine with music + interludes (stops StarDance theme right as first dance starts!)
       const finishedDance = await performDanceRoutine(i, runId);
       if (!finishedDance) return;
 
@@ -1540,7 +1666,7 @@ export function renderStage5Stardance(container, stageConfig) {
       el.classList.remove('is-exiting');
     }
 
-    // 7) Grand Finale — All 5 dancers return onto the parquet floor for interactive selection!
+    // 7) Grand Finale — All 5 dancers return onto the parquet floor with StarDance theme playing!
     await enterFinaleLineup(runId, true);
   }
 
@@ -1555,8 +1681,10 @@ export function renderStage5Stardance(container, stageConfig) {
     activeRunId += 1;
     const runId = activeRunId;
     clearPendingTimers();
+    stopStardanceTheme();
     stopStardanceMusic();
     clearSpeech();
+    hideKumzak();
     hidePaddles();
     getAudioContext();
 
@@ -1611,7 +1739,7 @@ export function renderStage5Stardance(container, stageConfig) {
   startBtn.addEventListener('click', () => runFullShow(0));
 
   muteBtn.addEventListener('click', () => {
-    getAudioContext();
+    unlockStardanceTheme();
     setStardanceMuted(!isStardanceMuted());
     syncMuteUI();
   });
@@ -1644,26 +1772,26 @@ export function renderStage5Stardance(container, stageConfig) {
 
   replayAllBtn.addEventListener('click', () => runFullShow(0));
 
-  // Play the classic StarDance theme immediately on the opening start screen (and resume on first gesture if browser paused audio)
-  function unlockIdleAudio(e) {
-    if (isDestroyed || currentMode !== 'idle') return;
-    if (e?.target?.closest?.('#sd-start-btn')) return;
-    getAudioContext();
+  // Play the official StarDance theme immediately on the opening start screen (and unlock on first gesture)
+  function handleUnlockGesture() {
+    if (isDestroyed) return;
+    unlockStardanceTheme();
   }
-  document.addEventListener('pointerdown', unlockIdleAudio);
-  document.addEventListener('keydown', unlockIdleAudio);
+  document.addEventListener('pointerdown', handleUnlockGesture);
+  document.addEventListener('keydown', handleUnlockGesture);
 
-  // Initial sync & idle theme playback
+  // Initial sync & opening theme playback
   syncMuteUI();
   syncSlowUI();
-  startStardanceMusic('theme');
+  startStardanceTheme(72);
 
   return () => {
     isDestroyed = true;
     activeRunId += 1;
-    document.removeEventListener('pointerdown', unlockIdleAudio);
-    document.removeEventListener('keydown', unlockIdleAudio);
+    document.removeEventListener('pointerdown', handleUnlockGesture);
+    document.removeEventListener('keydown', handleUnlockGesture);
     clearPendingTimers();
+    stopStardanceTheme();
     stopStardanceMusic();
   };
 }

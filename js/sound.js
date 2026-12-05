@@ -1216,10 +1216,221 @@ export function startGoulashMusic() {
    Stage 5: StarDance 2026 — Gala SFX & 5 Distinct Dance Music Tracks
    ========================================================================== */
 
+const STARDANCE_YT_VIDEO_ID = 'oXm6fU0g3Do';
+
 let sdMuted = false;
 let sdMusicTimer = null;
 let sdMusicStep = 0;
 let sdMusicBus = null;
+let sdActiveStyle = null;
+
+let sdThemeActive = false;
+let sdThemeVolume = 68;
+let ytPlayer = null;
+let ytReady = false;
+let ytFailed = false;
+let ytApiRequested = false;
+let ytPlayingConfirmed = false;
+let ytFallbackTimer = null;
+
+function clearYtFallbackTimer() {
+  if (ytFallbackTimer) {
+    clearTimeout(ytFallbackTimer);
+    ytFallbackTimer = null;
+  }
+}
+
+function applyYouTubePlayback() {
+  if (!ytReady || !ytPlayer) return;
+  try {
+    if (sdThemeActive) {
+      if (sdMuted) {
+        ytPlayer.mute();
+      } else {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(sdThemeVolume);
+      }
+      ytPlayer.playVideo();
+    } else {
+      ytPlayer.pauseVideo();
+    }
+  } catch {
+    // Ignore transient YouTube IFrame API errors
+  }
+}
+
+function initYouTubePlayerInstance() {
+  if (ytPlayer || ytFailed || !window.YT || !window.YT.Player) return;
+  const hostId = 'sd-yt-theme-slot';
+  let hostWrap = document.getElementById('sd-yt-theme-host');
+  if (!hostWrap) {
+    hostWrap = document.createElement('div');
+    hostWrap.id = 'sd-yt-theme-host';
+    hostWrap.setAttribute('aria-hidden', 'true');
+    hostWrap.style.cssText =
+      'position:fixed;left:-9999px;top:-9999px;width:240px;height:135px;opacity:0.01;pointer-events:none;overflow:hidden;z-index:-1;';
+    const slot = document.createElement('div');
+    slot.id = hostId;
+    hostWrap.appendChild(slot);
+    document.body.appendChild(hostWrap);
+  }
+
+  try {
+    ytPlayer = new window.YT.Player(hostId, {
+      height: '135',
+      width: '240',
+      videoId: STARDANCE_YT_VIDEO_ID,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        loop: 1,
+        playlist: STARDANCE_YT_VIDEO_ID,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0,
+        origin: window.location.origin,
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          applyYouTubePlayback();
+        },
+        onStateChange: (ev) => {
+          if (!window.YT || !window.YT.PlayerState) return;
+          if (ev.data === window.YT.PlayerState.PLAYING) {
+            ytPlayingConfirmed = true;
+            clearYtFallbackTimer();
+            // Switch cleanly off procedural fallback once real YouTube stream is playing
+            if (sdActiveStyle === 'theme') {
+              stopStardanceMusic();
+            }
+            if (!sdThemeActive) {
+              try { ytPlayer.pauseVideo(); } catch {}
+            } else if (!sdMuted) {
+              try {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(sdThemeVolume);
+              } catch {}
+            }
+          } else if (ev.data === window.YT.PlayerState.ENDED && sdThemeActive) {
+            try {
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+            } catch {}
+          }
+        },
+        onError: () => {
+          ytFailed = true;
+          ytReady = false;
+          clearYtFallbackTimer();
+          if (sdThemeActive && sdActiveStyle !== 'theme') {
+            startStardanceMusic('theme');
+          }
+        },
+      },
+    });
+  } catch {
+    ytFailed = true;
+  }
+}
+
+function ensureYouTubeThemePlayer() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+    ytFailed = true;
+    return false;
+  }
+  if (ytFailed) return false;
+
+  if (window.YT && window.YT.Player) {
+    initYouTubePlayerInstance();
+    return true;
+  }
+
+  if (!ytApiRequested) {
+    ytApiRequested = true;
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === 'function') {
+        try { prevReady(); } catch {}
+      }
+      initYouTubePlayerInstance();
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.async = true;
+    tag.onerror = () => {
+      ytFailed = true;
+      clearYtFallbackTimer();
+      if (sdThemeActive && sdActiveStyle !== 'theme') {
+        startStardanceMusic('theme');
+      }
+    };
+    document.head.appendChild(tag);
+  }
+  return true;
+}
+
+export function startStardanceTheme(volume = 68) {
+  sdThemeActive = true;
+  sdThemeVolume = Math.max(0, Math.min(100, volume));
+  clearYtFallbackTimer();
+
+  const canTryYt = ensureYouTubeThemePlayer();
+  if (!canTryYt || ytFailed) {
+    if (sdActiveStyle !== 'theme') startStardanceMusic('theme');
+    return;
+  }
+
+  if (ytReady) {
+    applyYouTubePlayback();
+  }
+
+  // If YouTube hasn't begun playing after 3.2s (e.g., offline or blocked), fall back to procedural theme seamlessly
+  if (!ytPlayingConfirmed) {
+    ytFallbackTimer = setTimeout(() => {
+      ytFallbackTimer = null;
+      if (sdThemeActive && !ytPlayingConfirmed && sdActiveStyle !== 'theme') {
+        startStardanceMusic('theme');
+      }
+    }, 3200);
+  }
+}
+
+export function setStardanceThemeVolume(volume = 68) {
+  sdThemeVolume = Math.max(0, Math.min(100, volume));
+  if (ytReady && ytPlayer && sdThemeActive && !sdMuted) {
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(sdThemeVolume);
+    } catch {}
+  }
+}
+
+export function unlockStardanceTheme() {
+  getAudioContext();
+  if (!sdThemeActive) return;
+  if (ytReady && ytPlayer) {
+    applyYouTubePlayback();
+  } else if (ytFailed && sdActiveStyle !== 'theme') {
+    startStardanceMusic('theme');
+  }
+}
+
+export function stopStardanceTheme() {
+  sdThemeActive = false;
+  clearYtFallbackTimer();
+  if (ytReady && ytPlayer) {
+    try {
+      ytPlayer.pauseVideo();
+    } catch {}
+  }
+  if (sdActiveStyle === 'theme') {
+    stopStardanceMusic();
+  }
+}
 
 export function setStardanceMuted(muted) {
   sdMuted = Boolean(muted);
@@ -1232,6 +1443,16 @@ export function setStardanceMuted(muted) {
       // Ignore audio ramp errors
     }
   }
+  if (ytReady && ytPlayer) {
+    try {
+      if (sdMuted) {
+        ytPlayer.mute();
+      } else if (sdThemeActive) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(sdThemeVolume);
+      }
+    } catch {}
+  }
 }
 
 export function isStardanceMuted() {
@@ -1239,6 +1460,7 @@ export function isStardanceMuted() {
 }
 
 export function stopStardanceMusic() {
+  sdActiveStyle = null;
   if (sdMusicTimer) {
     clearInterval(sdMusicTimer);
     sdMusicTimer = null;
@@ -1427,10 +1649,58 @@ export function playStardancePaddleDing(idx = 0) {
   sdTone(ctx, ctx.destination, now + 0.015, f * 1.5, 0.24, 'triangle', 0.025, 4200);
 }
 
+export function playStardanceMeow() {
+  if (sdMuted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Expressive playful Maneki-neko "Mňau!" pitch contour + warm nasal formant filter
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const bp = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+
+  osc1.type = 'sawtooth';
+  osc2.type = 'triangle';
+
+  osc1.frequency.setValueAtTime(510, now);
+  osc1.frequency.exponentialRampToValueAtTime(860, now + 0.16);
+  osc1.frequency.exponentialRampToValueAtTime(465, now + 0.56);
+
+  osc2.frequency.setValueAtTime(1020, now);
+  osc2.frequency.exponentialRampToValueAtTime(1720, now + 0.16);
+  osc2.frequency.exponentialRampToValueAtTime(930, now + 0.56);
+
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1050, now);
+  bp.frequency.linearRampToValueAtTime(1650, now + 0.18);
+  bp.frequency.linearRampToValueAtTime(820, now + 0.56);
+  bp.Q.setValueAtTime(2.6, now);
+
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.11, now + 0.05);
+  g.gain.setValueAtTime(0.095, now + 0.24);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + 0.58);
+
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.35, now);
+
+  osc1.connect(bp);
+  osc2.connect(g2).connect(bp);
+  bp.connect(g).connect(ctx.destination);
+
+  osc1.start(now);
+  osc2.start(now);
+  osc1.stop(now + 0.6);
+  osc2.stop(now + 0.6);
+}
+
 export function startStardanceMusic(style = 'disco', tempoScale = 1.0) {
   stopStardanceMusic();
   const ctx = getCtx();
   if (!ctx) return;
+  sdActiveStyle = style;
 
   const ensureBus = (c) => {
     if (!sdMusicBus) {
