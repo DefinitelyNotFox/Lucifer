@@ -323,17 +323,21 @@ function createBallroomBackdropSvg() {
 }
 
 /**
- * Marek Eben — Beloved gentleman host in black tuxedo, bow tie, microphone & cue card.
+ * Marek Eben — Beloved gentleman host outfit (black tuxedo, bow tie, microphone & cue card)
+ * designed to pair seamlessly with his real photo head cutout.
  */
 function createMarekSvg() {
   return `
-    <svg viewBox="0 0 150 220" class="sd-host-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg viewBox="0 74 150 146" class="sd-host-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <ellipse cx="75" cy="212" rx="34" ry="7" fill="rgba(0,0,0,0.34)"/>
       <!-- Trousers & dress shoes -->
       <path d="M56 154 L72 154 L70 202 L54 202 Z" fill="#181b24" stroke="#241914" stroke-width="2.8"/>
       <path d="M78 154 L94 154 L96 202 L80 202 Z" fill="#181b24" stroke="#241914" stroke-width="2.8"/>
       <ellipse cx="60" cy="206" rx="12" ry="5.5" fill="#111" stroke="#241914" stroke-width="2.4"/>
       <ellipse cx="90" cy="206" rx="12" ry="5.5" fill="#111" stroke="#241914" stroke-width="2.4"/>
+
+      <!-- Subtle neck stub behind photo head -->
+      <rect x="68" y="76" width="14" height="14" rx="5" fill="#e5b38c" stroke="#241914" stroke-width="2.2"/>
 
       <!-- Classic Black Tuxedo Jacket -->
       <g class="sd-host-torso">
@@ -368,41 +372,21 @@ function createMarekSvg() {
         <circle cx="119" cy="104" r="6.5" fill="#d9dfe8" stroke="#241914" stroke-width="2.2"/>
         <circle cx="107" cy="130" r="6.5" fill="#f5cca8" stroke="#241914" stroke-width="2.4"/>
       </g>
-
-      <!-- Marek's Head -->
-      <g class="sd-host-head">
-        <rect x="68" y="76" width="14" height="14" rx="5" fill="#efc19c" stroke="#241914" stroke-width="2.4"/>
-        <circle cx="49" cy="57" r="5" fill="#f5cca8" stroke="#241914" stroke-width="2.2"/>
-        <circle cx="101" cy="57" r="5" fill="#f5cca8" stroke="#241914" stroke-width="2.2"/>
-        <ellipse cx="75" cy="54" rx="26" ry="28" fill="#f6cfa9" stroke="#241914" stroke-width="2.8"/>
-        <!-- Neatly parted gray-brown hair -->
-        <path d="M49 52 C48 26 68 20 82 24 C96 27 104 38 101 52 C94 38 82 35 66 39 C58 41 53 46 49 52 Z"
-          fill="#7b7470" stroke="#241914" stroke-width="2.6" stroke-linejoin="round"/>
-        <!-- Gentlemanly eyes & brows -->
-        <path d="M59 46 Q65 43 70 46" fill="none" stroke="#5b524c" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M80 46 Q85 43 91 46" fill="none" stroke="#5b524c" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="65" cy="53" r="3.2" fill="#241914"/>
-        <circle cx="85" cy="53" r="3.2" fill="#241914"/>
-        <circle cx="66" cy="52" r="1.1" fill="#fff"/>
-        <circle cx="86" cy="52" r="1.1" fill="#fff"/>
-        <!-- Warm knowing smile / talking mouth -->
-        <path class="sd-host-mouth-idle" d="M66 67 Q75 73 84 66" fill="none" stroke="#241914" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse class="sd-host-mouth-talk" cx="75" cy="68" rx="6.5" ry="4.8" fill="#6f1924" stroke="#241914" stroke-width="2.2"/>
-      </g>
     </svg>
   `;
 }
 
 /**
- * Tereza Kostková — Radiant host in shimmering ruby-gold evening gown & microphone.
+ * Tereza Kostková — Radiant host outfit (shimmering ruby-gold evening gown & microphone)
+ * designed to pair seamlessly with her real photo head cutout.
  */
 function createTerezaSvg() {
   return `
-    <svg viewBox="0 0 150 220" class="sd-host-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg viewBox="0 74 150 146" class="sd-host-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <ellipse cx="75" cy="212" rx="38" ry="7" fill="rgba(0,0,0,0.34)"/>
-      <!-- Back wavy brunette hair -->
-      <path d="M44 46 C38 72 42 92 50 96 L100 96 C108 92 112 72 106 46 Z"
-        fill="#47281b" stroke="#241914" stroke-width="2.8" stroke-linejoin="round"/>
+
+      <!-- Subtle neck stub behind photo head -->
+      <rect x="69" y="75" width="12" height="14" rx="5" fill="#ecc09e" stroke="#241914" stroke-width="2.2"/>
 
       <!-- Glamorous Ruby & Gold Evening Gown -->
       <g class="sd-host-torso">
@@ -430,43 +414,18 @@ function createTerezaSvg() {
         <path d="M98 94 C114 108 114 130 102 138" fill="none" stroke="#241914" stroke-width="2.4" stroke-linecap="round"/>
         <circle cx="102" cy="138" r="6" fill="#f8d2b4" stroke="#241914" stroke-width="2.2"/>
       </g>
-
-      <!-- Tereza's Head -->
-      <g class="sd-host-head">
-        <rect x="69" y="75" width="12" height="14" rx="5" fill="#f2c4a2" stroke="#241914" stroke-width="2.2"/>
-        <ellipse cx="75" cy="53" rx="24.5" ry="26.5" fill="#f9d5b8" stroke="#241914" stroke-width="2.8"/>
-        <!-- Golden drop earrings -->
-        <circle cx="50" cy="64" r="3.5" fill="#f7dc84" stroke="#241914" stroke-width="1.6"/>
-        <circle cx="100" cy="64" r="3.5" fill="#f7dc84" stroke="#241914" stroke-width="1.6"/>
-        <!-- Wavy dark-brown hair framing face -->
-        <path d="M47 54 C46 25 65 20 77 22 C93 24 105 34 103 54 C97 41 87 36 74 37 C62 38 53 44 47 54 Z"
-          fill="#543020" stroke="#241914" stroke-width="2.6" stroke-linejoin="round"/>
-        <!-- Radiant eyes & rosy cheeks -->
-        <circle cx="65" cy="52" r="3.2" fill="#241914"/>
-        <circle cx="85" cy="52" r="3.2" fill="#241914"/>
-        <circle cx="66" cy="51" r="1.1" fill="#fff"/>
-        <circle cx="86" cy="51" r="1.1" fill="#fff"/>
-        <ellipse cx="57" cy="60" rx="4.5" ry="2.6" fill="#f28b99" opacity="0.5"/>
-        <ellipse cx="93" cy="60" rx="4.5" ry="2.6" fill="#f28b99" opacity="0.5"/>
-        <!-- Bright red lipstick smile / talking mouth -->
-        <path class="sd-host-mouth-idle" d="M66 65 Q75 73 84 65" fill="#d6324c" stroke="#241914" stroke-width="2.2" stroke-linecap="round"/>
-        <ellipse class="sd-host-mouth-talk" cx="75" cy="67" rx="6.2" ry="4.8" fill="#8f182a" stroke="#241914" stroke-width="2.2"/>
-      </g>
     </svg>
   `;
 }
 
 /**
- * Illustrated 2026 Jury Member bust sitting behind the golden StarDance jury desk.
+ * Illustrated 2026 Jury Member shoulders/outfit sitting behind the golden StarDance jury desk,
+ * paired with each juror's real photo head cutout.
  */
 function createJurorSvg(juror) {
-  let hairBack = '';
-  let hairFront = '';
   let extras = '';
 
   if (juror.style === 'tatiana') {
-    hairBack = `<path d="M22 42 C18 68 23 84 30 88 L90 88 C97 84 102 68 98 42 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.8"/>`;
-    hairFront = `<path d="M26 48 C27 20 50 15 62 18 C78 18 94 28 93 48 C85 36 74 32 60 34 C46 35 34 40 26 48 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.6"/>`;
     extras = `
       <!-- Pearl necklace -->
       <circle cx="48" cy="92" r="3" fill="#fffdf7" stroke="#241914" stroke-width="1.4"/>
@@ -475,55 +434,30 @@ function createJurorSvg(juror) {
       <circle cx="72" cy="92" r="3" fill="#fffdf7" stroke="#241914" stroke-width="1.4"/>
     `;
   } else if (juror.style === 'richard') {
-    hairFront = `<path d="M32 45 C32 22 52 17 64 19 C78 21 89 31 88 45 C80 35 70 33 60 34 C48 34 39 38 32 45 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.6"/>`;
     extras = `
-      <!-- Stylish dark-rim glasses & short beard stubble -->
-      <path d="M40 66 Q60 82 80 66" fill="none" stroke="#4c3e36" stroke-width="4" opacity="0.45" stroke-linecap="round"/>
-      <rect x="40" y="45" width="16" height="12" rx="4" fill="rgba(255,255,255,0.22)" stroke="#241914" stroke-width="2.2"/>
-      <rect x="64" y="45" width="16" height="12" rx="4" fill="rgba(255,255,255,0.22)" stroke="#241914" stroke-width="2.2"/>
-      <line x1="56" y1="50" x2="64" y2="50" stroke="#241914" stroke-width="2.2"/>
       <!-- Open shirt collar -->
       <polygon points="52,85 68,85 60,104" fill="#fffdf7" stroke="#241914" stroke-width="1.8"/>
     `;
   } else if (juror.style === 'jana') {
-    hairBack = `<path d="M25 44 C22 65 26 78 34 83 L86 83 C94 78 98 65 95 44 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.8"/>`;
-    hairFront = `<path d="M28 47 C30 21 50 16 64 18 C80 20 92 29 91 47 C82 35 71 32 58 35 C46 37 36 40 28 47 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.6"/>`;
     extras = `
-      <!-- Artistic golden statement earrings & gold scarf accent -->
-      <circle cx="31" cy="62" r="4" fill="#f7dc84" stroke="#241914" stroke-width="1.6"/>
-      <circle cx="89" cy="62" r="4" fill="#f7dc84" stroke="#241914" stroke-width="1.6"/>
-      <path d="M46 86 Q60 98 74 86" fill="none" stroke="#f7dc84" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Artistic golden collar accent -->
+      <path d="M46 88 Q60 99 74 88" fill="none" stroke="#f7dc84" stroke-width="4.2" stroke-linecap="round"/>
     `;
   } else {
-    // Zdeněk Chlopčík — classic sharp suit, tie, distinguished silver-gray hair & stern eyebrows
-    hairFront = `<path d="M32 45 C33 21 51 17 62 19 C77 20 88 30 88 45 C79 34 70 32 60 33 C49 34 39 38 32 45 Z" fill="${juror.hair}" stroke="#241914" stroke-width="2.6"/>`;
+    // Zdeněk Chlopčík — classic sharp suit + crimson tie
     extras = `
       <!-- Shirt + crimson tie -->
       <polygon points="50,85 70,85 60,108" fill="#fffdf7" stroke="#241914" stroke-width="1.8"/>
       <polygon points="57,88 63,88 65,107 60,113 55,107" fill="#b82334" stroke="#241914" stroke-width="1.6"/>
-      <!-- Expressive judge eyebrows -->
-      <path d="M43 43 L54 45" stroke="#4d4c52" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M77 43 L66 45" stroke="#4d4c52" stroke-width="2.8" stroke-linecap="round"/>
     `;
   }
 
   return `
-    <svg viewBox="0 0 120 116" class="sd-juror-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      ${hairBack}
+    <svg viewBox="0 74 120 42" class="sd-juror-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Subtle neck stub behind photo head -->
+      <rect x="53" y="75" width="14" height="14" rx="4" fill="${juror.skin}" stroke="#241914" stroke-width="2.2"/>
       <!-- Shoulders / Outfit -->
       <path d="M24 94 C28 82 92 82 96 94 L102 116 L18 116 Z" fill="${juror.dress}" stroke="#241914" stroke-width="3"/>
-      <!-- Neck & Head -->
-      <rect x="53" y="72" width="14" height="15" rx="4" fill="${juror.skin}" stroke="#241914" stroke-width="2.2"/>
-      <ellipse cx="60" cy="51" rx="24" ry="26" fill="${juror.skin}" stroke="#241914" stroke-width="2.8"/>
-      ${hairFront}
-      <!-- Eyes -->
-      <circle cx="50" cy="51" r="3" fill="#241914"/>
-      <circle cx="70" cy="51" r="3" fill="#241914"/>
-      <circle cx="51" cy="50" r="1" fill="#fff"/>
-      <circle cx="71" cy="50" r="1" fill="#fff"/>
-      <!-- Mouth idle vs talking -->
-      <path class="sd-juror-mouth-idle" d="M51 64 Q60 70 69 64" fill="none" stroke="#241914" stroke-width="2.4" stroke-linecap="round"/>
-      <ellipse class="sd-juror-mouth-talk" cx="60" cy="65" rx="6" ry="4.5" fill="#701824" stroke="#241914" stroke-width="2"/>
       ${extras}
     </svg>
   `;
@@ -877,6 +811,12 @@ export function renderStage5Stardance(container, stageConfig) {
     franta: stageConfig.frantaPhoto || 'assets/franta-head.png',
     honza: stageConfig.honzaPhoto || 'assets/honza-head.png',
     martin: stageConfig.martinPhoto || 'assets/martin-head.png',
+    marek: stageConfig.marekPhoto || 'assets/marek-head.png',
+    tereza: stageConfig.terezaPhoto || 'assets/tereza-head.png',
+    tatiana: stageConfig.tatianaPhoto || 'assets/tatiana-head.png',
+    richard: stageConfig.richardPhoto || 'assets/richard-head.png',
+    jana: stageConfig.janaPhoto || 'assets/jana-head.png',
+    zdenek: stageConfig.zdenekPhoto || 'assets/zdenek-head.png',
   };
 
   const dancers = buildDancers(photos);
@@ -979,7 +919,12 @@ export function renderStage5Stardance(container, stageConfig) {
                     </div>
                     <div class="sd-paddle-stick"></div>
                   </div>
-                  ${createJurorSvg(j)}
+                  <div class="sd-juror-figure">
+                    <div class="sd-juror-head-wrap sd-juror-head-wrap--${j.id}">
+                      <img src="${photos[j.id]}" alt="${j.name}" class="sd-juror-head-img" draggable="false" />
+                    </div>
+                    ${createJurorSvg(j)}
+                  </div>
                   <span class="sd-juror-tag">${j.shortName}</span>
                 </div>
               `,
@@ -993,12 +938,22 @@ export function renderStage5Stardance(container, stageConfig) {
 
         <!-- Hosts Layer: Marek Eben (Left Wing) & Tereza Kostková (Right Wing) -->
         <div id="sd-host-marek" class="sd-host sd-host--marek" aria-label="Marek Eben">
-          ${createMarekSvg()}
+          <div class="sd-host-figure">
+            <div class="sd-host-head-wrap sd-host-head-wrap--marek">
+              <img src="${photos.marek}" alt="Marek Eben" class="sd-host-head-img" draggable="false" />
+            </div>
+            ${createMarekSvg()}
+          </div>
           <span class="sd-host-tag">Marek Eben</span>
         </div>
 
         <div id="sd-host-tereza" class="sd-host sd-host--tereza" aria-label="Tereza Kostková">
-          ${createTerezaSvg()}
+          <div class="sd-host-figure">
+            <div class="sd-host-head-wrap sd-host-head-wrap--tereza">
+              <img src="${photos.tereza}" alt="Tereza Kostková" class="sd-host-head-img" draggable="false" />
+            </div>
+            ${createTerezaSvg()}
+          </div>
           <span class="sd-host-tag">Tereza Kostková</span>
         </div>
 
@@ -1080,15 +1035,9 @@ export function renderStage5Stardance(container, stageConfig) {
         <!-- Opening Gala Start Overlay -->
         <div id="sd-start-overlay" class="sd-start-overlay">
           <div class="sd-start-card">
-            <div class="sd-start-eyebrow">★ ČT1 GALA SPECIÁL 2026 ★</div>
-            <h2 class="sd-start-title">StarDance</h2>
-            <p class="sd-start-sub">…když hvězdy tančí</p>
-            <p class="sd-start-desc">
-              Marek Eben, Tereza Kostková, porota 2026 a pět nezapomenutelných sólových čísel.<br/>
-              <strong>Sleduj pozorně taneční kroky každého účastníka!</strong>
-            </p>
+            <h2 class="sd-start-title">Stardance</h2>
             <button id="sd-start-btn" type="button" class="sd-start-btn">
-              ✨ Zahájit taneční večer
+              Začít taneční večer
             </button>
           </div>
         </div>
@@ -1365,7 +1314,7 @@ export function renderStage5Stardance(container, stageConfig) {
         'marek',
       );
       terezaEl.classList.add('is-talking');
-      if (!(await wait(3800, runId))) return;
+      if (!(await wait(9500, runId))) return;
       clearSpeech();
       setFocus('lineup');
     }
@@ -1408,14 +1357,14 @@ export function renderStage5Stardance(container, stageConfig) {
         '„Krásný dobrý večer! Vítejte u StarDance… když hvězdy tančí — a dnes se modlíme hlavně za to, aby parket zůstal vcelku.“',
         'marek',
       );
-      if (!(await wait(3400, runId))) return;
+      if (!(await wait(8500, runId))) return;
 
       showSpeech(
         'Tereza Kostková',
         '„Pět statečných tanečníků, pět šílených tanců a naše skvělá porota 2026! Sledujte pozorně každý krok — jdeme na to!“',
         'tereza',
       );
-      if (!(await wait(3400, runId))) return;
+      if (!(await wait(8500, runId))) return;
       clearSpeech();
     }
 
@@ -1438,7 +1387,7 @@ export function renderStage5Stardance(container, stageConfig) {
       const hostLabel = d.hostId === 'marek' ? 'Marek Eben' : 'Tereza Kostková';
       showSpeech(hostLabel, d.hostIntro, d.hostId);
       showLowerThird(d, 'Přichází na parket…', -1, true);
-      if (!(await wait(3700, runId))) return;
+      if (!(await wait(9250, runId))) return;
       clearSpeech();
 
       // 2) Dancer enters joyfully onto center floor
@@ -1461,7 +1410,7 @@ export function renderStage5Stardance(container, stageConfig) {
       const jurorEl = jurorEls[d.jurorId];
       showSpeech(jurorMeta.name, d.juryComment, 'jury');
       if (jurorEl) jurorEl.classList.add('is-talking');
-      if (!(await wait(3900, runId))) return;
+      if (!(await wait(9750, runId))) return;
 
       // 5) All 4 StarDance 2026 jurors pop up their golden score paddles!
       if (jurorEl) jurorEl.classList.remove('is-talking');

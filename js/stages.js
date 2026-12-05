@@ -62,6 +62,12 @@ export const STAGES = [
     frantaPhoto: 'assets/franta-head.png',
     honzaPhoto: 'assets/honza-head.png',
     martinPhoto: 'assets/martin-head.png',
+    marekPhoto: 'assets/marek-head.png',
+    terezaPhoto: 'assets/tereza-head.png',
+    tatianaPhoto: 'assets/tatiana-head.png',
+    richardPhoto: 'assets/richard-head.png',
+    janaPhoto: 'assets/jana-head.png',
+    zdenekPhoto: 'assets/zdenek-head.png',
     render: renderStage5Stardance,
   },
 ];

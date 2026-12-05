@@ -8333,16 +8333,39 @@ body {
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.sd-juror-svg {
+.sd-juror-figure {
   width: 9.2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sd-juror-head-wrap {
+  position: relative;
+  z-index: 4;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 2px 3px rgba(14, 10, 8, 0.52));
+}
+
+.sd-juror-head-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Calibrated face scale across all 4 real 2026 jurors behind the golden desk */
+.sd-juror-head-wrap--tatiana { width: 72%; margin-bottom: -11%; }
+.sd-juror-head-wrap--richard { width: 72%; margin-bottom: -11%; }
+.sd-juror-head-wrap--jana { width: 72%; margin-bottom: -11.5%; }
+.sd-juror-head-wrap--zdenek { width: 52%; margin-bottom: -10.5%; }
+
+.sd-juror-svg {
+  width: 100%;
   height: auto;
   display: block;
   overflow: visible;
+  z-index: 2;
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
-}
-
-.sd-juror .sd-juror-mouth-talk {
-  opacity: 0;
 }
 
 .sd-juror.is-talking {
@@ -8351,14 +8374,13 @@ body {
   z-index: 4;
 }
 
-.sd-juror.is-talking .sd-juror-mouth-idle {
-  opacity: 0;
+.sd-juror.is-talking .sd-juror-head-wrap {
+  animation: sdJurorHeadBob 0.34s ease-in-out infinite alternate;
 }
 
-.sd-juror.is-talking .sd-juror-mouth-talk {
-  opacity: 1;
-  transform-origin: 60px 65px;
-  animation: sdMouthTalk 0.2s ease-in-out infinite alternate;
+@keyframes sdJurorHeadBob {
+  0% { transform: rotate(-4deg) translateY(0); }
+  100% { transform: rotate(4.5deg) translateY(-0.35cqw) scale(1.04); }
 }
 
 .sd-jury-desk.is-grooving .sd-juror {
@@ -8391,7 +8413,7 @@ body {
 /* Iconic Golden StarDance Score Paddle popping up above each juror! */
 .sd-paddle {
   position: absolute;
-  top: -4.2cqw;
+  top: -4.4cqw;
   left: 50%;
   transform: translateX(-50%) translateY(4.5cqw) scale(0.25) rotate(-18deg);
   opacity: 0;
@@ -8490,11 +8512,35 @@ body {
 .sd-host--marek { left: 4.5%; }
 .sd-host--tereza { right: 4.5%; }
 
+.sd-host-figure {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sd-host-head-wrap {
+  position: relative;
+  z-index: 4;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 3px 4px rgba(14, 10, 8, 0.48));
+}
+
+.sd-host-head-wrap--marek { width: 48%; margin-bottom: -11%; }
+.sd-host-head-wrap--tereza { width: 52%; margin-bottom: -10.5%; }
+
+.sd-host-head-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .sd-host-svg {
   width: 100%;
   height: auto;
   display: block;
   overflow: visible;
+  z-index: 2;
   filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
 }
 
@@ -8511,24 +8557,14 @@ body {
   white-space: nowrap;
 }
 
-.sd-host .sd-host-mouth-talk { opacity: 0; }
-
 .sd-host.is-talking {
   transform: scale(1.07) translateY(-0.6cqw);
   filter: drop-shadow(0 0 14px rgba(255, 232, 148, 0.72));
   z-index: 19;
 }
 
-.sd-host.is-talking .sd-host-mouth-idle { opacity: 0; }
-.sd-host.is-talking .sd-host-mouth-talk {
-  opacity: 1;
-  transform-origin: 75px 68px;
-  animation: sdMouthTalk 0.2s ease-in-out infinite alternate;
-}
-
-.sd-host.is-talking .sd-host-head {
-  transform-origin: 75px 82px;
-  animation: sdHostHeadBob 0.38s ease-in-out infinite alternate;
+.sd-host.is-talking .sd-host-head-wrap {
+  animation: sdHostHeadBob 0.36s ease-in-out infinite alternate;
 }
 
 .sd-host.is-talking .sd-host-arm-mic {
@@ -8536,14 +8572,9 @@ body {
   animation: sdHostMicWave 0.42s ease-in-out infinite alternate;
 }
 
-@keyframes sdMouthTalk {
-  0% { transform: scale(1, 0.35); }
-  100% { transform: scale(1.05, 1.15); }
-}
-
 @keyframes sdHostHeadBob {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3.5deg) translateY(-1.5px); }
+  0% { transform: rotate(-3.5deg) translateY(0); }
+  100% { transform: rotate(4deg) translateY(-0.35cqw) scale(1.03); }
 }
 
 @keyframes sdHostMicWave {
@@ -9186,50 +9217,29 @@ body {
 }
 
 .sd-start-card {
-  width: min(560px, 86%);
-  padding: 2.4cqw 2.8cqw;
+  width: min(440px, 82%);
+  padding: 2.8cqw 3.2cqw;
   border-radius: clamp(14px, 2cqw, 24px);
   background: linear-gradient(180deg, rgba(24, 30, 56, 0.96) 0%, rgba(13, 17, 34, 0.98) 100%);
   border: clamp(2.4px, 0.32cqw, 3.6px) solid #e5b143;
   box-shadow: 0 0 0 2px #241914, 0 22px 50px rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.9cqw;
   text-align: center;
   color: #fffdf7;
-}
-
-.sd-start-eyebrow {
-  font-family: var(--font-royal-display);
-  font-size: clamp(0.68rem, 1.2cqw, 0.88rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #f7dc84;
-  margin-bottom: 0.45cqw;
 }
 
 .sd-start-title {
   margin: 0;
   font-family: var(--font-royal-display);
-  font-size: clamp(1.9rem, 5cqw, 3.4rem);
+  font-size: clamp(2.1rem, 5.4cqw, 3.6rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   color: #fff2b2;
   text-shadow: 0 4px 0 #241914, 0 0 24px rgba(247, 214, 114, 0.52);
   line-height: 1.05;
-}
-
-.sd-start-sub {
-  margin: 0.2cqw 0 1.2cqw;
-  font-family: var(--font-royal-serif);
-  font-style: italic;
-  font-size: clamp(0.92rem, 1.9cqw, 1.35rem);
-  color: #f3c869;
-}
-
-.sd-start-desc {
-  margin: 0 0 1.65cqw;
-  font-family: var(--font-body);
-  font-size: clamp(0.78rem, 1.42cqw, 1rem);
-  line-height: 1.45;
-  color: #e9e4d5;
 }
 
 .sd-start-btn {
@@ -9283,6 +9293,10 @@ body {
   .sd-jury-desk {
     width: 60cqw;
     bottom: 40%;
+  }
+
+  .sd-juror-figure {
+    width: 11.8cqw;
   }
 
   .sd-host {
@@ -9349,7 +9363,7 @@ body {
   .sd-bubble--marek,
   .sd-bubble--tereza,
   .sd-bubble--jury {
-    top: 8.4%;
+    top: 7.5%;
     left: 50%;
     width: 92%;
     padding: 2cqw 3cqw 2.3cqw;
@@ -9387,7 +9401,7 @@ body {
     margin-bottom: -0.3cqw;
   }
 
-  .sd-juror-svg {
+  .sd-juror-figure {
     width: 17.8cqw;
   }
 
@@ -9398,7 +9412,7 @@ body {
   }
 
   .sd-paddle {
-    top: -7.6cqw;
+    top: -8.2cqw;
   }
 
   .sd-paddle-disc {
@@ -9432,7 +9446,7 @@ body {
   /* Hosts framing the side wings cleanly BELOW the Jury Desk and ABOVE the foreground dance area */
   .sd-host {
     width: 15.8cqw;
-    bottom: 48%;
+    bottom: 42.5%;
     z-index: 15;
   }
 
@@ -9584,23 +9598,14 @@ body {
 
   /* Opening Start Card (Mobile) */
   .sd-start-card {
-    width: 90%;
-    padding: 6cqw 5cqw;
+    width: 86%;
+    padding: 6.5cqw 5.5cqw;
     border-radius: 5cqw;
+    gap: 4.8cqw;
   }
 
   .sd-start-title {
-    font-size: clamp(2rem, 11.5cqw, 2.9rem);
-  }
-
-  .sd-start-sub {
-    font-size: clamp(0.96rem, 4.5cqw, 1.24rem);
-    margin-bottom: 3cqw;
-  }
-
-  .sd-start-desc {
-    font-size: clamp(0.84rem, 3.7cqw, 0.98rem);
-    margin-bottom: 4.5cqw;
+    font-size: clamp(2.1rem, 12cqw, 3rem);
   }
 
   .sd-start-btn {
