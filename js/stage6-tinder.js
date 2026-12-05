@@ -317,7 +317,7 @@ function buildProfiles(photos) {
       photoHotspots: [],
       flawLabel: 'VOLÍ SPD! 🗳️',
       hintTarget: 'bio',
-      hintNudge: 'Vypadá bezchybně… ale přečti si poslední větu v popisku nebo její štítky!',
+      hintNudge: 'Vypadá bezchybně… ale přečti si poslední větu v popisku!',
       flawFoundSpeech:
         '„Chiruržka, lyžuje, vaří, chce pět dětí… VOLÍ SPD?! Tak to byla absolutní stopka! Rychle pryč, než mi z toho praskne žilka!“',
       martinMood: 'disgusted',
@@ -560,15 +560,8 @@ export function renderStage6Tinder(container, stageConfig) {
 
       <!-- MAIN INTERACTIVE VIEW (Swiping + Match + Chat + Panic + Phone Close) -->
       <div class="tn-layout" id="tn-layout">
-        <!-- LEFT / TOP: Martin + Comic Speech Bubble + Progress -->
+        <!-- LEFT / TOP: Martin + Progress -->
         <aside class="tn-martin-panel" id="tn-martin-panel">
-          <div class="tn-speech-bubble" id="tn-speech-bubble" role="status" aria-live="polite">
-            <div class="tn-speech-speaker">Martin</div>
-            <p class="tn-speech-text" id="tn-speech-text">
-              „Tak jdu si najít dokonalou holku! Ale žádné kompromisy — na každé najdi chybu a klikni na ni!“
-            </p>
-          </div>
-
           <!-- Desktop illustrated Martin on couch -->
           <div class="tn-martin-desktop">
             ${createMartinCharacterHtml(martinPhoto)}
@@ -635,6 +628,12 @@ export function renderStage6Tinder(container, stageConfig) {
               <div class="tn-swipe-view" id="tn-swipe-view">
                 <div class="tn-card-stage" id="tn-card-stage">
                   <!-- Active profile card mounted dynamically here -->
+                </div>
+
+                <!-- On-demand Martin reaction toast (hidden until flaw/hint/perfect) -->
+                <div class="tn-reaction-toast" id="tn-reaction-toast" role="status" aria-live="polite" hidden>
+                  <img src="${martinPhoto}" alt="" class="tn-reaction-avatar" aria-hidden="true" />
+                  <p class="tn-reaction-text" id="tn-reaction-text"></p>
                 </div>
 
                 <!-- Classic Tinder action bar -->
@@ -706,7 +705,7 @@ export function renderStage6Tinder(container, stageConfig) {
               <div class="tn-closed-view" id="tn-closed-view" hidden>
                 <div class="tn-closed-icon" aria-hidden="true">📵</div>
                 <div class="tn-closed-title">Tinder ukončen</div>
-                <p class="tn-closed-sub">Aplikace byla v panice okamžitě zavřena.</p>
+                <p class="tn-closed-quote">„No nic, normální holky už asi došly. Du si dát radši šachy.“</p>
                 <button type="button" class="tn-goto-chess-btn" id="tn-goto-chess-btn">
                   ♟️ Přejít k šachům
                 </button>
@@ -779,8 +778,8 @@ export function renderStage6Tinder(container, stageConfig) {
   const layoutEl = container.querySelector('#tn-layout');
   const muteBtn = container.querySelector('#tn-mute-btn');
   const muteIcon = container.querySelector('#tn-mute-icon');
-  const speechBubbleEl = container.querySelector('#tn-speech-bubble');
-  const speechTextEl = container.querySelector('#tn-speech-text');
+  const reactionToastEl = container.querySelector('#tn-reaction-toast');
+  const reactionTextEl = container.querySelector('#tn-reaction-text');
   const martinFigureEl = container.querySelector('#tn-martin-figure');
   const mobileAvatarWrap = container.querySelector('#tn-mobile-avatar-wrap');
   const progressCountEl = container.querySelector('#tn-progress-count');
@@ -812,6 +811,8 @@ export function renderStage6Tinder(container, stageConfig) {
   const chessNextBtn = container.querySelector('#tn-chess-next-btn');
   const replayBtn = container.querySelector('#tn-replay-btn');
 
+  let reactionHideTimer = null;
+
   function syncMuteUI() {
     const muted = isTinderMuted();
     muteIcon.textContent = muted ? '🔇' : '🔊';
@@ -832,20 +833,45 @@ export function renderStage6Tinder(container, stageConfig) {
     moodClasses.forEach((cls) => {
       martinFigureEl.classList.remove(cls);
       mobileAvatarWrap.classList.remove(cls);
-      speechBubbleEl.classList.remove(cls);
+      reactionToastEl.classList.remove(cls);
     });
     const activeCls = `is-${mood}`;
     martinFigureEl.classList.add(activeCls);
     mobileAvatarWrap.classList.add(activeCls);
-    speechBubbleEl.classList.add(activeCls);
+    reactionToastEl.classList.add(activeCls);
   }
 
-  function setMartinSpeech(text, mood = 'idle') {
-    speechTextEl.textContent = text;
+  function hideMartinReaction() {
+    if (reactionHideTimer) {
+      clearTimeout(reactionHideTimer);
+      reactionHideTimer = null;
+    }
+    reactionToastEl.hidden = true;
+  }
+
+  function setMartinSpeech(text, mood = 'idle', { autoHideMs = 0 } = {}) {
+    if (reactionHideTimer) {
+      clearTimeout(reactionHideTimer);
+      reactionHideTimer = null;
+    }
     setMartinMood(mood);
-    speechBubbleEl.classList.remove('is-pop');
-    void speechBubbleEl.offsetWidth;
-    speechBubbleEl.classList.add('is-pop');
+    if (!text) {
+      reactionToastEl.hidden = true;
+      return;
+    }
+    reactionTextEl.textContent = text;
+    reactionToastEl.hidden = false;
+    reactionToastEl.classList.remove('is-pop');
+    void reactionToastEl.offsetWidth;
+    reactionToastEl.classList.add('is-pop');
+
+    if (autoHideMs > 0) {
+      reactionHideTimer = schedule(() => {
+        if (!flawFound && !perfectUnlocked) {
+          reactionToastEl.hidden = true;
+        }
+      }, autoHideMs);
+    }
   }
 
   function updateProgressUI() {
@@ -898,35 +924,21 @@ export function renderStage6Tinder(container, stageConfig) {
 
     updateProgressUI();
     syncActionButtons(profile);
+    hideMartinReaction();
+    setMartinMood('thinking');
 
     taskPillEl.textContent = profile.isPerfect
       ? '🔍 Najdi chybu… pokud nějaká je'
       : '🔍 Klikni na chybu';
     taskPillEl.classList.remove('is-found', 'is-perfect');
 
-    if (index === 0) {
-      setMartinSpeech(
-        '„Tak jo, hledám dokonalou partnerku! Na každé najdi tu věc, co mi vadí, a klikni na ni.“',
-        'thinking'
-      );
-    } else if (profile.isPerfect) {
-      setMartinSpeech(
-        '„Další profil… Anna, 26. Počkej, zkontroluj fotku i popisek — nějaká chyba tam přece musí být!“',
-        'thinking'
-      );
+    if (profile.isPerfect) {
       // Auto-realization after a few seconds of studying her profile
       schedule(() => {
         if (phase === 'swiping' && currentIdx === index && !perfectUnlocked) {
           unlockPerfectSwipe();
         }
       }, 4800);
-    } else {
-      const intros = [
-        `„Hmm, ${profile.name}, ${profile.age}… vypadá slibně, ale určitě tam bude nějaký háček! Najdi ho!“`,
-        `„Koukneme na ${profile.name}… zatím dobrý, ale prohlídni fotku i popisek pořádně!“`,
-        `„${profile.name}, ${profile.age} — skoro dokonalá… počkej, něco mi tu nehraje. Klikni na problém!“`,
-      ];
-      setMartinSpeech(intros[index % intros.length], 'thinking');
     }
 
     const hotspotsMarkup = (profile.photoHotspots || [])
@@ -951,15 +963,6 @@ export function renderStage6Tinder(container, stageConfig) {
           }">${seg.text}</span>`
       )
       .join(' ');
-
-    const tagsMarkup = profile.tags
-      .map(
-        (t, tIdx) =>
-          `<button type="button" class="tn-tag" data-tag-idx="${tIdx}" data-is-flaw="${
-            t.isFlaw ? '1' : '0'
-          }">${t.label}</button>`
-      )
-      .join('');
 
     cardStageEl.innerHTML = `
       <article class="tn-card tn-card--enter" id="tn-active-card">
@@ -990,11 +993,9 @@ export function renderStage6Tinder(container, stageConfig) {
             </div>
           </div>
 
-          <!-- Profile Bio & Interests -->
+          <!-- Profile Bio -->
           <div class="tn-card-body">
-            <div class="tn-card-section-label">O mně</div>
             <p class="tn-bio-text">${bioMarkup}</p>
-            <div class="tn-tags-wrap">${tagsMarkup}</div>
           </div>
         </div>
       </article>
@@ -1077,27 +1078,6 @@ export function renderStage6Tinder(container, stageConfig) {
         }
       });
     });
-
-    // Tag clicks
-    cardEl.querySelectorAll('.tn-tag').forEach((tag) => {
-      tag.addEventListener('click', () => {
-        if (isSwipingOut) return;
-        getAudioContext();
-        if (profile.isPerfect) {
-          tag.classList.add('is-perfect-check');
-          handlePerfectInspection();
-          return;
-        }
-        if (tag.dataset.isFlaw === '1') {
-          tag.classList.add('is-flaw-hit');
-          triggerFlawFound(profile, { stampEl: stampNope, cardEl });
-        } else {
-          tag.classList.add('is-miss-shake');
-          schedule(() => tag.classList.remove('is-miss-shake'), 380);
-          handleWrongClick(profile, 'bio');
-        }
-      });
-    });
   }
 
   function triggerFlawFound(profile, { ringEl, stampEl, cardEl }) {
@@ -1137,20 +1117,20 @@ export function renderStage6Tinder(container, stageConfig) {
     playTinderWrongClickSound();
 
     if (wrongClicks >= 3 && profile.hintNudge) {
-      setMartinSpeech(`„Počkej, napovím ti… ${profile.hintNudge}“`, 'thinking');
+      setMartinSpeech(`„Počkej, napovím ti… ${profile.hintNudge}“`, 'thinking', { autoHideMs: 3600 });
       return;
     }
 
     if (profile.hintTarget === 'photo' && clickedArea === 'bio') {
-      setMartinSpeech('„Tohle v profilu je v pohodě… ale prohlídni si pořádně tu FOTKU! Něco tam neklape!“', 'thinking');
+      setMartinSpeech('„Tohle v profilu je v pohodě… ale prohlídni si pořádně tu FOTKU!“', 'thinking', { autoHideMs: 3000 });
     } else if (profile.hintTarget === 'bio' && clickedArea === 'photo') {
-      setMartinSpeech('„Na fotce vypadá parádně… ale mrkni pořádně na její PROFIL a POPISEK níž!“', 'thinking');
+      setMartinSpeech('„Na fotce vypadá parádně… ale mrkni pořádně na její popisek níž!“', 'thinking', { autoHideMs: 3000 });
     } else {
       const genericMisses = [
-        '„Ne, tohle je zrovna fajn… hledej dál, něco jiného mi tu hrozně vadí!“',
-        '„Tím to není, to bych bral… ale koukni líp, někde tam je red flag!“',
+        '„Ne, tohle je zrovna fajn… hledej dál, něco jiného mi tu vadí!“',
+        '„Tím to není, to bych bral… koukni líp, někde tam je red flag!“',
       ];
-      setMartinSpeech(genericMisses[wrongClicks % genericMisses.length], 'thinking');
+      setMartinSpeech(genericMisses[wrongClicks % genericMisses.length], 'thinking', { autoHideMs: 2800 });
     }
   }
 
@@ -1161,7 +1141,7 @@ export function renderStage6Tinder(container, stageConfig) {
     taskPillEl.textContent = '💚 Žádná chyba — dej Lajk!';
     taskPillEl.classList.add('is-perfect');
     setMartinSpeech(
-      '„Počkej… žádný pes, žádná rtěnka, žádné tetování, lyžuje, vaří, bydlí za rohem a chce 5+ dětí… Ona je ÚPLNĚ PERFEKTNÍ! Dám jí swipe doprava!“',
+      '„Počkej… ona je ÚPLNĚ PERFEKTNÍ! Nemá žádnou chybu! Dám jí swipe doprava!“',
       'happy'
     );
     syncActionButtons(profiles[currentIdx]);
@@ -1173,8 +1153,9 @@ export function renderStage6Tinder(container, stageConfig) {
 
     if (perfectChecks === 1 && !perfectUnlocked) {
       setMartinSpeech(
-        '„Hmm… žádný pes, žádná rtěnka, přírodní vlasy, žádné tetování… počkej, hledám dál!“',
-        'thinking'
+        '„Hmm… žádný pes, žádná rtěnka, žádné tetování… počkej, hledám dál!“',
+        'thinking',
+        { autoHideMs: 2600 }
       );
     } else {
       unlockPerfectSwipe();
@@ -1189,7 +1170,7 @@ export function renderStage6Tinder(container, stageConfig) {
     if (profile.isPerfect) {
       playTinderWrongClickSound();
       setMartinSpeech(
-        '„Blázníš?! Tuhle přece neškrtnu! Ona je úplně perfektní — klikni na zelené srdíčko ♥!“',
+        '„Blázníš?! Tuhle přece neškrtnu! Ona je úplně perfektní — klikni na ♥!“',
         'shocked'
       );
       unlockPerfectSwipe();
@@ -1199,8 +1180,9 @@ export function renderStage6Tinder(container, stageConfig) {
     if (!flawFound) {
       playTinderWrongClickSound();
       setMartinSpeech(
-        '„Nejdřív musím přesně ukázat, co je s ní špatně! Klikni na tu chybu na fotce nebo v profilu!“',
-        'thinking'
+        '„Nejdřív klikni na tu chybu na fotce nebo v profilu!“',
+        'thinking',
+        { autoHideMs: 2600 }
       );
       return;
     }
@@ -1227,13 +1209,14 @@ export function renderStage6Tinder(container, stageConfig) {
       playTinderWrongClickSound();
       if (flawFound) {
         setMartinSpeech(
-          '„Lajk?! Vždyť jsme na ní právě našli neodpustitelnou chybu! Klikni na červený křížek ✕!“',
+          '„Lajk?! Vždyť jsme na ní právě našli chybu! Klikni na červený křížek ✕!“',
           'disgusted'
         );
       } else {
         setMartinSpeech(
-          '„Počkej, žádný lajk! Určitě má nějakou chybu — nejdřív ji najdi a klikni na ni!“',
-          'thinking'
+          '„Žádný lajk! Určitě má nějakou chybu — nejdřív ji najdi a klikni na ni!“',
+          'thinking',
+          { autoHideMs: 2600 }
         );
       }
       return;

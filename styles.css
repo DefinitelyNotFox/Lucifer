@@ -11613,3 +11613,68 @@ body {
     text-align: center;
   }
 }
+
+/* ---------- Stage 6 Compact Card & On-Demand Martin Reaction Toast ---------- */
+.tn-card-body {
+  padding: 11px 14px 13px;
+  gap: 0;
+}
+
+.tn-reaction-toast {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fffdf7;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 8px 11px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.tn-reaction-toast.is-pop {
+  animation: tnBubblePop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.tn-reaction-toast.is-disgusted,
+.tn-reaction-toast.is-shocked {
+  background: #fff1f3;
+  border-color: #c81b38;
+}
+
+.tn-reaction-toast.is-happy {
+  background: #ecfdf5;
+  border-color: #138a51;
+}
+
+.tn-reaction-avatar {
+  flex: 0 0 auto;
+  width: 34px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.tn-reaction-text {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.tn-closed-quote {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  font-weight: 800;
+  color: #fff6e6;
+  max-width: 280px;
+}
+
+@media (max-width: 859px) {
+  .tn-phone-screen {
+    height: min(740px, calc(100dvh - 102px));
+    min-height: 520px;
+  }
+}
