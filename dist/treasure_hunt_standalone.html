@@ -11690,6 +11690,77 @@ body {
   }
 }
 
+/* ---------- Angry Café Reaction & Chess Checkmate Reward Unlock ---------- */
+.tn-angry-react {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #ffe8ec;
+  border: 2.5px solid #cc1632;
+  color: #3a0b14;
+  animation: tnBubblePop 0.26s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.tn-angry-react-text {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.tn-angry-react-text strong {
+  color: #b8112b;
+}
+
+.tn-sq.is-checkmated {
+  background: #e63946 !important;
+  box-shadow: inset 0 0 0 3px #ffd166;
+}
+
+.tn-reward-box {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
+  animation: tnFadeZoom 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.tn-reward-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: 3px solid #fff3c4;
+  background: linear-gradient(135deg, #f5c041 0%, #d88a1c 100%);
+  color: #241508;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow:
+    0 10px 28px rgba(245, 192, 65, 0.45),
+    0 0 0 0 rgba(245, 192, 65, 0.55);
+  animation: tnRewardGlow 1.5s ease-in-out infinite;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.tn-reward-link:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.06);
+}
+
+@keyframes tnRewardGlow {
+  0%, 100% {
+    box-shadow: 0 10px 28px rgba(245, 192, 65, 0.45), 0 0 0 0 rgba(245, 192, 65, 0.55);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(245, 192, 65, 0.62), 0 0 0 10px rgba(245, 192, 65, 0);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -20938,14 +21009,8 @@ function buildProfiles(photos) {
       photo: photos.girl01,
       photoAlt: 'Tereza na horské túře se psem',
       bioSegments: [
-        { text: 'Miluju lezení po horách, vysokohorské túry a ranní ticho na hřebenech.', isFlaw: false },
-        { text: 'O víkendech peču domácí kváskový chléb a ráda hraju šachy.', isFlaw: false },
-      ],
-      tags: [
-        { label: '🧗 Lezení po horách', isFlaw: false },
-        { label: '🏔️ Vysoké Tatry', isFlaw: false },
-        { label: '♟️ Šachy', isFlaw: false },
-        { label: '🍞 Domácí pečení', isFlaw: false },
+        { text: 'Miluju lezení po horách a víkendy vysoko ve skalách.', isFlaw: false },
+        { text: 'Hledám fajn parťáka, se kterým si budeme rozumět.', isFlaw: false },
       ],
       photoHotspots: [{ x: 58, y: 61, w: 42, h: 39 }],
       markerCenter: { x: 78, y: 78 },
@@ -20967,13 +21032,7 @@ function buildProfiles(photos) {
       photoAlt: 'Klára s knihou v podzimním parku',
       bioSegments: [
         { text: 'Každý rok sjíždím maraton rozšířené edice Pána prstenů na jeden zátah.', isFlaw: false },
-        { text: 'Vařím jako babička a hledám normálního parťáka na hory i do života.', isFlaw: false },
-      ],
-      tags: [
-        { label: '💍 Pán prstenů', isFlaw: false },
-        { label: '📚 Literatura', isFlaw: false },
-        { label: '🍲 Česká kuchyně', isFlaw: false },
-        { label: '🏔️ Hory', isFlaw: false },
+        { text: 'Hledám normálního fajn kluka do pohody i nepohody.', isFlaw: false },
       ],
       photoHotspots: [],
       flawLabel: 'ŽIJE V ZÁBŘEHU! 📍',
@@ -20992,14 +21051,8 @@ function buildProfiles(photos) {
       photo: photos.girl03,
       photoAlt: 'Eliška odpočívající na horské lavičce',
       bioSegments: [
-        { text: 'Chodím po horách, nedávno jsem získala Nobelovu cenu za kvantovou fyziku.', isFlaw: false },
-        { text: 'Ve volném čase peču buchty, lyžuju a hraju šachy.', isFlaw: false },
-      ],
-      tags: [
-        { label: '🏅 Nobelova cena', isFlaw: false },
-        { label: '🏔️ Horské túry', isFlaw: false },
-        { label: '⚛️ Fyzika', isFlaw: false },
-        { label: '⛷️ Lyžování', isFlaw: false },
+        { text: 'Chodím po horách a nedávno jsem získala Nobelovu cenu za kvantovou fyziku.', isFlaw: false },
+        { text: 'Hledám někoho chytrého a vtipného, s kým se nebudu nudit.', isFlaw: false },
       ],
       photoHotspots: [{ x: 56, y: 71, w: 18, h: 15 }],
       markerCenter: { x: 65, y: 78.5 },
@@ -21019,14 +21072,8 @@ function buildProfiles(photos) {
       photo: photos.girl04,
       photoAlt: 'Veronika v parku se rtěnkou',
       bioSegments: [
-        { text: 'Vystudovala jsem medicínu, miluju horské túry, lyže a poctivou domácí kuchyni.', isFlaw: false },
-        { text: 'Žádná tetování, žádní psi, bydlím kousek od centra.', isFlaw: false },
-      ],
-      tags: [
-        { label: '🩺 Medicína', isFlaw: false },
-        { label: '⛷️ Lyže', isFlaw: false },
-        { label: '🍲 Vaření', isFlaw: false },
-        { label: '♟️ Šachy', isFlaw: false },
+        { text: 'Vystudovala jsem medicínu a odmala miluju Linkin Park — Hybrid Theory znám nazpaměť.', isFlaw: false },
+        { text: 'Bydlím kousek od centra a hledám někoho na vážný vztah.', isFlaw: false },
       ],
       photoHotspots: [{ x: 37, y: 38, w: 24, h: 14 }],
       markerCenter: { x: 48.5, y: 44.5 },
@@ -21034,26 +21081,20 @@ function buildProfiles(photos) {
       hintTarget: 'photo',
       hintNudge: 'Profil zní dokonale… ale podívej se jí pořádně na obličej, hlavně na pusu!',
       flawFoundSpeech:
-        '„Kardioložka, hory, bez psa… POČKEJ! Ona má RTĚNKU?! Fůj, zmalovaná čubka! Takovouhle zmalovanou teda určitě nechci!“',
+        '„Kardioložka a miluje Linkin Park… POČKEJ! Ona má RTĚNKU?! Fůj, zmalovaná čubka! Takovouhle zmalovanou teda určitě nechci!“',
       martinMood: 'disgusted',
     },
     {
       id: 'dyedhair',
       name: 'Natálie',
       age: 25,
-      job: 'Architektka horských chat (Ing. arch.)',
+      job: 'Architektka (Ing. arch.)',
       location: '2 km od tebe',
       photo: photos.girl05,
       photoAlt: 'Natálie v ulicích města s obarvenými vlasy',
       bioSegments: [
-        { text: 'Navrhuji dřevěné horské chaty, lyžuju od tří let a skvěle vařím svíčkovou.', isFlaw: false },
-        { text: 'Večer si ráda zahraju šachy nebo pustím Pána prstenů.', isFlaw: false },
-      ],
-      tags: [
-        { label: '🏛️ Architektura', isFlaw: false },
-        { label: '⛷️ Lyžování', isFlaw: false },
-        { label: '💍 Pán prstenů', isFlaw: false },
-        { label: '♟️ Šachy', isFlaw: false },
+        { text: 'Navrhuji moderní dřevostavby a ze všeho nejraději poslouchám Anetku Langerovou.', isFlaw: false },
+        { text: 'Jsem klidný rodinný typ a hledám někoho na dlouhou trať.', isFlaw: false },
       ],
       photoHotspots: [
         { x: 34, y: 15, w: 35, h: 13 },
@@ -21065,7 +21106,7 @@ function buildProfiles(photos) {
       hintTarget: 'photo',
       hintNudge: 'Koukni se na fotce nahoru na její hlavu… to asi není přírodní barva!',
       flawFoundSpeech:
-        '„Architektka, lyžuje, vaří… ALE TY OBARVENÉ VLASY?! Růžovo-fialová?! Jako exotický papoušek! Já chci normální přirozenou holku! Další!“',
+        '„Architektka a poslouchá Anetku Langerovou… ALE TY OBARVENÉ VLASY?! Růžovo-fialová?! Jako exotický papoušek! Já chci přirozenost! Další!“',
       martinMood: 'disgusted',
     },
     {
@@ -21077,21 +21118,15 @@ function buildProfiles(photos) {
       photo: photos.girl06,
       photoAlt: 'Adéla s hrnkem čaje na horské terase',
       bioSegments: [
-        { text: 'Bydlím kousek, miluju výlety po horách, sjezdové lyžování a večery u šachovnice.', isFlaw: false },
+        { text: 'Ve volném čase dělám trailrunning — nejraději běhám dlouhé lesní hřebenovky.', isFlaw: false },
         { text: 'Jediné malé varování: vůbec neumím vařit, připálím i vodu na čaj.', isFlaw: true },
-      ],
-      tags: [
-        { label: '⚖️ Práva', isFlaw: false },
-        { label: '🏔️ Hory', isFlaw: false },
-        { label: '⛷️ Lyže', isFlaw: false },
-        { label: '♟️ Šachy', isFlaw: false },
       ],
       photoHotspots: [],
       flawLabel: 'NEUMÍ VAŘIT! 🍳',
       hintTarget: 'bio',
       hintNudge: 'Na fotce nic špatného není… přečti si pečlivě konec jejího popisku!',
       flawFoundSpeech:
-        '„Právnička, krásná, bez rtěnky… NEUMÍ VAŘIT?! To budeme do konce života jíst suché rohlíky a pizzu z mrazáku?! Vyloučeno! Pryč!“',
+        '„Právnička a dělá trailrunning… ALE NEUMÍ VAŘIT?! To budeme do konce života jíst suché rohlíky a pizzu z mrazáku?! Vyloučeno! Pryč!“',
       martinMood: 'shocked',
     },
     {
@@ -21103,21 +21138,15 @@ function buildProfiles(photos) {
       photo: photos.girl07,
       photoAlt: 'Barbora na slunné horské louce',
       bioSegments: [
-        { text: 'Miluju hory, lyžování a peču poctivé domácí koláče podle receptu po babičce.', isFlaw: false },
+        { text: 'Ráda hraju LoLko, Skyrim a koukám na Naruta, ale jsem i hodně aktivní venku.', isFlaw: false },
         { text: 'Do budoucna bych moc chtěla rodinu — ideálně 2 děti, maximálně 3.', isFlaw: true },
-      ],
-      tags: [
-        { label: '📐 Matematika', isFlaw: false },
-        { label: '🍲 Skvěle vaří', isFlaw: false },
-        { label: '👶 Chce 2–3 děti', isFlaw: true },
-        { label: '⛷️ Lyže', isFlaw: false },
       ],
       photoHotspots: [],
       flawLabel: 'MÉNĚ NEŽ 5 DĚTÍ! 👶',
       hintTarget: 'bio',
       hintNudge: 'Přečti si její plány do budoucna — kolik chce dětí?! Martin má jasný limit!',
       flawFoundSpeech:
-        '„Matematická docentka, vaří koláče… CHCE JEN 2–3 DĚTI?! Méně než PĚT?! A kdo pak postaví rodinnou dynastii?! Pod pět dětí prostě nejdu!“',
+        '„Hraje LoLko, Skyrim, kouká na Naruta a je aktivní venku… CHCE JEN 2–3 DĚTI?! Méně než PĚT?! Pod pět dětí prostě nejdu!“',
       martinMood: 'shocked',
     },
     {
@@ -21129,14 +21158,8 @@ function buildProfiles(photos) {
       photo: photos.girl08,
       photoAlt: 'Lucie v parku se svým malým synem',
       bioSegments: [
-        { text: 'Jsem klidná, miluju horské túry, lyže, šachy a poctivou českou kuchyni.', isFlaw: false },
+        { text: 'Jsem klidná a ráda vařím poctivou domácí kuchyni i kynuté koláče po babičce.', isFlaw: false },
         { text: 'Doma mi už dělá největší radost můj tříletý syn Kubík.', isFlaw: true },
-      ],
-      tags: [
-        { label: '💊 Farmacie', isFlaw: false },
-        { label: '🍼 Už má dítě', isFlaw: true },
-        { label: '🏔️ Hory', isFlaw: false },
-        { label: '🍲 Vaření', isFlaw: false },
       ],
       photoHotspots: [{ x: 49, y: 21, w: 43, h: 79 }],
       markerCenter: { x: 69, y: 42 },
@@ -21144,7 +21167,7 @@ function buildProfiles(photos) {
       hintTarget: 'both',
       hintNudge: 'Podívej se, koho to drží v náručí (nebo co píše v popisku)!',
       flawFoundSpeech:
-        '„Farmaceutka, vaří, hraje šachy… POČKEJ, ona už má DÍTĚ?! Cizí rozehraný savegame hrát nebudu! Chci začít od nuly! Další!“',
+        '„Farmaceutka a skvěle vaří… POČKEJ, ona už má DÍTĚ?! Cizí rozehraný savegame hrát nebudu! Chci začít od nuly! Další!“',
       martinMood: 'shocked',
     },
     {
@@ -21156,14 +21179,8 @@ function buildProfiles(photos) {
       photo: photos.girl09,
       photoAlt: 'Karolína se silničním kolem na venkovské silnici',
       bioSegments: [
-        { text: 'Vařím legendární svíčkovou, chci velkou rodinu a zbožňuju přírodu.', isFlaw: false },
+        { text: 'Po práci si ze všeho nejraději zahraju dobrou partii šachů.', isFlaw: false },
         { text: 'Každý víkend vyrážím na sto kilometrů na silničním kole.', isFlaw: true },
-      ],
-      tags: [
-        { label: '🧪 Biochemie', isFlaw: false },
-        { label: '🚴 Cyklistika', isFlaw: true },
-        { label: '🍲 Vaření', isFlaw: false },
-        { label: '👨‍👩‍👧‍👦 Velká rodina', isFlaw: false },
       ],
       photoHotspots: [
         { x: 47, y: 51, w: 53, h: 49 },
@@ -21174,7 +21191,7 @@ function buildProfiles(photos) {
       hintTarget: 'both',
       hintNudge: 'Jaký sport dělá?! Martin přece nemůže jezdit na…',
       flawFoundSpeech:
-        '„CYKLISTIKA?! Já přece nemůžu jezdit na kole! Co jako budu dělat, běžet za ní s jazykem na vestě?! Totální konec! Škrtnout!“',
+        '„Hraje šachy, super… ALE CYKLISTIKA?! Já přece nemůžu jezdit na kole! Co jako budu dělat, běžet za ní s jazykem na vestě?! Totální konec!“',
       martinMood: 'disgusted',
     },
     {
@@ -21186,14 +21203,8 @@ function buildProfiles(photos) {
       photo: photos.girl10,
       photoAlt: 'Markéta na sjezdovce se snowboardem',
       bioSegments: [
-        { text: 'Miluju zimní hory, domácí vaření, šachy u krbu a chci aspoň pět dětí.', isFlaw: false },
+        { text: 'Jsem rodinný typ, mám ráda zimu a jednou bych chtěla pořádnou velkou rodinu.', isFlaw: false },
         { text: 'Jezdím na snowboardu a upřímně — snowboard je mnohem lepší jak lyže!', isFlaw: true },
-      ],
-      tags: [
-        { label: '🔭 Astrofyzika', isFlaw: false },
-        { label: '🏂 Snowboard > lyže', isFlaw: true },
-        { label: '♟️ Šachy', isFlaw: false },
-        { label: '🍲 Vaření', isFlaw: false },
       ],
       photoHotspots: [{ x: 63, y: 41, w: 27, h: 59 }],
       markerCenter: { x: 78, y: 66 },
@@ -21201,7 +21212,7 @@ function buildProfiles(photos) {
       hintTarget: 'both',
       hintNudge: 'Podívej se, co drží na sjezdovce v ruce — a jakou urážku píše o lyžích!',
       flawFoundSpeech:
-        '„SNOWBOARD JE LEPŠÍ JAK LYŽE?! To je čisté rouhání! Dvě prkna jsou jediná správná cesta! S prknařkou ani krok! Pryč!“',
+        '„Astrofyzička, chce velkou rodinu… SNOWBOARD JE LEPŠÍ JAK LYŽE?! To je čisté rouhání! Dvě prkna jsou jediná správná cesta! Pryč!“',
       martinMood: 'disgusted',
     },
     {
@@ -21213,43 +21224,28 @@ function buildProfiles(photos) {
       photo: photos.girl11,
       photoAlt: 'Nikola na dřevěné rozhledně v české přírodě',
       bioSegments: [
-        { text: 'Lyžuju, skvěle vařím, miluju Pána prstenů, hraju šachy a chci aspoň 5 dětí.', isFlaw: false },
+        { text: 'V zimě žiju jen pro sjezdové lyžování a ranní manšestr na sjezdovce.', isFlaw: false },
         { text: 'V politice mám úplně jasno — volím SPD.', isFlaw: true },
-      ],
-      tags: [
-        { label: '🩺 Chirurgie', isFlaw: false },
-        { label: '⛷️ Lyže', isFlaw: false },
-        { label: '🗳️ Volím SPD', isFlaw: true },
-        { label: '👨‍👩‍👧‍👦 5+ dětí', isFlaw: false },
       ],
       photoHotspots: [],
       flawLabel: 'VOLÍ SPD! 🗳️',
       hintTarget: 'bio',
       hintNudge: 'Vypadá bezchybně… ale přečti si poslední větu v popisku!',
       flawFoundSpeech:
-        '„Chiruržka, lyžuje, vaří, chce pět dětí… VOLÍ SPD?! Tak to byla absolutní stopka! Rychle pryč, než mi z toho praskne žilka!“',
+        '„Chiruržka a miluje lyžování… VOLÍ SPD?! Tak to byla absolutní stopka! Rychle pryč, než mi z toho praskne žilka!“',
       martinMood: 'disgusted',
     },
     {
       id: 'perfect',
       name: 'Anna',
       age: 26,
-      job: 'Lékařka & mistryně kraje v šachu (MUDr.)',
+      job: 'Lékařka (MUDr.)',
       location: '800 m od tebe',
       photo: photos.girl12,
       photoAlt: 'Anna na slunném alpském vrcholu s lyžemi',
       bioSegments: [
-        { text: 'Miluju hory, klasické lyžování, Pána prstenů a dlouhé partie šachů.', isFlaw: false },
-        { text: 'Peču nejlepší domácí koláče i poctivou svíčkovou od babičky.', isFlaw: false },
-        { text: 'Bydlím hned za rohem a sním o velké rodině s 5+ dětmi.', isFlaw: false },
-      ],
-      tags: [
-        { label: '⛷️ Lyže', isFlaw: false },
-        { label: '🏔️ Hory', isFlaw: false },
-        { label: '♟️ Šachy', isFlaw: false },
-        { label: '💍 Pán prstenů', isFlaw: false },
-        { label: '🍲 Vaření', isFlaw: false },
-        { label: '👨‍👩‍👧‍👦 5+ dětí', isFlaw: false },
+        { text: 'Miluju sjezdové lyžování, dlouhé túry a klidné večery u šachovnice.', isFlaw: false },
+        { text: 'Bydlím hned za rohem, ráda vařím a sním o velké rodině s 5+ dětmi.', isFlaw: false },
       ],
       photoHotspots: [],
       isPerfect: true,
@@ -21306,7 +21302,10 @@ const CHAT_ROUNDS = [
   },
 ];
 
-/* Classic Ruy Lopez chess sequence Martin happily plays in the ending! */
+const REWARD_URL =
+  'https://drive.google.com/drive/folders/1w3lt3e5pqY4qAlnMitF8wdMxJ1sRNi5Z?usp=drive_link';
+
+/* Classic 4-move Scholar's Mate (Šustrmat) so Martin wins in a few moves and unlocks the reward! */
 const CHESS_INITIAL_BOARD = [
   ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
   ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
@@ -21326,12 +21325,17 @@ const CHESS_GLYPHS = {
 const CHESS_SCRIPT = [
   { from: [6, 4], to: [4, 4], notation: '1. e4', quote: '„1. e4… konečně klid a dokonalost. Žádní psi, žádná rtěnka, žádné kavárny.“' },
   { from: [1, 4], to: [3, 4], notation: '1… e5', quote: '„Klasická odpověď e5. Šachovnice mě aspoň nezve do kavárny.“' },
-  { from: [7, 6], to: [5, 5], notation: '2. Jf3', quote: '„Jezdec na f3. Čistá logika, 64 polí, žádný Zábřeh.“' },
-  { from: [0, 1], to: [2, 2], notation: '2… Jc6', quote: '„Černý brání pěšce. Tady má všechno jasná pravidla!“' },
-  { from: [7, 5], to: [3, 1], notation: '3. Sb5', quote: '„Španělská hra! Krása. Kdo by vůbec potřeboval Tinder?“' },
-  { from: [1, 0], to: [2, 0], notation: '3… a6', quote: '„Morfyho obrana a6… vidíš, šachy nikdy nevolí SPD.“' },
-  { from: [3, 1], to: [4, 0], notation: '4. Sa4', quote: '„Střelec ustupuje na a4. Elegantní. Přirozené. Bez tetování.“' },
-  { from: [0, 6], to: [2, 5], notation: '4… Jf6', quote: '„A teď rošáda na bezpečné pole… přesně jak to mám rád. ♟️😌“' },
+  { from: [7, 3], to: [3, 7], notation: '2. Dh5', quote: '„Dáma na h5! Tady má všechno jasná pravidla.“' },
+  { from: [0, 1], to: [2, 2], notation: '2… Jc6', quote: '„Černý brání pěšce… přesně jak jsem čekal.“' },
+  { from: [7, 5], to: [4, 2], notation: '3. Sc4', quote: '„Střelec na c4 — míříme rovnou na f7. Čistá krása.“' },
+  { from: [0, 6], to: [2, 5], notation: '3… Jf6', quote: '„Aha, soupeř přehlédl hrozbu… to bude rychlý konec!“' },
+  {
+    from: [3, 7],
+    to: [1, 5],
+    notation: '4. Dxf7#',
+    isCheckmate: true,
+    quote: '„ŠACH MAT!! Za 4 tahy hotovo! Takhle vypadá skutečné vítězství! 🏆♟️“',
+  },
 ];
 
 /**
@@ -21632,7 +21636,7 @@ function renderStage6Tinder(container, stageConfig) {
             <div class="tn-chess-martin-row">
               <div class="tn-chess-head-wrap">
                 <img src="${martinPhoto}" alt="Martin hraje šachy" class="tn-chess-head-img" draggable="false" />
-                <span class="tn-chess-zen-badge" aria-hidden="true">😌</span>
+                <span class="tn-chess-zen-badge" id="tn-chess-zen-badge" aria-hidden="true">😌</span>
               </div>
               <div class="tn-chess-speech" id="tn-chess-speech">
                 <div class="tn-speech-speaker">Martin — konečně ve svém živlu</div>
@@ -21660,12 +21664,25 @@ function renderStage6Tinder(container, stageConfig) {
             <!-- Wooden 8x8 Chessboard -->
             <div class="tn-chessboard-frame">
               <div class="tn-chessboard" id="tn-chessboard" role="grid" aria-label="Šachovnice"></div>
-              <div class="tn-chess-notation" id="tn-chess-notation">Španělská hra • Martin na tahu</div>
+              <div class="tn-chess-notation" id="tn-chess-notation">Martin na tahu</div>
             </div>
           </div>
 
+          <!-- Unlocked after Martin wins the chess match! -->
+          <div class="tn-reward-box" id="tn-reward-box" hidden>
+            <a
+              href="${REWARD_URL}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tn-reward-link"
+              id="tn-reward-link"
+            >
+              Vyzvednout odměnu
+            </a>
+          </div>
+
           <div class="tn-chess-footer">
-            <div class="tn-chess-ending-pill">♟️ Konec — Martin a jeho pravá láska (64 polí, 0 kaváren)</div>
+            <div class="tn-chess-ending-pill" id="tn-chess-ending-pill">♟️ Martin hraje šachy…</div>
             <div class="tn-chess-actions">
               <button type="button" class="tn-chess-btn tn-chess-btn--move" id="tn-chess-next-btn">
                 ♟️ Další tah
@@ -21715,10 +21732,14 @@ function renderStage6Tinder(container, stageConfig) {
   const chessBoardEl = container.querySelector('#tn-chessboard');
   const chessQuoteEl = container.querySelector('#tn-chess-quote');
   const chessNotationEl = container.querySelector('#tn-chess-notation');
+  const chessZenBadgeEl = container.querySelector('#tn-chess-zen-badge');
+  const chessEndingPillEl = container.querySelector('#tn-chess-ending-pill');
+  const rewardBoxEl = container.querySelector('#tn-reward-box');
   const chessNextBtn = container.querySelector('#tn-chess-next-btn');
   const replayBtn = container.querySelector('#tn-replay-btn');
 
   let reactionHideTimer = null;
+  let chessWon = false;
 
   function syncMuteUI() {
     const muted = isTinderMuted();
@@ -22258,11 +22279,19 @@ function renderStage6Tinder(container, stageConfig) {
       removeTypingIndicator();
       const reply = roundCfg.getAnnaReply(choiceKey);
       appendChatBubble('anna', reply);
+      playTinderMessageRecvSound();
 
       if (isFinalInvite) {
-        triggerCafePanic();
+        // Leave comfortable time to read Anna's café invitation before Martin reacts angrily!
+        chatComposerEl.innerHTML = `
+          <div class="tn-composer-waiting">Martin si čte zprávu…</div>
+        `;
+        schedule(() => {
+          if (phase === 'chat') {
+            triggerCafePanic();
+          }
+        }, 2700);
       } else {
-        playTinderMessageRecvSound();
         chatRound += 1;
         chatWaitingReply = false;
         renderChatChoices();
@@ -22271,27 +22300,34 @@ function renderStage6Tinder(container, stageConfig) {
   }
 
   /* ========================================================================
-     PANIC & CLOSING TINDER -> CHESS FINALE
+     ANGRY CAFÉ REACTION & CLOSING TINDER -> CHESS FINALE
      ======================================================================== */
   function triggerCafePanic() {
     phase = 'panic';
     playTinderPanicSound();
     phoneEl.classList.add('is-panicking');
     stageEl.classList.add('is-panic-flash');
-    taskPillEl.textContent = '🚨 POPLACH: KAVÁRNA!';
+    taskPillEl.textContent = '😠 KAVÁRNA?! NE!';
     taskPillEl.classList.remove('is-perfect');
     taskPillEl.classList.add('is-found');
 
-    setMartinSpeech('„V KAVÁRNĚ?! POTKAT SE NAŽIVO?! TAK TO BY JSME TEDA NEMOHLI!! 😱“', 'panic');
+    setMartinMood('panic');
 
     chatComposerEl.innerHTML = `
+      <div class="tn-angry-react">
+        <img src="${martinPhoto}" alt="" class="tn-reaction-avatar" aria-hidden="true" />
+        <div class="tn-angry-react-text">
+          <strong>Martin (naštvaně):</strong> „V kavárně?! Tak to by jsme teda nemohli!!“
+        </div>
+      </div>
       <button type="button" class="tn-panic-close-btn" id="tn-panic-close-btn">
-        😱 „Tak to by jsme teda nemohli!“ — ZAVŘÍT TINDER!
+        😠 Zavřít Tinder!
       </button>
     `;
 
     const panicBtn = chatComposerEl.querySelector('#tn-panic-close-btn');
     panicBtn.addEventListener('click', closeTinderInPanic);
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   }
 
   function closeTinderInPanic() {
@@ -22308,10 +22344,7 @@ function renderStage6Tinder(container, stageConfig) {
     appHeaderEl.hidden = true;
     closedViewEl.hidden = false;
 
-    setMartinSpeech(
-      '„No nic, normální holky už asi došly. Du si dát radši šachy.“',
-      'idle'
-    );
+    setMartinMood('idle');
 
     schedule(() => {
       if (phase === 'closed') {
@@ -22321,7 +22354,7 @@ function renderStage6Tinder(container, stageConfig) {
   }
 
   /* ========================================================================
-     CHESS ENDING SCENE ("A tím to skončí jak Martin hraje šachy")
+     CHESS ENDING SCENE ("A tím to skončí jak Martin hraje šachy" -> Win -> Reward!)
      ======================================================================== */
   function renderChessBoard() {
     const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -22333,13 +22366,14 @@ function renderStage6Tinder(container, stageConfig) {
         const isWhitePiece = piece && piece === piece.toUpperCase();
         const isFrom = chessLastMove && chessLastMove.from[0] === r && chessLastMove.from[1] === c;
         const isTo = chessLastMove && chessLastMove.to[0] === r && chessLastMove.to[1] === c;
+        const isCheckmatedKing = chessWon && piece === 'k';
         const coordLabel = `${files[c]}${8 - r}`;
         html += `
           <button
             type="button"
             class="tn-sq ${isDark ? 'tn-sq--dark' : 'tn-sq--light'} ${isFrom ? 'is-from' : ''} ${
               isTo ? 'is-to' : ''
-            }"
+            } ${isCheckmatedKing ? 'is-checkmated' : ''}"
             data-sq="${coordLabel}"
             aria-label="${coordLabel}"
           >
@@ -22358,12 +22392,8 @@ function renderStage6Tinder(container, stageConfig) {
   }
 
   function advanceChessMove() {
-    if (chessStep >= CHESS_SCRIPT.length) {
-      // Loop back cleanly to start of classic opening!
-      chessBoard = CHESS_INITIAL_BOARD.map((row) => [...row]);
-      chessStep = 0;
-      chessLastMove = null;
-    }
+    if (chessWon || chessStep >= CHESS_SCRIPT.length) return;
+
     const move = CHESS_SCRIPT[chessStep];
     const [fr, fc] = move.from;
     const [tr, tc] = move.to;
@@ -22373,9 +22403,26 @@ function renderStage6Tinder(container, stageConfig) {
     chessStep += 1;
 
     playChessClackSound();
-    renderChessBoard();
-    chessNotationEl.textContent = `Tah: ${move.notation} • Španělská hra`;
-    chessQuoteEl.textContent = move.quote;
+
+    if (move.isCheckmate) {
+      chessWon = true;
+      if (chessIntervalId) {
+        clearInterval(chessIntervalId);
+        chessIntervalId = null;
+      }
+      renderChessBoard();
+      chessNotationEl.textContent = `🏆 ${move.notation} — ŠACH MAT! Martin vyhrál!`;
+      chessQuoteEl.textContent = move.quote;
+      chessZenBadgeEl.textContent = '🏆';
+      chessEndingPillEl.textContent = '🏆 Martin vyhrál a odemkl odměnu!';
+      chessNextBtn.hidden = true;
+      rewardBoxEl.hidden = false;
+      playTinderMatchFanfare();
+    } else {
+      renderChessBoard();
+      chessNotationEl.textContent = `Tah: ${move.notation}`;
+      chessQuoteEl.textContent = move.quote;
+    }
   }
 
   function enterChessFinale() {
@@ -22389,19 +22436,24 @@ function renderStage6Tinder(container, stageConfig) {
     chessBoard = CHESS_INITIAL_BOARD.map((row) => [...row]);
     chessStep = 0;
     chessLastMove = null;
+    chessWon = false;
     chessQuoteEl.textContent = '„No nic, normální holky už asi došly. Du si dát radši šachy.“';
-    chessNotationEl.textContent = 'Španělská hra • Martin na tahu';
+    chessNotationEl.textContent = 'Martin na tahu';
+    chessZenBadgeEl.textContent = '😌';
+    chessEndingPillEl.textContent = '♟️ Martin hraje šachy…';
+    chessNextBtn.hidden = false;
+    rewardBoxEl.hidden = true;
     renderChessBoard();
 
-    // First peaceful chess move shortly after entering scene
+    // Brisk, readable 4-move checkmate sequence (or click board/button to advance immediately)
     schedule(() => {
       advanceChessMove();
       chessIntervalId = setInterval(() => {
-        if (!isDestroyed && phase === 'chess') {
+        if (!isDestroyed && phase === 'chess' && !chessWon) {
           advanceChessMove();
         }
-      }, 3600);
-    }, 1400);
+      }, 1600);
+    }, 1100);
   }
 
   function resetStage() {
@@ -22413,6 +22465,7 @@ function renderStage6Tinder(container, stageConfig) {
     perfectChecks = 0;
     perfectUnlocked = false;
     isSwipingOut = false;
+    chessWon = false;
 
     phoneEl.classList.remove('is-panicking', 'is-closing');
     stageEl.classList.remove('is-panic-flash');
@@ -22424,6 +22477,8 @@ function renderStage6Tinder(container, stageConfig) {
     matchViewEl.hidden = true;
     chatViewEl.hidden = true;
     closedViewEl.hidden = true;
+    rewardBoxEl.hidden = true;
+    chessNextBtn.hidden = false;
 
     renderProfileCard(0);
   }
